@@ -5941,6 +5941,127 @@ var GAME={
     return 0;
   },
 
+  // 群解/扫场的实际收益：按真实命中情况评估，而非"敌方有几个单位"的粗暴判断
+  // 原则（高手打法）：解牌要留给无法处理的单位，不要浪费在没有威胁的目标上；
+  // 全场扫场只有在敌方达到群体阈值、且能换到足够收益时才值得放
+  _aoeValue:function(fx,dmg,ai,opp){
+    var units=opp.allUnits().filter(function(u){return u.hp>0});
+    if(!units.length)return -100; // 敌方无目标：群解就是纯浪费一张牌
+    var kills=0,hitCount=0,effDmg=0,overkill=0,killValue=0;
+    units.forEach(function(u){
+      var real=Math.max(0,dmg-(u.armor||0));
+      if(real<=0)return;
+      hitCount++;
+      if(real>=u.hp){
+        kills++;
+        killValue+=GAME._unitWorth(u);
+        overkill+=Math.max(0,real-u.hp);
+      }else{
+        effDmg+=real;
+      }
+    });
+    // 没打到任何单位（全被重甲吸收或无敌方单位）：等于白给
+    if(hitCount===0)return -100;
+    // 纯粹铺伤、一个都杀不死，且敌方单位价值不高：留牌等更好时机
+    var score=0;
+    if(kills>0){
+      score+=killValue;
+      // 一张牌换掉多个单位，额外奖励（卡差收益）
+      if(kills>=2)score+=8;
+      if(kills>=3)score+=10;
+    }
+    score+=effDmg*1.2;    // 打不死但削减血量，按伤势计分
+    score-=overkill*0.6;  // 过杀浪费的部分打折
+    // 群体阈值：只打到 1 个单位、又杀不掉时收益很低，抹成负值引导留牌
+    if(hitCount===1&&kills===0)score=-Math.max(4,score*0.3);
+    // 场上有高威胁单位且被解掉：大幅加分（解场优先）
+    var ht=GAME._highThreatUnit(opp);
+    if(ht&&ht.threat>=6&&units.indexOf(ht.unit)>=0){
+      var hr=Math.max(0,dmg-(ht.unit.armor||0));
+      if(hr>=ht.unit.hp)score+=12;
+    }
+    // 我方落后、急需清场止血：适度放宽
+    if(GAME._evalBoard(ai,opp)<-6&&kills>0)score+=4;
+    return score;
+  },
+
+  // 伤害型部署的实际收益：部署效果打不到任何敌方目标就是亏牌效
+  _deployFxValue:function(card,ai,opp){
+    var fx=card.fx||(card.effCode||'');
+    if(!fx)return 0;
+    var hasTarget=false,value=0;
+    var oppUnits=opp.allUnits().filter(function(u){return u.hp>0});
+    // 指向性伤害部署：检查是否有合法目标
+    if(GAME.isTargetedEffect(fx)||fx.indexOf('pincer')===0){
+      var tg=GAME.getEffectTargets(fx,ai);
+      if(!tg.length)return -60; // 没有任何合法目标→禁止空放
+      if(fx==='heal2'){
+        var hurt=tg.reduce(function(s,u){return s+Math.min(2,u.maxHp-u.hp)},0);
+        return hurt>0?Math.min(8,hurt*2):0; // 治疗按实际回复量计值，回复越多越值
+      }
+      if(fx==='buff1'||fx==='buff22_selfDmg2'||fx==='buffBomber'||fx==='shareBuff'){
+        // 增益：官方原则"单位进攻前先叠好增益"，本回合能进攻的受益单位越多越值
+        var ready=tg.filter(function(u){return u.canStillAtk});
+        return ready.length*3+tg.length*1;
+      }
+      if(fx==='innerFire'){
+        var gap=0;tg.forEach(function(u){if(u.hp-u.atk>gap)gap=u.hp-u.atk});
+        return gap>=3?4+gap:0; // 背水一战：高血低攻单位才值得
+      }
+      var d=GAME._effectDmg(fx,ai);
+      var bestW=0,canKill=false;
+      tg.forEach(function(u){
+        var real=Math.max(0,d-(u.armor||0));
+        if(real>=u.hp)canKill=true;
+        if(GAME._unitWorth(u)>bestW)bestW=GAME._unitWorth(u);
+      });
+      if(canKill)return 10+Math.min(12,bestW/2);
+      if(d>0)return 0; // 打不死就不值得消耗一次性伤害，留着等能击杀时再用
+      return 4;
+    }
+    // 全体/非指向性
+    var allDmg={dmg3all:3,dmg2allSelf1:2,dmg1allTargets:1,dmg1all:1,dmg2all:2,dmg2allAir:2,dmg2hqPing1:1,dmg2allDrawIfWipe:2};
+    if(allDmg[fx])return GAME._aoeValue(fx,allDmg[fx],ai,opp);
+    // 区域限定群伤：只统计该区域内单位，命中为空同样判浪费
+    if(fx==='dmg1fl'||fx==='dmg1sup'||fx==='pin1fl'){
+      var zone=fx==='dmg1sup'?'support':'frontline';
+      var zu=opp.allUnits().filter(function(u){return u.hp>0&&u.zone===zone});
+      if(!zu.length)return -60; // 该区域无单位→空放
+      return GAME._aoeValue(fx,1,ai,opp);
+    }
+    // 直伤总部：场上无压力时也要留得住，不是空放
+    if(fx.indexOf('hq')>=0)return 3;
+    return 0;
+  },
+
+  // 空放判定：这张牌在当前局面打出去是否纯浪费牌效
+  // 高手原则：解牌/伤害留给真正值得处理的目标，空场或低收益时宁可留手
+  _isWastefulPlay:function(card,ai,opp){
+    var fx=card.isOrder?card.fx:(card.fx||card.effCode||'');
+    if(!fx)return false;
+    // 敌方场上有单位时，只有明确低收益才拦截；空场时群解/区域伤害一律拦截
+    var value=GAME._deployFxValue(card,ai,opp);
+    var oppHasUnits=opp.allUnits().some(function(u){return u.hp>0});
+    if(!oppHasUnits){
+      // 空场：所有"打单位"的伤害牌都留手（直伤总部除外）
+      var hitsUnits=fx.indexOf('hq')<0&&(fx.indexOf('dmg')>=0||fx.indexOf('kill')===0||fx.indexOf('pin')===0||fx.indexOf('bounce')===0||fx.indexOf('remove')>=0||fx.indexOf('suppress')>=0||fx.indexOf('confiscate')>=0);
+      if(hitsUnits)return true;
+    }
+    // 有目标但收益为负：留牌（低收益解场不如留着）
+    if(value<=-20)return true;
+    // 群解需达到群体阈值：只打到 1 个单位且杀不掉，收益不足
+    var allDmg={dmg3all:3,dmg2allSelf1:2,dmg1allTargets:1,dmg1all:1,dmg2all:2,dmg2allAir:2,dmg2allDrawIfWipe:2,dmg1fl:1,dmg1sup:1};
+    if(allDmg[fx]){
+      var units=opp.allUnits().filter(function(u){return u.hp>0});
+      if(units.length<=1){
+        var dmg=allDmg[fx];
+        var kills=units.some(function(u){return Math.max(0,dmg-(u.armor||0))>=u.hp});
+        if(!kills)return true; // 单目标杀不掉：不值得为它消耗一张群解
+      }
+    }
+    return false;
+  },
+
   // 场攻计算（用于解场/打脸决策）
   _calcFieldAtk:function(who){
     var total=0,count=0;
@@ -5950,7 +6071,7 @@ var GAME={
 
   // 卡牌价值（阵营风格增强版）
   _cardValue:function(card,ai,opp){
-    var cfg=AI_CONFIG[AI_LEVEL];var style=this._getAIStyle();var score=0;
+    var cfg=AI_CONFIG[AI_LEVEL];var style=this._getAIStyle(ai&&ai.fc);var score=0;
     var oppUnits=opp.allUnits().filter(function(x){return x.hp>0});
     var myUnits=ai.allUnits().filter(function(x){return x.hp>0});
     var board=GAME._evalBoard(ai,opp);
@@ -5977,9 +6098,15 @@ var GAME={
       if((card.effCode==='draw1'||card.effCode==='drawOnDmg'||card.effCode==='furyDraw'||card.effCode==='chargeDraw'||card.effCode==='chargeDrawDR'||card.effCode==='dr_cmd1')&&pref.draw)score+=pref.draw;
       if(board<0&&card.cost<=3)score+=3;
       if(board>5&&card.cost>=5)score+=4;
+      // 部署效果收益：伤害型部署在无合法目标时重罚，避免空放亏牌效
+      score+=GAME._deployFxValue(card,ai,opp);
     }else{
       // === 指令卡牌 ===
-      if(card.fx&&card.fx.indexOf('dmg')>=0){
+      // 群解/直伤：按实际命中收益评估，敌方无目标或换不到价值时大幅减分（留牌等时机）
+      var allDmgFx={dmg3all:3,dmg2allSelf1:2,dmg1allTargets:1,dmg1all:1,dmg2all:2};
+      if(allDmgFx[card.fx]){
+        score+=30+GAME._aoeValue(card.fx,allDmgFx[card.fx],ai,opp);
+      }else if(card.fx&&card.fx.indexOf('dmg')>=0){
         score+=5;
         if(oppUnits.length>=3)score+=5;
         if(board<0)score+=8;
@@ -5987,13 +6114,26 @@ var GAME={
           var lethal=GAME._calcLethal(ai,opp,card);
           if(lethal)score+=30;
         }
+        // 伤害指令：没有合法目标或打不出有效伤害时，降低价值引导留牌
+        if(card.fx.indexOf('hq')<0){
+          var dv=GAME._deployFxValue(card,ai,opp);
+          if(dv<0)score+=dv;
+        }
       }
-      if(card.fx==='draw1'||card.fx==='draw2'){
-        if(ai.hand.length<=3)score+=8;
-        else if(ai.hand.length<=5)score+=4;
+      // 过牌指令：官方原则"决策前先过牌"，稳定基础分 + 手牌越少越该先抽
+      if(card.fx==='draw1'||card.fx==='draw2'||card.fx==='draw1GuardDraw2'){
+        score+=6;
+        if(ai.hand.length<=3)score+=6;
+        else if(ai.hand.length<=5)score+=3;
       }
+      // 增益指令：官方原则"单位进攻前先叠好增益"，本回合能进攻的受益单位越多越值
       if(card.fx&&card.fx.indexOf('buff')>=0){
-        if(myUnits.length>=2)score+=6;
+        var gainTg;
+        if(card.fx==='buffTanks')gainTg=myUnits.filter(function(u){return u.isT});
+        else if(card.fx==='buffInfAtk2')gainTg=myUnits.filter(function(u){return u.isI});
+        else gainTg=myUnits;
+        var gainReady=gainTg.filter(function(u){return u.canStillAtk});
+        score+=gainReady.length*4+gainTg.length*2;
       }
       if(card.fx==='addCmd'||card.fx==='bondAddCmd')score+=8;
       // 背水一战：场上有高血单位时优先使用，血量溢出越多价值越高
@@ -6001,8 +6141,13 @@ var GAME={
         var bestGap=0;myUnits.forEach(function(u){if(u.hp>u.atk&&(u.hp-u.atk)>bestGap)bestGap=u.hp-u.atk});
         if(bestGap>=3)score+=6+bestGap;
       }
-      // 回血指令：HQ 低时优先保命
-      if((card.fx==='fieldHospital'||card.fx==='heal6CondDmg1All'||card.fx==='supplyLine')&&ai.hp<ai.maxHp*0.65)score+=14;
+      // 回血指令：满血时是纯浪费直接重罚；接近满血收益低减分；低血时优先保命
+      if(card.fx==='fieldHospital'||card.fx==='heal6CondDmg1All'||card.fx==='supplyLine'||card.fx==='radarHeal3'){
+        if(ai.hp>=ai.maxHp)score-=40;
+        else if(ai.hp>=ai.maxHp*0.85)score-=12;
+        else if(ai.hp<ai.maxHp*0.5)score+=22;
+        else if(ai.hp<ai.maxHp*0.65)score+=14;
+      }
       // 跳费/经济指令：前期优先滚雪球
       if((card.fx==='cmd1'||card.fx==='cmd2Draw1Next'||card.fx==='cmd1d2'||card.fx==='copyBigDraw1'||card.fx==='copyAllBig')&&pref.rampCmd)score+=pref.rampCmd;
       if(GAME.turn<=4&&(card.fx==='cmd1'||card.fx==='cmd1d2'||card.fx==='cmd2Draw1Next'))score+=6;
@@ -6044,7 +6189,11 @@ var GAME={
     var style=this._getAIStyle(ai&&ai.fc);
     var atw=style.attackTypeWeights||{};
     var atkDmg=Math.max(0,attacker.effectiveAtk-(target.armor||0));
-    var counterDmg=Math.max(0,target.effectiveAtk-(attacker.armor||0));
+    // 反击伤害：与 doAttack 一致——炮兵攻击不吃反击、轰炸机攻击非战斗机不吃反击、
+    // 冲击/无反击词条不吃反击；步兵/坦克无法反击炮兵/轰炸机，炮兵/轰炸机自身不反击
+    var takesCounter=!attacker.isA&&!(attacker.isO&&!target.isF)&&!attacker.hasNoRet&&!attacker.hasC;
+    var canCounter=!target.isA&&!target.isO&&!((target.isI||target.isT)&&(attacker.isA||attacker.isO));
+    var counterDmg=(takesCounter&&canCounter)?Math.max(0,target.effectiveAtk-(attacker.armor||0)):0;
     var willKill=atkDmg>=target.hp;
     var willDie=counterDmg>=attacker.hp;
     var worth=this._unitWorth(target);
@@ -6126,7 +6275,11 @@ var GAME={
   // 智能推线（阵营风格增强版 v2）
   _shouldPush:function(unit,ai,opp){
     var cfg=AI_CONFIG[AI_LEVEL];
-    var style=this._getAIStyle();
+    var style=this._getAIStyle(ai&&ai.fc);
+    // 远程兵种（炮兵/战斗机/轰炸机）留在支援线即可攻击，无需推线送头；仅当支援线满时推线腾位
+    if(unit.isRemote){
+      return ai.support.length>=4;
+    }
     if(!cfg.pushSmart)return true;
     if(GAME.flTotal()>=5)return false;
 
@@ -6240,6 +6393,11 @@ var GAME={
       if(!cfg.useOrders){var chk=checkOrderCondition(c,en);if(!chk.ok){playOrder();return}}
       var aiCond=checkOrderCondition(c,en);
       if(!aiCond.ok){GAME.log('AI '+c.cn+' 条件不满足：'+aiCond.msg,'ai');playOrder();return}
+      // 空放拦截：群解/伤害指令换不到正收益时，留牌等更好时机（不浪费牌效）
+      if(cfg.smartAtk&&!SANDBOX.active&&GAME._isWastefulPlay(c,en,pl)){
+        GAME.log('AI 保留 <b>'+c.cn+'</b>：当前换不到足够收益，留待更好时机','ai');
+        playOrder();return;
+      }
       en.hand=en.hand.filter(function(x){return x!==c});en.cmd-=c.cost;
       GAME.log('AI使用指令 <b>'+c.cn+'</b>','ai');showOrderCardPlayed(c,false);GAME.execOrder(en,c);
       GAME.render();if(GAME.checkEnd())return;
@@ -6257,6 +6415,11 @@ var GAME={
       if(ui>=units.length)return smartMove();
       var c=units[ui++];
       if(en.hand.indexOf(c)<0||c.cost>en.cmd||en.support.length>=4){playUnits();return}
+      // 空放拦截：伤害型部署当前无合法目标时，先留手等敌方铺场再下
+      if(cfg.smartAtk&&!SANDBOX.active&&GAME._isWastefulPlay(c,en,pl)){
+        GAME.log('AI 保留 <b>'+c.cn+'</b>：部署效果当前无目标，暂缓打出','ai');
+        playUnits();return;
+      }
       en.hand=en.hand.filter(function(x){return x!==c});en.cmd-=c.cost;
       c.zone='support';c.owner=en;c.justDeployed=true;c.justPlayed=true;
       // 智能选侧：靠敌方前线近的一侧
@@ -6566,6 +6729,20 @@ var GAME={
   showChangelog:function(){
     if($('cl-modal'))$('cl-modal').remove();
     var log=[
+      {v:'AI 决策优化',date:'2026-11-29',notes:[
+        '群解/扫场：按真实命中、击杀与高威胁覆盖计分，敌方单位少时不再乱放',
+        '伤害型部署：敌方无合法目标时不再空放，打不死的高价值单位留牌',
+        '增益指令：优先在单位进攻前叠加，仅统计本回合可进攻的受益单位',
+        '治疗指令：满血重罚、低血强加分，回血不再无脑浪费',
+        '前线争夺：炮兵/战斗机/轰炸机留在支援线即可攻击，不再无脑推线送头'
+      ]},
+      {v:'AI 攻击与指令',date:'2026-11-29',notes:[
+        '攻击权衡：能安全击杀才解场，换血亏、送死或过杀一律改打敌方总部',
+        '守护单位价值更高，优先破除敌方守护墙；敌方即将斩杀时先解场止血',
+        '阵营风格差异化：日本速攻激进打脸、英国防守保守解场',
+        '指向性指令：优先选能击杀的目标，打不死则选最高威胁单位',
+        '压制压制最高威胁、增益给最强己方单位，低威胁单位不再浪费解牌'
+      ]},
       {v:'音效系统',date:'2026-10-19',notes:[
         '纯合成音效全覆盖：部署、攻击、推线、指令、抽牌、摧毁、回合切换、胜败等全部战况',
         '分兵种音效：步兵枪声/坦克炮击/炮兵呼啸/战斗机扫射/轰炸机投弹，移动脚步声/履带/螺旋桨',
@@ -8112,7 +8289,9 @@ var SIM={
   },
 
   // ---- 中立 AI（与无头模拟一致，双方共用） ----
-  deployValue:function(c){
+  deployValue:function(c,side,opp){
+    // 复用浏览器端实战 AI 同一套出牌评分，避免演示/模拟与实战策略漂移
+    if(side&&opp&&typeof GAME._cardValue==='function')return GAME._cardValue(c,side,opp);
     var v=c.atk*1.5+c.hp*1.0;
     var eff=(c.atk*1.5+c.hp)/Math.max(1,c.cost);
     if(eff>3)v+=3;
@@ -8125,6 +8304,7 @@ var SIM={
     return v;
   },
   orderScore:function(c,side,opp){
+    if(side&&opp&&typeof GAME._cardValue==='function')return GAME._cardValue(c,side,opp);
     var fx=c.fx||c.effCode||'';
     var s=10-c.cost*0.5;
     var oppUnits=opp.allUnits().filter(function(u){return u.hp>0;});
@@ -8150,7 +8330,7 @@ var SIM={
     var guard=0;
     while(guard++<60){
       if(side.support.length>=4)break;
-      var units=side.hand.filter(function(c){return !c.isOrder&&c.cost<=side.cmd;}).sort(function(a,b){return SIM.deployValue(b)-SIM.deployValue(a);});
+      var units=side.hand.filter(function(c){return !c.isOrder&&c.cost<=side.cmd;}).sort(function(a,b){return SIM.deployValue(b,side,opp)-SIM.deployValue(a,side,opp);});
       if(!units.length)break;
       var c=units[0];
       side.hand=side.hand.filter(function(x){return x!==c;});
@@ -8173,11 +8353,8 @@ var SIM={
     }
   },
   shouldPush:function(u,side,opp){
-    if(!GAME.canPush(side))return false;
-    if(u.isA||u.isF||u.isO)return false;
-    if(u.isT)return true;
-    if(u.hasG)return true;
-    return true;
+    // 与浏览器端 AI 实战 GAME._shouldPush 保持一致（远程留支援线/坦克守护推线/濒死避免送头）
+    return GAME._shouldPush(u,side,opp);
   },
   botMove:function(side,opp){
     var guard=0;
@@ -8195,39 +8372,49 @@ var SIM={
       if(GAME.checkEnd())return;
     }
   },
-  attackScore:function(atk,ti,opp){
-    var target=ti.card;
-    if(target===null){
-      var s=12;
-      var dmg=atk.effectiveAtk;
-      if(opp.hp-dmg<=0)s+=100;
-      s+=dmg*0.5;
-      return s;
+  attackScore:function(atk,ti,side,opp,ctx){
+    // 攻击评分直接复用浏览器端实战 AI 同一套函数，避免演示/模拟与实战策略漂移
+    if(ti.card===null)return (atk.effectiveAtk>=opp.hp)?1000:GAME._hqScore(atk,side,opp,ctx);
+    return GAME._targetScore(atk,ti.card,side,opp,ctx);
+  },
+  _attackCtx:function(side,opp){
+    var myFA=GAME._calcFieldAtk(side);
+    var oppFA=GAME._calcFieldAtk(opp);
+    var attackers=side.allUnits().filter(function(u){return u.hp>0&&u.canStillAtk&&u.owner.cmd>=u.effAcost;});
+    var ctx={
+      board:GAME._evalBoard(side,opp),
+      fieldLead:myFA.total-oppFA.total,
+      oppHasLethal:oppFA.total>=side.hp,
+      aiHasLethal:myFA.total>=opp.hp,
+      aiCanLethal:GAME._calcLethal(side,opp),
+      canKillSomething:false
+    };
+    for(var i=0;i<attackers.length&&!ctx.canKillSomething;i++){
+      var tgs=GAME.getTargets(attackers[i]);
+      for(var j=0;j<tgs.length;j++){
+        if(tgs[j].card&&Math.max(0,attackers[i].effectiveAtk-(tgs[j].card.armor||0))>=tgs[j].card.hp){ctx.canKillSomething=true;break;}
+      }
     }
-    var atkDmg=Math.max(0,atk.effectiveAtk-target.armor);
-    var counterDmg=Math.max(0,target.effectiveAtk-atk.armor);
-    var canKill=atkDmg>=target.hp;
-    var s=target.effectiveAtk*1.5+target.hp;
-    if(canKill)s+=100;
-    if(target.hasG)s+=25;
-    if(!canKill&&counterDmg>=atk.hp)s-=200;
-    return s;
+    return ctx;
   },
   botAttack:function(side,opp){
     var guard=0;
     while(guard++<240){
       var attackers=side.allUnits().filter(function(u){return u.hp>0&&u.canStillAtk&&u.owner.cmd>=u.effAcost;});
       if(!attackers.length)break;
+      var ctx=SIM._attackCtx(side,opp);
       var best=null,bestScore=-Infinity;
       for(var i=0;i<attackers.length;i++){
         var atk=attackers[i];
         var targets=GAME.getTargets(atk);
         for(var j=0;j<targets.length;j++){
-          var sc=SIM.attackScore(atk,targets[j],opp);
+          var sc=SIM.attackScore(atk,targets[j],side,opp,ctx);
           if(sc>bestScore){bestScore=sc;best={atk:atk,ti:targets[j]};}
         }
       }
       if(!best)break;
+      // 全部动作亏本：血量安全就按兵不动，避免白送
+      if(bestScore<=0&&side.hp>side.maxHp*0.5&&!ctx.oppHasLethal)break;
       GAME.doAttack(best.atk,best.ti);
       GAME.cleanup(side,0);
       GAME.cleanup(opp,0);
@@ -8439,7 +8626,7 @@ var SIM={
       await SIM._gate();
       if(side.support.length>=4)break;
       var units=side.hand.filter(function(c){return !c.isOrder&&c.cost<=side.cmd;})
-        .sort(function(a,b){return SIM.deployValue(b)-SIM.deployValue(a);});
+        .sort(function(a,b){return SIM.deployValue(b,side,opp)-SIM.deployValue(a,side,opp);});
       if(!units.length)break;
       var c=units[0];
       side.hand=side.hand.filter(function(x){return x!==c;});
@@ -8501,16 +8688,19 @@ var SIM={
       await SIM._gate();
       var attackers=side.allUnits().filter(function(u){return u.hp>0&&u.canStillAtk&&u.owner.cmd>=u.effAcost;});
       if(!attackers.length)break;
+      var ctx=SIM._attackCtx(side,opp);
       var best=null,bestScore=-Infinity;
       for(var i=0;i<attackers.length;i++){
         var atk=attackers[i];
         var tgs=GAME.getTargets(atk);
         for(var j=0;j<tgs.length;j++){
-          var sc=SIM.attackScore(atk,tgs[j],opp);
+          var sc=SIM.attackScore(atk,tgs[j],side,opp,ctx);
           if(sc>bestScore){bestScore=sc;best={atk:atk,ti:tgs[j]};}
         }
       }
       if(!best)break;
+      // 全部动作亏本：血量安全就按兵不动，避免白送
+      if(bestScore<=0&&side.hp>side.maxHp*0.5&&!ctx.oppHasLethal)break;
       GAME.doAttack(best.atk,best.ti);
       await SIM._waitAnim();
       GAME.cleanup(side,0);

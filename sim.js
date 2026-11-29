@@ -216,7 +216,9 @@ function seedGame(seed) {
 }
 
 // ---------------- 中立 AI（双方共用同一套逻辑） ----------------
-function deployValue(c) {
+function deployValue(c, side, opp) {
+  // 直接复用浏览器端 _cardValue 单位评分，保证出牌评分与实战 AI 完全一致（含阵营偏好/部署效果/局面调整）
+  if (side && opp && typeof GAME._cardValue === 'function') return GAME._cardValue(c, side, opp);
   let v = c.atk * 1.5 + c.hp * 1.0;
   const eff = (c.atk * 1.5 + c.hp) / Math.max(1, c.cost);
   if (eff > 3) v += 3;
@@ -226,14 +228,21 @@ function deployValue(c) {
   if (c.hasFr) v += 5;
   if (c.armor > 0) v += c.armor * 1.5;
   if (['draw1', 'drawOnDmg', 'chargeDraw', 'chargeDrawDR', 'furyDraw'].indexOf(c.effCode) >= 0) v += 2;
+  // 部署效果收益：伤害型部署无目标时重罚（与 index.html 的 _deployFxValue 同口径）
+  if (side && opp && typeof GAME._deployFxValue === 'function') v += GAME._deployFxValue(c, side, opp);
   return v;
 }
 
 function orderScore(c, side, opp) {
+  // 直接复用浏览器端 _cardValue 指令评分（含群解/增益/回血/跳费/斩杀/阵营偏好），保证出牌评分与实战 AI 完全一致
+  if (side && opp && typeof GAME._cardValue === 'function') return GAME._cardValue(c, side, opp);
   const fx = c.fx || c.effCode || '';
   let s = 10 - c.cost * 0.5;
   const oppUnits = opp.allUnits().filter(u => u.hp > 0);
   if (/dmg|kill|destroy|pin|bounce/.test(fx)) s += (oppUnits.length ? 8 : -30);
+  // 群解实际收益（与 index.html 的 _aoeValue 保持同口径）
+  const allDmgFx = { dmg3all: 3, dmg2allSelf1: 2, dmg1allTargets: 1, dmg1all: 1, dmg2all: 2, dmg2allAir: 2, dmg2allDrawIfWipe: 2 };
+  if (allDmgFx[fx] && typeof GAME._aoeValue === 'function') s += GAME._aoeValue(fx, allDmgFx[fx], side, opp);
   if (/draw/.test(fx)) s += (side.hand.length <= 3 ? 6 : 2);
   if (/cmd1|cmd2/.test(fx)) s += 6;
   if (/heal/.test(fx)) s += (side.hp <= side.maxHp - 4 ? 5 : -15);
@@ -250,6 +259,8 @@ function botOrders(side, opp) {
       .sort((a, b) => orderScore(b, side, opp) - orderScore(a, side, opp));
     if (!orders.length) break;
     const c = orders[0];
+    // 空放拦截：换不到正收益时留牌，与浏览器端 _isWastefulPlay 同口径
+    if (typeof GAME._isWastefulPlay === 'function' && GAME._isWastefulPlay(c, side, opp)) break;
     side.hand = side.hand.filter(x => x !== c);
     side.cmd -= c.cost;
     GAME.execOrder(side, c);
@@ -263,9 +274,11 @@ function botDeploy(side, opp) {
     if (side.support.length >= 4) break;
     const units = side.hand
       .filter(c => !c.isOrder && c.cost <= side.cmd)
-      .sort((a, b) => deployValue(b) - deployValue(a));
+      .sort((a, b) => deployValue(b, side, opp) - deployValue(a, side, opp));
     if (!units.length) break;
     const c = units[0];
+    // 空放拦截：伤害型部署当前无目标则暂缓打出
+    if (typeof GAME._isWastefulPlay === 'function' && GAME._isWastefulPlay(c, side, opp)) break;
     side.hand = side.hand.filter(x => x !== c);
     side.cmd -= c.cost;
     c.zone = 'support'; c.owner = side; c.justDeployed = true; c.justPlayed = true;
@@ -287,6 +300,9 @@ function botDeploy(side, opp) {
 }
 
 function shouldPush(u, side, opp) {
+  // 复用浏览器端 AI 实战推送逻辑（远程留支援线/坦克守护推线/濒死避免送头），保证模拟与实战一致
+  if (typeof GAME._shouldPush === 'function') return GAME._shouldPush(u, side, opp);
+  // 兜底：与浏览器端 SIM.shouldPush 一致的简化规则
   if (!GAME.canPush(side)) return false;
   if (u.isA || u.isF || u.isO) return false; // 远程兵种留在支援阵线即可攻击
   if (u.isT) return true;                     // 坦克 2AP：推进后仍可攻击
