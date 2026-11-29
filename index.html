@@ -6190,7 +6190,8 @@ var GAME={
     var atw=style.attackTypeWeights||{};
     var atkDmg=Math.max(0,attacker.effectiveAtk-(target.armor||0));
     // 反击伤害：与 doAttack 一致——炮兵攻击不吃反击、轰炸机攻击非战斗机不吃反击、
-    // 冲击/无反击词条不吃反击；步兵/坦克无法反击炮兵/轰炸机，炮兵/轰炸机自身不反击
+    // 冲击(C)抵消反击、无反击被动不吃反击；闪击(B)仍吃反击。
+    // 步兵/坦克无法反击炮兵/轰炸机，炮兵/轰炸机自身不反击
     var takesCounter=!attacker.isA&&!(attacker.isO&&!target.isF)&&!attacker.hasNoRet&&!attacker.hasC;
     var canCounter=!target.isA&&!target.isO&&!((target.isI||target.isT)&&(attacker.isA||attacker.isO));
     var counterDmg=(takesCounter&&canCounter)?Math.max(0,target.effectiveAtk-(attacker.armor||0)):0;

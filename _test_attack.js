@@ -20,8 +20,8 @@ function mkUnit(cn, atk, hp, cost, owner, kw) {
 }
 
 // 创建指定兵种的单位：I=步兵 T=坦克 A=炮兵 F=战斗机 O=轰炸机（远程默认放支援线）
-function mkUnitT(cn, atk, hp, cost, owner, ut) {
-  const c = new Card([cn, cn, 'D', ut, atk, hp, cost, cost, 0, '', '', '']);
+function mkUnitT(cn, atk, hp, cost, owner, ut, kw) {
+  const c = new Card([cn, cn, 'D', ut, atk, hp, cost, cost, 0, kw || '', '', '']);
   c.owner = owner; c.zone = (ut === 'A' || ut === 'F' || ut === 'O') ? 'support' : 'frontline';
   c.maxHp = hp;
   return c;
@@ -239,6 +239,28 @@ function t(name, expect, got, cands) {
   const scVsInf = GAME._targetScore(inf, infT, s.A, s.B, null);
   const scVsArt = GAME._targetScore(inf, artT, s.A, s.B, null);
   t('步兵打敌方炮兵(不反击)比打敌方步兵更安全', 'true', String(scVsArt > scVsInf), [{ vsInf: +scVsInf.toFixed(1), vsArt: +scVsArt.toFixed(1) }]);
+})();
+
+// 17) 闪击(B)仍吃反击：4/4 闪击打 8/8 会被反杀，AI 应选择打脸而非送死（冲击才抵消反击）
+(function () {
+  const s = makeSides('D', 'D');
+  const blitz = mkUnitT('我方闪击4/4', 4, 4, 4, s.A, 'I', 'B');
+  s.A.fl = [blitz];
+  const theirs = mkUnitT('敌方8/8', 8, 8, 8, s.B, 'I'); s.B.fl = [theirs];
+  const { best: b, cands } = decide(s.A, s.B);
+  t('闪击(B)4/4 打 8/8 吃反击会被反杀 → 打脸', 'hq', b.tg.card === null ? 'hq' : b.tg.card.cn, cands);
+})();
+
+// 18) 冲击(C)抵消反击：4/4 冲击打 8/8 比 4/4 普通单位更敢打（不吃反击、不会被反杀）
+(function () {
+  const s = makeSides('D', 'D');
+  const charge = mkUnitT('我方冲击4/4', 4, 4, 4, s.A, 'I', 'C');
+  const plain = mkUnitT('我方普通4/4', 4, 4, 4, s.A, 'I', '');
+  s.A.fl = [plain, charge];
+  const theirs = mkUnitT('敌方8/8', 8, 8, 8, s.B, 'I'); s.B.fl = [theirs];
+  const scPlain = GAME._targetScore(plain, theirs, s.A, s.B, null);
+  const scCharge = GAME._targetScore(charge, theirs, s.A, s.B, null);
+  t('冲击(C)抵消反击，比普通单位更敢打', 'true', String(scCharge > scPlain), [{ plain: +scPlain.toFixed(1), charge: +scCharge.toFixed(1) }]);
 })();
 
 let pass = 0, fail = 0;
