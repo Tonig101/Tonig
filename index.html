@@ -6062,6 +6062,107 @@ var GAME={
     return false;
   },
 
+  // 单牌理解：针对特定机制的牌做个性化出牌时机评分，避免 AI 用通用逻辑误用特殊牌
+  // 覆盖：牺牲部署、配合条件、光环、动员、人海/空降、号令、撤退、雷达等
+  _specialCardValue:function(card,ai,opp){
+    var oppUnits=opp.allUnits().filter(function(u){return u.hp>0});
+    var myUnits=ai.allUnits().filter(function(u){return u.hp>0});
+    var supportRoom=4-ai.support.length;   // 支援阵线空位（上限4）
+    var oppFl=opp.fl.filter(function(u){return u.hp>0});
+    var sc=0;
+
+    if(!card.isOrder){
+      var fx=card.effCode||'';
+      var pas=card.passive||'';
+      // 牺牲部署（神风/Ki-49）：牺牲一个友方单位，对其所在阵线敌方全体造成=其攻击力的伤害
+      if(fx==='sacrificeDeploy'){
+        var victims=myUnits.filter(function(u){return u!==card});
+        if(!victims.length)sc-=15;          // 无可牺牲单位→效果落空
+        if(!oppUnits.length)sc-=15;         // 敌方无目标→白牺牲
+        if(victims.length&&oppUnits.length){
+          // 实战牺牲"最低威胁"单位，近似用最低攻击力估算伤害
+          var minAtk=Math.min.apply(null,victims.map(function(u){return u.effectiveAtk}));
+          var killable=oppUnits.some(function(u){return minAtk>=(u.hp+(u.armor||0))});
+          if(killable)sc+=10;               // 能解掉敌方单位：值得
+          else if(minAtk<3)sc-=8;           // 牺牲低攻单位伤害太低：不值
+        }
+      }
+      // 牺牲增益（第101空降师）：牺牲一个友方单位，本体+4/+4+闪击
+      if(fx==='sacrificeDeployBuff'){
+        var v2=myUnits.filter(function(u){return u!==card});
+        if(!v2.length)sc-=12;               // 无可牺牲单位→白板
+        else{
+          var cheap=v2.some(function(u){return u.cost<=2});
+          if(cheap)sc+=8;                   // 有低费单位可牺牲→白嫖+4/+4+闪击
+          else sc-=5;                       // 只剩高价值单位可牺牲→不划算
+        }
+      }
+      // 配合条件部署（突击炮营）：友方有步兵和坦克才触发+3/+3+闪击
+      if(fx==='cooperateTank'){
+        var hasInf=myUnits.some(function(u){return u.isI});
+        var hasTk=myUnits.some(function(u){return u.isT});
+        if(!hasInf||!hasTk)sc-=10;          // 条件不满足→白板
+        else sc+=9;                         // +3/+3+闪击给一个坦克
+      }
+      // 光环（三式中战车）：友方冲击单位+2攻，冲击单位越多越值
+      if(pas==='shockAura'){
+        var charges=myUnits.filter(function(u){return u.hasC}).length;
+        sc+=Math.min(10,charges*2.5);
+      }
+      // 动员（动员兵/近卫摩托化团）：每回合+1/+1 需时间累积，越早出越值
+      if(card.isMobilizer){
+        if(GAME.turn<=3)sc+=6;
+        else if(GAME.turn<=6)sc+=3;
+        else sc-=3;
+      }
+    }else{
+      var fx2=card.fx||'';
+      // 协同指令（协同作战/钳击战术）：需场上有步兵+坦克
+      if(fx2==='cooperateTank'){
+        var inf=myUnits.filter(function(u){return u.isI}).length;
+        var tk=myUnits.some(function(u){return u.isT});
+        if(!inf||!tk)sc-=10;                // 条件不满足
+        else sc+=Math.min(8,inf*2.5);       // 步兵越多+1/+1越值
+      }
+      // 人海（人海战术/战地开发）：持续加入动员兵直到支援线填满，空位越多越值
+      if(fx2==='humanWave'){
+        if(supportRoom<=0)sc-=12;
+        else sc+=supportRoom*3;
+      }
+      // 空降（空降师/钳击协同U）：加入两个2/2闪击空降兵，需2空位
+      if(fx2==='summonPara'){
+        if(supportRoom>=2)sc+=8;
+        else sc-=8;
+      }
+      // 侦察（侦察队）：加入两个1/2侦察兵，需2空位
+      if(fx2==='summonScout'){
+        if(supportRoom>=2)sc+=6;
+        else sc-=6;
+      }
+      // 闪击号令（闪电集结）：全体友方地面单位-行动费+闪击，地面单位越多越值
+      if(fx2==='blitzRally'){
+        var gnd=myUnits.filter(function(u){return u.isGround}).length;
+        if(gnd===0)sc-=10;
+        else sc+=Math.min(10,gnd*3);
+      }
+      // 动员号令（动员号令）：加入2个1/1闪击动员兵，需2空位
+      if(fx2==='mobilizeRally'){
+        if(supportRoom>=2)sc+=7;
+        else sc-=6;
+      }
+      // 拖延战术（撤退）：敌方全体撤退，敌方前线越满越值
+      if(fx2==='retreatAll'){
+        if(oppFl.length===0)sc-=10;
+        else sc+=Math.min(10,oppFl.length*2.5);
+      }
+      // 雷达警报/前线侦察：按敌方单位数获得生命，敌方单位越多越值
+      if(fx2==='radarAlert'||fx2==='radarHeal3'){
+        sc+=Math.min(8,oppUnits.length*2);
+      }
+    }
+    return sc;
+  },
+
   // 场攻计算（用于解场/打脸决策）
   _calcFieldAtk:function(who){
     var total=0,count=0;
@@ -6100,6 +6201,7 @@ var GAME={
       if(board>5&&card.cost>=5)score+=4;
       // 部署效果收益：伤害型部署在无合法目标时重罚，避免空放亏牌效
       score+=GAME._deployFxValue(card,ai,opp);
+      score+=this._specialCardValue(card,ai,opp);
     }else{
       // === 指令卡牌 ===
       // 群解/直伤：按实际命中收益评估，敌方无目标或换不到价值时大幅减分（留牌等时机）
@@ -6157,6 +6259,7 @@ var GAME={
       if(card.condCode==='countermeasure')score+=4;
       // 针对性解场：敌方场上有高威胁单位时，能处理它的指令优先打出
       score+=this._counterValue(card,ai,opp);
+      score+=this._specialCardValue(card,ai,opp);
     }
     return score;
   },
@@ -6730,6 +6833,13 @@ var GAME={
   showChangelog:function(){
     if($('cl-modal'))$('cl-modal').remove();
     var log=[
+      {v:'AI 单牌理解',date:'2026-11-29',notes:[
+        '牺牲部署（神风/Ki-49/空降师）：无可牺牲单位或敌方无目标时留牌，有低费单位才值得牺牲',
+        '配合条件（突击炮营/协同作战/钳击）：场上无步兵+坦克时不急着出白板',
+        '光环（三式中战车）：随场上冲击单位增多更值，前期抢先部署',
+        '动员单位：越早出越值，后期动员收益下降',
+        '人海/空降/侦察：按支援线空位计值，空位不足留牌；闪击号令按地面单位数、撤退/雷达按敌方单位数计值'
+      ]},
       {v:'AI 决策优化',date:'2026-11-29',notes:[
         '群解/扫场：按真实命中、击杀与高威胁覆盖计分，敌方单位少时不再乱放',
         '伤害型部署：敌方无合法目标时不再空放，打不死的高价值单位留牌',
