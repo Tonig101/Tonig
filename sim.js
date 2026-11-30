@@ -6,6 +6,8 @@
 //      a) 钳击解除逻辑(_releasePincer)在所有离场场景正确
 //      b) AI指挥点作弊同步 maxCmd（cmd 永不 > maxCmd）
 // 运行： node sim.js [gamesPerMatchup] [--verbose]
+//   2v2：node sim.js --2v2 [局数]  或  指定四名队员卡组：
+//        node sim.js --2v2 10 --a1 D:r0 --a2 S:r0 --b1 U:r0 --b2 B:r0
 // ============================================================
 'use strict';
 const fs = require('fs');
@@ -31,6 +33,13 @@ function argVal(flag) {
 const SPEC_A = argVal('--a');
 const SPEC_B = argVal('--b');
 const SPEC_VS = argVal('--vs');
+
+// 2v2 模式：--2v2 进入 2v2 批量模拟；--a1/--a2/--b1/--b2 各指定一名队员卡组（缺省用默认四国各一套）
+const IS_2V2 = args.indexOf('--2v2') >= 0;
+const SPEC_A1 = argVal('--a1');
+const SPEC_A2 = argVal('--a2');
+const SPEC_B1 = argVal('--b1');
+const SPEC_B2 = argVal('--b2');
 
 // ---------------- 同步定时器队列 ----------------
 const syncQueue = [];
@@ -121,6 +130,7 @@ vm.runInContext(extractScripts(HTML), sandbox, { filename: 'index.html' });
 
 // ---------------- 顶层导出 ----------------
 const GAME = sandbox.GAME;
+const SIM = sandbox.SIM;
 const DeckStore = sandbox.DeckStore;
 const DEFAULT_DECKS = sandbox.DEFAULT_DECKS;
 const checkOrderCondition = sandbox.checkOrderCondition;
@@ -395,6 +405,17 @@ function botPlayTurn(side, opp) {
 }
 
 // ---------------- 不变量校验 ----------------
+// 枚举一方所有"手牌+卡组"（2v2 时含每名队员各自保留的手牌/卡组）
+function sideCards(s) {
+  const arr = [].concat(s.hand || [], s.deck || []);
+  if (s.members && s.members.length) {
+    s.members.forEach(m => {
+      arr.push.apply(arr, m.hand || []);
+      arr.push.apply(arr, m.deck || []);
+    });
+  }
+  return arr;
+}
 function checkInvariants() {
   const errs = [];
   [GAME.player, GAME.enemy].forEach((sd, si) => {
@@ -410,8 +431,7 @@ function checkInvariants() {
           const sides = [GAME.player, GAME.enemy];
           for (let k = 0; k < sides.length; k++) {
             const s = sides[k];
-            if (s.hand.some(v => v.uid === u.pincerPartnerUid)) { where = (s === sd ? '同方手牌' : '对方手牌'); break; }
-            if ((s.deck || []).some(v => v.uid === u.pincerPartnerUid)) { where = (s === sd ? '同方卡组' : '对方卡组'); break; }
+            if (sideCards(s).some(v => v.uid === u.pincerPartnerUid)) { where = (s === sd ? '同方手牌/卡组' : '对方手牌/卡组'); break; }
           }
           errs.push(tag + ' [' + u.cn + '] 钳击伙伴悬空 uid=' + u.pincerPartnerUid + '（' + where + '，自身pincerAtk=' + u.pincerAtk + ' pincerExtra=' + u.pincerExtra + '）');
         }
@@ -458,6 +478,43 @@ function playOneGame(playerFc, playerDeckId, enemyFc, enemyDeckId, aiLevel, seed
     if (GAME.gameOver) break;
   }
   clearQueue();
+
+  let winner;
+  if (GAME.player.hp <= 0 && GAME.enemy.hp <= 0) winner = 'draw';
+  else if (GAME.player.hp <= 0) winner = 'enemy';
+  else if (GAME.enemy.hp <= 0) winner = 'player';
+  else winner = 'timeout';
+  return { winner, turns: GAME.turn, violations };
+}
+
+// ---------------- 2v2 单局对局 ----------------
+// 复用浏览器端 SIM.initGame2v2 初始化 + 中立 AI（含队友配合逻辑），
+// 回合顺序：蓝1 → 红1 → 蓝2 → 红2，同队两人共用 20 血总部。
+function playOneGame2v2(fcA1, deckA1, fcA2, deckA2, fcB1, deckB1, fcB2, deckB2, seed) {
+  seedGame(seed);
+  SIM.initGame2v2(fcA1, fcA2, fcB1, fcB2, deckA1, deckA2, deckB1, deckB2);
+  GAME.phase = 'play';
+
+  const violations = [];
+  const slots = [
+    { side: 'A', member: 0 }, { side: 'B', member: 0 },
+    { side: 'A', member: 1 }, { side: 'B', member: 1 },
+  ];
+  let turnLimit = 80;
+  while (!GAME.gameOver && GAME.turn < turnLimit) {
+    GAME.turn++;
+    const slot = slots[(GAME.turn - 1) % 4];
+    const side = slot.side === 'A' ? GAME.player : GAME.enemy;
+    const opp = slot.side === 'A' ? GAME.enemy : GAME.player;
+    SIM._activateMember(side, slot.member);
+    SIM.startTurn(side, GAME.turn === 1);
+    botPlayTurn(side, opp);
+    SIM._saveActiveMember(side);
+    violations.push.apply(violations, checkInvariants());
+    if (GAME.gameOver) break;
+  }
+  SIM._saveActiveMember(GAME.player);
+  SIM._saveActiveMember(GAME.enemy);
 
   let winner;
   if (GAME.player.hp <= 0 && GAME.enemy.hp <= 0) winner = 'draw';
@@ -642,6 +699,43 @@ function main() {
       console.log('  [' + fc + '] ' + ids.join('  '));
     });
   };
+
+  // ---- 模式三：2v2 批量模拟 ----
+  if (IS_2V2) {
+    const fallback = (fc, id) => decks.find(d => d.fc === fc && d.id === id);
+    const A1 = pickDeck(SPEC_A1) || fallback('D', 'r0');
+    const A2 = pickDeck(SPEC_A2) || fallback('S', 'r0');
+    const B1 = pickDeck(SPEC_B1) || fallback('U', 'r0');
+    const B2 = pickDeck(SPEC_B2) || fallback('B', 'r0');
+    if (!A1 || !A2 || !B1 || !B2) { console.error('2v2 卡组解析失败（--a1/--a2/--b1/--b2 格式：阵营:卡组id）'); listDecks(); process.exitCode = 1; return; }
+    console.log('=== 2v2 批量模拟 ===');
+    console.log('  蓝方: [' + A1.fc + '] ' + A1.name + '  &  [' + A2.fc + '] ' + A2.name);
+    console.log('  红方: [' + B1.fc + '] ' + B1.name + '  &  [' + B2.fc + '] ' + B2.name);
+    console.log('  局数: ' + GAMES_PER);
+    console.log('');
+    const stat = {
+      A: { win: 0, loss: 0, draw: 0, timeout: 0, turns: 0 },
+      B: { win: 0, loss: 0, draw: 0, timeout: 0, turns: 0 },
+    };
+    const viol = [];
+    for (let g = 0; g < GAMES_PER; g++) {
+      const r = playOneGame2v2(A1.fc, A1.id, A2.fc, A2.id, B1.fc, B1.id, B2.fc, B2.id, 20000 + g);
+      stat.A.turns += r.turns; stat.B.turns += r.turns;
+      if (r.winner === 'player') { stat.A.win++; stat.B.loss++; }
+      else if (r.winner === 'enemy') { stat.B.win++; stat.A.loss++; }
+      else if (r.winner === 'draw') { stat.A.draw++; stat.B.draw++; }
+      else { stat.A.timeout++; stat.B.timeout++; }
+      if (r.violations.length) viol.push('第' + (g + 1) + '局: ' + r.violations.join('; '));
+    }
+    const wrA = (stat.A.win / GAMES_PER * 100).toFixed(1);
+    console.log('  蓝方 胜' + stat.A.win + ' 负' + stat.A.loss + ' 平' + stat.A.draw + ' 超时' + stat.A.timeout + '  胜率 ' + wrA + '%');
+    console.log('  红方 胜' + stat.B.win + ' 负' + stat.B.loss + ' 平' + stat.B.draw + ' 超时' + stat.B.timeout + '  胜率 ' + (100 - wrA) + '%');
+    console.log('  平均回合数: ' + (stat.A.turns / GAMES_PER).toFixed(1));
+    console.log('');
+    console.log('=== 不变量校验（钳击/指挥点） ===');
+    console.log(viol.length ? '  发现 ' + viol.length + ' 处违规：' + viol.slice(0, 5).join(' | ') : '  OK — 无违规');
+    return;
+  }
 
   // ---- 模式一：双方各指定一套卡组，打定制对阵 ----
   if (SPEC_A && SPEC_B) {

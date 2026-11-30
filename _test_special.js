@@ -140,6 +140,58 @@ function check(label, cond, info) { checks.push({ label, ok: !!cond, info }); }
   check('雷达·敌方单位越多越值', v4 > v0, v4 + ' vs ' + v0);
 }
 
+// ===== 十、2v2 队友配合 =====
+// 构造 team：members 数组里当前成员 activeMember，队友在 1-activeMember
+function mkTeam(flUnits, supportUnits, mateHand, activeIdx) {
+  const fl = flUnits || [];
+  const support = supportUnits || [];
+  const t = {
+    hp: 20, maxHp: 20, fc: 'D',
+    fl: fl, support: support,
+    allUnits: () => fl.concat(support),
+    members: [], activeMember: (activeIdx == null ? 0 : activeIdx),
+  };
+  t.members = [{ hand: [] }, { hand: mateHand || [] }];
+  t.members[t.activeMember] = { hand: [] };
+  t.members[1 - t.activeMember] = { hand: mateHand || [] };
+  return t;
+}
+{
+  // 协同条件补齐：队友手上有协同指令，当前部署缺失兵种 → 加分
+  const c = mkCard({ isI: true });
+  const noMate = GAME._specialCardValue(c, side([]), side([]));
+  const withMate = GAME._specialCardValue(c, mkTeam([], [], [mkCard({ isOrder: true, fx: 'cooperateTank' })], 0), side([]));
+  check('2v2配合·队友有协同指令→当前补步兵加分', withMate > noMate, withMate + ' vs ' + noMate);
+}
+{
+  // 铺场留位：队友手上有铺场号令，当前支援线空位紧张 → 少占位减分
+  const c = mkCard({});
+  const tight = GAME._specialCardValue(c, mkTeam([], [mkUnit(), mkUnit(), mkUnit()], [mkCard({ isOrder: true, fx: 'humanWave' })], 0), side([]));
+  const roomy = GAME._specialCardValue(c, mkTeam([], [], [mkCard({ isOrder: true, fx: 'humanWave' })], 0), side([]));
+  check('2v2配合·队友要铺场→当前空位紧张少占位', tight < roomy, tight + ' vs ' + roomy);
+}
+{
+  // 光环协同：队友手上有冲击光环单位，当前部署冲击单位 → 加分
+  const c = mkCard({ hasC: true });
+  const noMate = GAME._specialCardValue(c, side([]), side([]));
+  const withMate = GAME._specialCardValue(c, mkTeam([], [], [mkCard({ passive: 'shockAura' })], 0), side([]));
+  check('2v2配合·队友有光环→当前部署冲击单位加分', withMate > noMate, withMate + ' vs ' + noMate);
+}
+{
+  // 牺牲素材：队友手上有需牺牲友方单位的牌，当前低费单位 → 加分
+  const c = mkCard({ cost: 1 });
+  const noMate = GAME._specialCardValue(c, side([]), side([]));
+  const withMate = GAME._specialCardValue(c, mkTeam([], [], [mkCard({ effCode: 'sacrificeDeployBuff' })], 0), side([]));
+  check('2v2配合·队友有牺牲牌→当前低费单位作素材加分', withMate > noMate, withMate + ' vs ' + noMate);
+}
+{
+  // 解场分工：队友手上有群解，当前群解让位 → 减分
+  const c = mkCard({ isOrder: true, fx: 'dmg3all' });
+  const noMate = GAME._specialCardValue(c, side([]), side([]));
+  const withMate = GAME._specialCardValue(c, mkTeam([], [], [mkCard({ isOrder: true, fx: 'dmg2all' })], 0), side([]));
+  check('2v2配合·队友有群解→当前群解让位减分', withMate < noMate, withMate + ' vs ' + noMate);
+}
+
 let fail = 0;
 checks.forEach(c => {
   console.log((c.ok ? '  PASS  ' : '  FAIL  ') + c.label + (c.info ? '  (' + c.info + ')' : ''));

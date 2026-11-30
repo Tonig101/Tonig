@@ -72,6 +72,10 @@ body{background:var(--bg);color:var(--w);min-height:100vh;display:flex;justify-c
 .hand-cards .card:hover{transform:translateY(-8px) scale(1.04);z-index:8;box-shadow:0 10px 24px rgba(0,0,0,.6),0 0 18px rgba(68,170,136,.2)}
 .hand-cards .card.dragging{opacity:.35;transform:translateY(-6px);z-index:9;box-shadow:0 8px 20px rgba(0,0,0,.5)}
 .hand-cards.drag-over{background:rgba(68,170,136,.08);box-shadow:inset 0 0 0 2px #4a5,0 0 14px rgba(68,170,136,.3);border-radius:6px}
+/* 敌方手牌区（仅演示/模拟对决时显示） */
+.enemy-hand-zone{justify-content:center;min-height:0;padding:3px 0 2px;border-bottom:1px dashed #3a3d4a;margin-bottom:3px}
+.enemy-hand-zone .card{transform:scale(.72);transform-origin:bottom center;margin-right:-30px}
+.enemy-hand-zone .card:hover{transform:scale(.8) translateY(-3px);z-index:8;box-shadow:0 8px 20px rgba(0,0,0,.6),0 0 16px rgba(228,68,68,.2)}
 /* 拖拽落点高亮 */
 .zone-units.drag-over{box-shadow:inset 0 0 0 2px #4a5,0 0 18px rgba(68,170,136,.55)}
 #arena.drag-over{outline:2px dashed #4a5;outline-offset:-4px}
@@ -989,6 +993,8 @@ body{background:var(--bg);color:var(--w);min-height:100vh;display:flex;justify-c
   </div>
 
   
+<!-- 敌方手牌（仅演示/模拟对决时显示） -->
+  <div class="hand-cards enemy-hand-zone" id="enemyHandZone" style="display:none"></div>
 <!-- 敌方 -->
   <div class="zone-label enemy">&#128308; 敌方支援阵线 <span id="enSupCount">(0/4)</span></div>
   <div class="support-row">
@@ -5335,6 +5341,17 @@ var GAME={
 
     // 手牌
     var hz=$('handZone');hz.innerHTML='';
+    // 敌方手牌（仅演示/模拟对决时显示）
+    var ehz=$('enemyHandZone');
+    if(ehz){
+      if(GAME.phase==='demo'){
+        ehz.style.display='';
+        ehz.innerHTML='';
+        en.hand.forEach(function(c,i){var el=GAME._mkCardEl(c,false);el.style.zIndex=en.hand.length-i;ehz.appendChild(el)});
+      }else{
+        ehz.style.display='none';
+      }
+    }
     var bp=$('btnEndPlay'),bc=$('btnCancel'),bcf=$('btnConfirm');
 
     if(GAME.phase==='play'){
@@ -6160,6 +6177,36 @@ var GAME={
         sc+=Math.min(8,oppUnits.length*2);
       }
     }
+    // 2v2 队友配合：感知队友手牌与资源，做团队协同（1v1 无 members 时跳过）
+    if(ai&&ai.members&&ai.members.length>=2){
+      var mIdx=(ai.activeMember==null||ai.activeMember<0)?0:ai.activeMember;
+      var mate=ai.members[1-mIdx];
+      if(mate&&mate.hand){
+        var mateOrders=mate.hand.filter(function(c){return c.isOrder});
+        var mateUnits=mate.hand.filter(function(c){return !c.isOrder});
+        var mateHasOrder=function(fx){return mateOrders.some(function(c){return (c.fx||'')===fx;});};
+        if(!card.isOrder){
+          // 队友手上有协同指令(需步兵+坦克)：当前部署缺失兵种，为队友下回合创造条件
+          if(mateHasOrder('cooperateTank')){
+            var mHasInf=myUnits.some(function(u){return u.isI});
+            var mHasTk=myUnits.some(function(u){return u.isT});
+            if((card.isI&&!mHasInf)||(card.isT&&!mHasTk))sc+=5;
+          }
+          // 队友手上有需支援线空位的铺场号令：当前空位紧张时少占位，给队友留空间
+          if(mateHasOrder('humanWave')||mateHasOrder('summonPara')||mateHasOrder('mobilizeRally')||mateHasOrder('summonScout')){
+            if(supportRoom<=1)sc-=3;
+          }
+          // 队友手上有冲击光环单位(三式中战车)：当前部署冲击单位，下回合吃到光环
+          if(mateUnits.some(function(c){return (c.passive||'').indexOf('shockAura')>=0;})&&card.hasC)sc+=4;
+          // 队友手上有需牺牲友方单位的牌(神风/Ki-49/第101空降师)：当前部署低费单位作牺牲素材
+          if(mateUnits.some(function(c){var e=c.effCode||'';return e==='sacrificeDeploy'||e==='sacrificeDeployBuff';})&&card.cost<=2)sc+=3;
+        }else{
+          var AOE2=['dmg3all','dmg2allSelf1','dmg1allTargets','dmg1all','dmg2all','dmg2allAir','dmg2allDrawIfWipe','retreatAll'];
+          // 队友手上有群解/撤退：当前群解让位，避免重复解场
+          if(AOE2.indexOf(card.fx||'')>=0&&mateOrders.some(function(c){return AOE2.indexOf(c.fx||'')>=0;}))sc-=4;
+        }
+      }
+    }
     return sc;
   },
 
@@ -6833,6 +6880,12 @@ var GAME={
   showChangelog:function(){
     if($('cl-modal'))$('cl-modal').remove();
     var log=[
+      {v:'2v2 体验优化',date:'2026-11-30',notes:[
+        '模拟对决显示对方手牌：演示模式下可见敌方当前手牌，便于观察 AI 出牌决策逻辑',
+        '队友协同配合：队友有协同指令时主动补缺失兵种，有铺场号令时留支援线空位',
+        '光环与牺牲配合：队友有冲击光环时优先部署冲击单位，有牺牲单位时部署低费素材',
+        '解场分工：队友手上有群解时，己方群解让位，避免双方重复解场浪费牌效'
+      ]},
       {v:'AI 单牌理解',date:'2026-11-29',notes:[
         '牺牲部署（神风/Ki-49/空降师）：无可牺牲单位或敌方无目标时留牌，有低费单位才值得牺牲',
         '配合条件（突击炮营/协同作战/钳击）：场上无步兵+坦克时不急着出白板',
@@ -8286,6 +8339,8 @@ var SIM={
   _saved:null,
   _uiFcA:'D',_uiFcB:'S',_uiGames:20,
   _uiDeckA:null,_uiDeckB:null,
+  _uiFcA1:'D',_uiFcA2:'S',_uiFcB1:'U',_uiFcB2:'B',_uiGames2v2:20,
+  _uiDeckA1:null,_uiDeckA2:null,_uiDeckB1:null,_uiDeckB2:null,
 
   // ---- 指向性/三选一效果自动结算（无头模拟与可视化演示共用） ----
   _autoTargetSelect:function(code,owner,sourceCard,onComplete){
@@ -8639,6 +8694,38 @@ var SIM={
     }
   },
 
+  // ---- 2v2 单局自动对战（无渲染，复用 initGame2v2 与中立 AI） ----
+  playGame2v2:function(fcA1,fcA2,fcB1,fcB2,deckA1,deckA2,deckB1,deckB2){
+    SIM.suppress();
+    var snap=SIM._snapshot();
+    try{
+      SIM.initGame2v2(fcA1,fcA2,fcB1,fcB2,deckA1,deckA2,deckB1,deckB2);
+      var slots=[{side:'A',member:0},{side:'B',member:0},{side:'A',member:1},{side:'B',member:1}];
+      var turnLimit=80;
+      while(!GAME.gameOver&&GAME.turn<turnLimit){
+        GAME.turn++;
+        var slot=slots[(GAME.turn-1)%4];
+        var side=slot.side==='A'?GAME.player:GAME.enemy;
+        var opp=slot.side==='A'?GAME.enemy:GAME.player;
+        SIM._activateMember(side,slot.member);
+        SIM.startTurn(side,GAME.turn===1);
+        SIM.botPlayTurn(side,opp);
+        SIM._saveActiveMember(side);
+      }
+      SIM._saveActiveMember(GAME.player);
+      SIM._saveActiveMember(GAME.enemy);
+      var winner;
+      if(GAME.player.hp<=0&&GAME.enemy.hp<=0)winner='draw';
+      else if(GAME.player.hp<=0)winner='enemy';
+      else if(GAME.enemy.hp<=0)winner='player';
+      else winner='timeout';
+      return{winner:winner,turns:GAME.turn};
+    }finally{
+      SIM._restoreSnapshot(snap);
+      SIM.restore();
+    }
+  },
+
   // ---- 批量自动对战（逐局调度，避免阻塞 UI） ----
   runSeries:function(playerFc,enemyFc,games,onProgress,onDone,deckA,deckB){
     var results={player:0,enemy:0,draw:0,timeout:0,detail:[]};
@@ -8646,6 +8733,22 @@ var SIM={
     function step(){
       if(i>=games){if(onDone)onDone(results);return;}
       var r=SIM.playGame(playerFc,enemyFc,deckA,deckB);
+      results[r.winner]=(results[r.winner]||0)+1;
+      results.detail.push(r);
+      i++;
+      if(onProgress)onProgress(i,games,results);
+      setTimeout(step,0);
+    }
+    step();
+  },
+
+  // ---- 2v2 批量自动对战（逐局调度，避免阻塞 UI） ----
+  runSeries2v2:function(fcA1,fcA2,fcB1,fcB2,games,onProgress,onDone,deckA1,deckA2,deckB1,deckB2){
+    var results={player:0,enemy:0,draw:0,timeout:0,detail:[]};
+    var i=0;
+    function step(){
+      if(i>=games){if(onDone)onDone(results);return;}
+      var r=SIM.playGame2v2(fcA1,fcA2,fcB1,fcB2,deckA1,deckA2,deckB1,deckB2);
       results[r.winner]=(results[r.winner]||0)+1;
       results.detail.push(r);
       i++;
@@ -8708,8 +8811,8 @@ var SIM={
   },
 
   // ---- 可视化逐步执行（保留动画） ----
-  _vOrders:async function(side,opp,isP){
-    var tag=isP?'\uD83D\uDD35 蓝方':'\uD83D\uDD34 红方';
+  _vOrders:async function(side,opp,isP,tag){
+    tag=tag||(isP?'\uD83D\uDD35 蓝方':'\uD83D\uDD34 红方');
     var guard=0;
     while(guard++<40){
       if(SIM.demo.stopped)return;
@@ -8729,8 +8832,8 @@ var SIM={
       await SIM._sleep(1000);
     }
   },
-  _vDeploy:async function(side,opp,isP){
-    var tag=isP?'\uD83D\uDD35 蓝方':'\uD83D\uDD34 红方';
+  _vDeploy:async function(side,opp,isP,tag){
+    tag=tag||(isP?'\uD83D\uDD35 蓝方':'\uD83D\uDD34 红方');
     var guard=0;
     while(guard++<60){
       if(SIM.demo.stopped)return;
@@ -8769,8 +8872,8 @@ var SIM={
       await SIM._sleep(650);
     }
   },
-  _vMove:async function(side,opp,isP){
-    var tag=isP?'\uD83D\uDD35 蓝方':'\uD83D\uDD34 红方';
+  _vMove:async function(side,opp,isP,tag){
+    tag=tag||(isP?'\uD83D\uDD35 蓝方':'\uD83D\uDD34 红方');
     var guard=0;
     while(guard++<60){
       if(SIM.demo.stopped)return;
@@ -8820,12 +8923,12 @@ var SIM={
       await SIM._sleep(300);
     }
   },
-  _vPlayTurn:async function(side,opp,isP){
-    await SIM._vOrders(side,opp,isP);
+  _vPlayTurn:async function(side,opp,isP,tag){
+    await SIM._vOrders(side,opp,isP,tag);
     if(GAME.gameOver||SIM.demo.stopped)return;
-    await SIM._vDeploy(side,opp,isP);
+    await SIM._vDeploy(side,opp,isP,tag);
     if(GAME.gameOver||SIM.demo.stopped)return;
-    await SIM._vMove(side,opp,isP);
+    await SIM._vMove(side,opp,isP,tag);
     if(GAME.gameOver||SIM.demo.stopped)return;
     await SIM._vAttack(side,opp);
     GAME.cleanup(GAME.player,0);GAME.cleanup(GAME.enemy,0);
@@ -8905,6 +9008,132 @@ var SIM={
     if(!id)return base;
     var d=DeckStore.byId(fc,id);
     return d?(base+'·'+d.name):base;
+  },
+
+  // ==================== 2v2 AI 对决 ====================
+  _uiLabel2v2:function(key){
+    var fc=SIM['_uiFc'+key],id=SIM['_uiDeck'+key];
+    var base=FA_DATA[fc].name;
+    if(!id)return base;
+    var d=DeckStore.byId(fc,id);
+    return d?(base+'·'+d.name):base;
+  },
+  _makeMember:function(name,fc,deckId){
+    var p=new Player(name,fc,SIM._pickDeck(fc,deckId).cards);
+    p.nextExtraDraw=0;
+    return p;
+  },
+  _makeTeam:function(name,fc1,deck1,fc2,deck2){
+    var team=new Player(name,fc1,{});
+    team.members=[SIM._makeMember(name+'\u00b71\u53f7',fc1,deck1),SIM._makeMember(name+'\u00b72\u53f7',fc2,deck2)];
+    team.activeMember=null;
+    return team;
+  },
+  _saveActiveMember:function(team){
+    if(team.activeMember==null)return;
+    var m=team.members[team.activeMember];
+    m.hand=team.hand;m.deck=team.deck;m.cmd=team.cmd;m.maxCmd=team.maxCmd;
+    m.baseMaxCmd=team.baseMaxCmd;m.cmdBonus=team.cmdBonus;m.fatigue=team.fatigue;
+    m.nextExtraDraw=team.nextExtraDraw||0;
+    m.fc=team.fc;m.name=team.name;
+  },
+  _activateMember:function(team,i){
+    SIM._saveActiveMember(team);
+    team.activeMember=i;
+    var m=team.members[i];
+    team.hand=m.hand;team.deck=m.deck;team.cmd=m.cmd;team.maxCmd=m.maxCmd;
+    team.baseMaxCmd=m.baseMaxCmd;team.cmdBonus=m.cmdBonus;team.fatigue=m.fatigue;
+    team.nextExtraDraw=m.nextExtraDraw||0;
+    team.fc=m.fc;team.name=m.name;
+    team.hand.forEach(function(c){c.owner=team;});
+  },
+  initGame2v2:function(fcA1,fcA2,fcB1,fcB2,deckA1,deckA2,deckB1,deckB2){
+    GAME.player=SIM._makeTeam('蓝方',fcA1,deckA1,fcA2,deckA2);
+    GAME.enemy=SIM._makeTeam('红方',fcB1,deckB1,fcB2,deckB2);
+    GAME.turn=0;GAME.phase='play';
+    GAME.selected=null;GAME.pendingPush=null;GAME.pendingEffect=null;GAME.pendingDeploy=null;GAME.pendingOrder=null;
+    GAME.gameOver=false;
+    GAME.revealed=[];GAME.revealCollapsed=false;
+    GAME._pendingAnims=[];
+    var t;
+    t=GAME.player;SIM._activateMember(t,0);t.draw(4);SIM._mulligan(t);SIM._saveActiveMember(t);
+    SIM._activateMember(t,1);t.draw(4);SIM._mulligan(t);SIM._saveActiveMember(t);
+    t=GAME.enemy;SIM._activateMember(t,0);t.draw(4);SIM._mulligan(t);SIM._saveActiveMember(t);
+    SIM._activateMember(t,1);t.draw(4);SIM._mulligan(t);SIM._saveActiveMember(t);
+  },
+  demoGame2v2:async function(fcA1,fcA2,fcB1,fcB2,deckA1,deckA2,deckB1,deckB2){
+    var D=SIM.demo;
+    D.running=true;D.paused=false;D.stopped=false;D.waiters=[];
+    if(!D.speed)D.speed=1;
+    D.snap=SIM._snapshot();
+    var finishResolve=null;
+    D._donePromise=new Promise(function(res){finishResolve=res;});
+    SIM.suppressBlocking();
+    var winner='timeout';
+    try{
+      document.querySelector('#arena').style.display='flex';
+      document.querySelector('#panel').style.display='flex';
+      $('faction-select').style.display='none';
+      $('sim-battle').style.display='none';
+      $('overlay').classList.remove('show');
+      $('log').innerHTML='';
+      SIM.initGame2v2(fcA1,fcA2,fcB1,fcB2,deckA1,deckA2,deckB1,deckB2);
+      GAME.phase='demo';
+      GAME.turn=0;
+      $('handLabel').textContent='\uD83C\uDFAC 2v2 自动演示中（无需操作）';
+      GAME.render();
+      await SIM._sleep(500);
+      var slots=[{side:'A',member:0},{side:'B',member:0},{side:'A',member:1},{side:'B',member:1}];
+      var turnLimit=80;
+      while(!GAME.gameOver&&GAME.turn<turnLimit&&!D.stopped){
+        GAME.turn++;
+        var slot=slots[(GAME.turn-1)%4];
+        var side=slot.side==='A'?GAME.player:GAME.enemy;
+        var opp=slot.side==='A'?GAME.enemy:GAME.player;
+        SIM._activateMember(side,slot.member);
+        await SIM._gate();
+        if(D.stopped)break;
+        var isP=slot.side==='A';
+        var tag=(isP?'\uD83D\uDD35 蓝方':'\uD83D\uDD34 红方')+'\u00b7'+(slot.member+1)+'\u53f7';
+        var round=Math.floor((GAME.turn-1)/4)+1;
+        showTurnBanner(tag+'回合',isP?'player':'enemy');
+        $('turnInfo').textContent='第'+round+'回合 \u00b7 '+tag+'回合';
+        GAME.log('\u2550\u2550\u2550 第'+round+'回合 \u00b7 '+tag+' \u2550\u2550\u2550','system');
+        SIM.startTurn(side,GAME.turn===1);
+        GAME.render();
+        await SIM._sleep(600);
+        if(GAME.checkEnd())break;
+        await SIM._vPlayTurn(side,opp,isP,tag);
+        SIM._saveActiveMember(side);
+        if(D.stopped)break;
+        GAME.cleanup(GAME.player,0);GAME.cleanup(GAME.enemy,0);
+        GAME.render();
+        await SIM._sleep(400);
+      }
+      SIM._saveActiveMember(GAME.player);
+      SIM._saveActiveMember(GAME.enemy);
+      if(GAME.player.hp<=0&&GAME.enemy.hp<=0)winner='draw';
+      else if(GAME.player.hp<=0)winner='enemy';
+      else if(GAME.enemy.hp<=0)winner='player';
+      else winner='timeout';
+      GAME.render();
+      SIM._demoShowResult2v2(winner);
+    }catch(e){console.error(e);}
+    finally{
+      D.running=false;
+      if(finishResolve)finishResolve();
+    }
+  },
+  _demoShowResult2v2:function(winner){
+    var st=$('demo-status');if(!st)return;
+    var a1=SIM._uiLabel2v2('A1'),a2=SIM._uiLabel2v2('A2');
+    var b1=SIM._uiLabel2v2('B1'),b2=SIM._uiLabel2v2('B2');
+    var aName=a1+' & '+a2,bName=b1+' & '+b2;
+    var round=Math.max(1,Math.floor((GAME.turn-1)/4)+1);
+    if(winner==='player')st.textContent='\uD83C\uDFC6 蓝方（'+aName+'）胜利 \u00b7 共'+round+'回合';
+    else if(winner==='enemy')st.textContent='\uD83C\uDFC6 红方（'+bName+'）胜利 \u00b7 共'+round+'回合';
+    else if(winner==='draw')st.textContent='\uD83E\uDD1D 平局 \u00b7 共'+round+'回合';
+    else st.textContent='\u23F1 达到回合上限 \u00b7 未分胜负';
   }
 };
 
@@ -8943,8 +9172,34 @@ GAME.showSimBattle=function(){
   html+='<div class="sim-progress" id="sim-progress"></div>';
   html+='<div class="fc-start-row" style="margin-top:12px"><button class="btn btn-ghost" style="color:#f9c74f;border-color:#f9c74f" onclick="GAME.startSimDemo()">\uD83C\uDFAC 可视化演示（看一局动画）</button></div>';
   html+='<div class="fc-start-row"><button class="btn btn-green" id="sim-run-btn" onclick="GAME.runSimBattle()">\u25B6 开始模拟</button><button class="btn btn-ghost" onclick="GAME.closeSimBattle()">关闭</button></div>';
+  html+='<div style="margin-top:18px;padding-top:14px;border-top:1px dashed #3a3d4a"></div>';
+  html+='<div class="sim-label">\uD83D\uDC65 2v2 AI 对决</div><div class="sub">双方队员交叉出牌（蓝1号\u2192红1号\u2192蓝2号\u2192红2号循环）· 同队两人共用一个 20 血总部</div>';
+  html+=GAME._sim2v2MemberHtml('A1','\uD83D\uDD35 蓝方 \u00b7 1号');
+  html+=GAME._sim2v2MemberHtml('A2','\uD83D\uDD35 蓝方 \u00b7 2号');
+  html+=GAME._sim2v2MemberHtml('B1','\uD83D\uDD34 红方 \u00b7 1号');
+  html+=GAME._sim2v2MemberHtml('B2','\uD83D\uDD34 红方 \u00b7 2号');
+  html+='<div class="fc-start-row" style="margin-top:12px"><button class="btn btn-ghost" style="color:#f9c74f;border-color:#f9c74f" onclick="GAME.startSimDemo2v2()">\uD83C\uDFAC 2v2 可视化对决</button></div>';
+  html+='<div class="sim-count-row"><span class="sim-label" style="margin:0">对战局数：</span>'
+    +'<button class="sim-count-btn" onclick="GAME._simChangeCount2v2(-10)">-10</button>'
+    +'<button class="sim-count-btn" onclick="GAME._simChangeCount2v2(-1)">-1</button>'
+    +'<span id="sim-count-val2v2">'+SIM._uiGames2v2+'</span>'
+    +'<button class="sim-count-btn" onclick="GAME._simChangeCount2v2(1)">+1</button>'
+    +'<button class="sim-count-btn" onclick="GAME._simChangeCount2v2(10)">+10</button></div>';
+  html+='<div class="sim-result" id="sim-result2v2"></div>';
+  html+='<div class="sim-progress" id="sim-progress2v2"></div>';
+  html+='<div class="fc-start-row" style="margin-top:12px"><button class="btn btn-green" id="sim-run-btn2v2" onclick="GAME.runSimBattle2v2()">\u25B6 开始 2v2 模拟</button></div>';
   el.innerHTML=html;
   el.style.display='block';
+};
+GAME._sim2v2MemberHtml=function(key,label){
+  var fc=SIM['_uiFc'+key],deck=SIM['_uiDeck'+key];
+  var fkeys=['D','S','U','B','J'];
+  var html='<div class="sim-label" style="margin-top:8px">'+label+'</div><div class="sim-fc-grid">';
+  fkeys.forEach(function(k){
+    html+='<div class="sim-fc-btn'+(fc===k?' selected':'')+'" onclick="GAME._simPickFc2v2(\''+key+'\',\''+k+'\')">'+FA_ICON[k]+'<span class="sim-fc-name">'+FA_DATA[k].name+'</span></div>';
+  });
+  html+='</div><div class="sim-deck-row"><span class="sim-deck-tag">卡组</span><select onchange="GAME._simPickDeck2v2(\''+key+'\',this.value)">'+GAME._simDeckOptions(fc,deck)+'</select></div>';
+  return html;
 };
 GAME.closeSimBattle=function(){
   $('sim-battle').style.display='none';
@@ -8957,9 +9212,20 @@ GAME._simPickFc=function(side,fc){
 GAME._simPickDeck=function(side,id){
   if(side==='A')SIM._uiDeckA=id||null;else SIM._uiDeckB=id||null;
 };
+GAME._simPickFc2v2=function(key,fc){
+  SIM['_uiFc'+key]=fc;SIM['_uiDeck'+key]=null;
+  GAME.showSimBattle();
+};
+GAME._simPickDeck2v2=function(key,id){
+  SIM['_uiDeck'+key]=id||null;
+};
 GAME._simChangeCount=function(d){
   SIM._uiGames=Math.max(1,Math.min(500,SIM._uiGames+d));
   var v=$('sim-count-val');if(v)v.textContent=SIM._uiGames;
+};
+GAME._simChangeCount2v2=function(d){
+  SIM._uiGames2v2=Math.max(1,Math.min(500,SIM._uiGames2v2+d));
+  var v=$('sim-count-val2v2');if(v)v.textContent=SIM._uiGames2v2;
 };
 GAME.runSimBattle=function(){
   if(SIM.running)return;
@@ -8996,6 +9262,43 @@ GAME._simRenderResult=function(results){
   res.innerHTML=html;
   res.classList.add('show');
 };
+GAME.runSimBattle2v2=function(){
+  if(SIM.running)return;
+  SIM.running=true;
+  var btn=$('sim-run-btn2v2');
+  if(btn){btn.disabled=true;btn.textContent='\u23F3 模拟中...';}
+  var res=$('sim-result2v2'),prog=$('sim-progress2v2');
+  if(res){res.classList.remove('show');res.innerHTML='';}
+  if(prog)prog.textContent='准备中...';
+  SIM.runSeries2v2(SIM._uiFcA1,SIM._uiFcA2,SIM._uiFcB1,SIM._uiFcB2,SIM._uiGames2v2,
+    function(done,total,results){
+      if(prog)prog.textContent='已模拟 '+done+' / '+total+' 局';
+    },
+    function(results){
+      SIM.running=false;
+      if(btn){btn.disabled=false;btn.textContent='\u25B6 开始 2v2 模拟';}
+      GAME._simRenderResult2v2(results);
+    },SIM._uiDeckA1,SIM._uiDeckA2,SIM._uiDeckB1,SIM._uiDeckB2);
+};
+GAME._simRenderResult2v2=function(results){
+  var res=$('sim-result2v2');if(!res)return;
+  var a1=SIM._uiLabel2v2('A1'),a2=SIM._uiLabel2v2('A2');
+  var b1=SIM._uiLabel2v2('B1'),b2=SIM._uiLabel2v2('B2');
+  var aName=a1+' & '+a2,bName=b1+' & '+b2;
+  var total=results.player+results.enemy+results.draw+results.timeout;
+  var pct=function(n){return total?Math.round(n/total*100):0;};
+  var html='<b>2v2 模拟完成（共 '+total+' 局）</b><br>';
+  html+='\uD83D\uDD35 '+aName+' 胜 '+results.player+' 局（'+pct(results.player)+'%）<br>';
+  html+='\uD83D\uDD34 '+bName+' 胜 '+results.enemy+' 局（'+pct(results.enemy)+'%）<br>';
+  html+='\u26AA 平局 '+results.draw+' · \u23F1 超时 '+results.timeout+'<br>';
+  html+='<div class="sim-result-bar">'
+    +'<div class="sim-bar-win" style="width:'+pct(results.player)+'%"></div>'
+    +'<div class="sim-bar-draw" style="width:'+pct(results.draw)+'%"></div>'
+    +'<div class="sim-bar-loss" style="width:'+pct(results.enemy)+'%"></div>'
+    +'</div>';
+  res.innerHTML=html;
+  res.classList.add('show');
+};
 // ---- 可视化演示对战控制 ----
 GAME.startSimDemo=function(){
   if(SIM.demo.running||SIM.running)return;
@@ -9008,6 +9311,25 @@ GAME._demoShowBar=function(){
   var aName=SIM._uiLabel('A'),bName=SIM._uiLabel('B');
   bar.innerHTML='<span class="db-title">\uD83C\uDFAC 演示对战</span>'
     +'<span class="db-vs">\uD83D\uDD35 '+aName+' vs \uD83D\uDD34 '+bName+'</span>'
+    +'<button id="demo-pause-btn" onclick="GAME._demoTogglePause()">\u23F8 暂停</button>'
+    +'<button id="demo-speed-btn" onclick="GAME._demoCycleSpeed()">'+SIM.demo.speed+'x</button>'
+    +'<span id="demo-status"></span>'
+    +'<button onclick="GAME.closeSimDemo()">\u2716 退出演示</button>';
+  bar.classList.add('show');
+};
+// ---- 2v2 可视化演示对战控制 ----
+GAME.startSimDemo2v2=function(){
+  if(SIM.demo.running||SIM.running)return;
+  GAME.closeSimBattle();
+  GAME._demoShowBar2v2();
+  SIM.demoGame2v2(SIM._uiFcA1,SIM._uiFcA2,SIM._uiFcB1,SIM._uiFcB2,SIM._uiDeckA1,SIM._uiDeckA2,SIM._uiDeckB1,SIM._uiDeckB2);
+};
+GAME._demoShowBar2v2=function(){
+  var bar=$('demo-bar');if(!bar)return;
+  var a1=SIM._uiLabel2v2('A1'),a2=SIM._uiLabel2v2('A2');
+  var b1=SIM._uiLabel2v2('B1'),b2=SIM._uiLabel2v2('B2');
+  bar.innerHTML='<span class="db-title">\uD83C\uDFAC 2v2 演示对战</span>'
+    +'<span class="db-vs">\uD83D\uDD35 '+a1+' & '+a2+' vs \uD83D\uDD34 '+b1+' & '+b2+'</span>'
     +'<button id="demo-pause-btn" onclick="GAME._demoTogglePause()">\u23F8 暂停</button>'
     +'<button id="demo-speed-btn" onclick="GAME._demoCycleSpeed()">'+SIM.demo.speed+'x</button>'
     +'<span id="demo-status"></span>'
