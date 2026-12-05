@@ -1,4 +1,4 @@
-﻿<html lang="zh-CN">
+<html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -335,6 +335,22 @@ body{background:var(--bg);color:var(--w);min-height:100vh;display:flex;justify-c
 .sim-count-btn{width:36px;height:36px;border-radius:8px;border:2px solid #333;background:#1a1c28;color:#ccc;cursor:pointer;font-size:1.1rem;transition:all .2s}
 .sim-count-btn:hover{border-color:#7c4dff;color:#eee}
 #sim-count-val{font-size:1.2rem;color:#f9c74f;font-weight:700;min-width:60px}
+.sim-section{margin:14px 0;padding:12px 14px;border:1px solid #2c2f3e;border-radius:12px;background:rgba(30,32,48,.45);text-align:center}
+.sim-section-title{font-size:.8rem;font-weight:700;color:#b39ddb;letter-spacing:1px;margin-bottom:2px}
+.sim-section-sub{color:#888;font-size:.68rem;margin-bottom:10px}
+.sim-section .sim-count-row{margin:10px 0}
+.sim-tabs{display:flex;justify-content:center;gap:6px;margin:8px 0 12px;flex-wrap:wrap}
+.sim-tab{background:#1a1c28;border:2px solid #333;color:#aaa;border-radius:8px;padding:7px 13px;font-size:.72rem;cursor:pointer;transition:all .2s;font-weight:700;letter-spacing:.5px}
+.sim-tab:hover{border-color:#7c4dff;color:#eee}
+.sim-tab.active{border-color:#7c4dff;background:rgba(124,77,255,.14);color:#b39ddb;box-shadow:0 0 0 2px rgba(124,77,255,.3)}
+.sim-pane{display:none}
+.sim-pane.active{display:block}
+.sim-skill-desc{margin:6px 0 4px;text-align:left;background:rgba(0,0,0,.25);border:1px solid #2c2f3e;border-radius:8px;padding:8px 12px}
+.sim-skill-item{font-size:.68rem;color:#999;line-height:1.7;margin:2px 0}
+.sim-skill-item b{color:#ccc}
+.sim-skill-item.off{opacity:.4;text-decoration:line-through}
+.sim-inline{display:flex;align-items:center;justify-content:center;gap:8px;margin:8px 0}
+.sim-val{font-size:1rem;color:#f9c74f;font-weight:700;min-width:44px;text-align:center}
 .sim-result{display:none;margin-top:12px;background:#1a1c28;border:1px solid #333;border-radius:10px;padding:12px;font-size:.75rem;color:#ccc;text-align:left}
 .sim-result.show{display:block}
 .sim-result-bar{height:14px;border-radius:7px;background:#2a2d3a;overflow:hidden;margin:6px 0;display:flex}
@@ -1194,9 +1210,9 @@ var FA_DATA={
     tactic2:'1. <em>重甲铁壁</em>：虎式重甲2+88mm伏击，攻守兼备\n2. <em>老兵成长</em>：豹式给闪击、Me262击杀抽牌、Ju88受伤降费\n3. <em>资源压制</em>：断水封锁弃牌，斯图卡全体伤害清场\n4. <em>制空轰炸</em>：Bf109/Fw190护航，Ju87/He177持续打脸'
   },
   S:{name:FA["S"],en:FA_EN["S"],tag:'人海牺牲',color:'#c44',
-    build:'以<em>人海铺场与牺牲转化</em>为核心的中速体系。动员兵、近卫第8步兵师和突击工兵低费铺场，近卫摩托化团提供守护与反伤；ZiS3 炮兵支援，T-34/76 与 IS-3 坦克推进，喀秋莎和冬季攻势提供全体清场。',
-    play:'前期动员兵凭动员加成抢节奏，受伤后失去增益。近卫摩托化团守护并在失去动员时反伤攻击者。中期 Su-100 每受伤一次永久+1攻越打越强，乌拉尔工兵亡计复制友方单位补充资源；步兵第102团回合开始升老兵获得铁锤，亡计再抽一张牌。',
-    tactic:'1. <em>动员成长</em>：动员兵熬过敌方回合后+1/+1，受伤后失去\n2. <em>守护反伤</em>：近卫摩托化团失去动员时对攻击者2伤\n3. <em>牺牲转化</em>：乌拉尔工兵亡计复制友军，102团老兵给铁锤+抽牌\n4. <em>全体清场</em>：喀秋莎与冬季攻势全场覆盖',
+    build:'以<em>人海铺场与牺牲转化</em>为核心的中速体系。动员兵、近卫第8步兵师和突击工兵低费铺场，近卫摩托化团提供守护与失去动员回血；ZiS3 炮兵支援，T-34/76 与 IS-3 坦克推进，喀秋莎和冬季攻势提供全体清场。',
+    play:'前期动员兵凭动员加成抢节奏，受伤后失去增益。近卫摩托化团守护并在失去动员时回总部6血。中期 Su-100 每受伤一次永久+1攻越打越强，乌拉尔工兵亡计复制友方单位补充资源；步兵第102团回合开始升老兵获得铁锤，亡计再抽一张牌。',
+    tactic:'1. <em>动员成长</em>：动员兵熬过敌方回合后+1/+1，受伤后失去\n2. <em>守护治疗</em>：近卫摩托化团失去动员时回总部6血\n3. <em>牺牲转化</em>：乌拉尔工兵亡计复制友军，102团老兵给铁锤+抽牌\n4. <em>全体清场</em>：喀秋莎与冬季攻势全场覆盖',
     build2:'以<em>炮兵压制与坦克洪流</em>为核心的后期体系。喀秋莎火箭炮与 Su-76 自行火炮提供持续范围伤害，Su-76 攻击总部的溢出伤害会再次造成等量伤害；IS-3/IS-2 重甲坦克配合钢铁洪流形成决定性推进。',
     play2:'前期 ZiS3 配合低费步兵控场，血红的镰刀1费高效输出。中期喀秋莎+Su-76 双炮兵清场，Su-76 打脸溢出再伤。IS-3/IS-2 重甲坦克顶住前线，图2/佩2 轰炸机补充制空。后期钢铁洪流+冬季攻势一举清场。',
     tactic2:'1. <em>双炮清场</em>：喀秋莎+Su-76 持续范围伤害\n2. <em>溢出打脸</em>：Su-76 攻击总部的溢出伤害再次造成\n3. <em>重甲推进</em>：IS-3/IS-2 配合钢铁洪流碾过前线\n4. <em>血红终结</em>：血红镰刀低费高效，冬季攻势收尾'
@@ -1510,25 +1526,25 @@ var CP=[
 ['装甲掷弹兵','Panzergrenadier','D','I',3,3,3,1,0,'B','闪击。部署：对一个敌方单位造成1点伤害；若友方有坦克则改为2点。','dmg1tankBonus',2],
 ['突击工兵第一团','Sturmpionier','D','I',4,3,3,1,0,'CB','冲击。闪击。部署：移除一个敌方单位的所有重甲和守护。','removeArmor',3],
 ['三号坦克','Panzer III','D','T',3,2,2,1,0,'B','闪击。本卡攻击并存活时，所有友方闪击单位+1攻击（每回合最多一次）。','growAllBlitz',2],
-['四号突击坦克','StuG IV','D','T',4,4,4,1,0,'CB','冲击。闪击。本卡攻击坦克时攻击+2。友方坦克受伤时，本单位+1攻击。','dmgBonusTank',2,'growOnAllyHurtTank'],
-['虎I重型坦克','Tiger I','D','T',5,6,8,2,2,'BH','闪击。重甲2。亡计：对敌方全体单位造成2点伤害。','dr_dmg2all',1],
+['四号突击坦克','StuG IV','D','T',4,4,4,1,0,'CB','冲击。闪击。敌方单位被消灭时，本单位+1攻击。','',2,'growOnEnemyDeath'],
+['虎I重型坦克','Tiger I','D','T',8,8,8,2,2,'BH','闪击。重甲2。亡计：对敌方全体单位造成2点伤害。','dr_dmg2all',1],
 ['88毫米高射炮','88mm Flak','D','A',4,8,6,2,0,'','部署：消灭一个敌方空军。','killAir',1],
 ['黄蜂自行火炮','Wespe','D','A',3,4,3,1,0,'','友方部署单位时，对敌方总部造成1点伤害。','deployPingHQ',3],
-['Bf109','Bf 109 G','D','F',4,6,4,2,0,'','部署：若友方有步兵或坦克，自身获得+1/+1；若两者都有，自身获得+3/+3。','buffInfTank',3],
+['Bf109','Bf 109 G','D','F',3,4,4,2,0,'','部署：若友方有步兵或坦克，自身获得+1/+1；若两者都有，自身获得+3/+3。','buffInfTank',3],
 ['Fw190','Fw 190 A','D','F',5,7,5,2,0,'','部署：将一个敌方地面单位（步兵/坦克/炮兵）返回敌方手牌。','bounceEnemyGround',2],
 ['Ju87斯图卡','Ju 87 Stuka','D','O',4,5,5,2,0,'','部署：对一个敌方单位造成2点伤害。','dmg2',2],
 ['He177','He 177','D','O',5,7,7,3,0,'B','闪击。部署：对敌方总部造成2点伤害。','dmg2hq',1],
 ['动员兵','Mobilized Infantry','S','I',1,1,1,1,0,'','动员。亡计：对随机一个敌方单位造成2点伤害。','dr_dmg2',4,'mobilize'],
-['近卫步兵第2团','Guards Infantry 2nd','S','I',4,4,4,1,0,'G','守护。受到伤害时为总部回复等量生命。每当友方守护单位受伤，本单位+1/+1。','healOnDmg',2,'growOnAllyHurtGuard'],
-['突击工兵','Assault Sapper','S','I',2,3,3,1,0,'CB','冲击。闪击。本卡攻击生命值高于自己的目标时攻击+3。每当友方单位部署，本单位+1攻击。','dmgBonusHighHP',3,'growOnAllyDeploy'],
+['近卫步兵第2团','Guards Infantry 2nd','S','I',4,6,4,2,0,'G','守护。受到伤害时为总部回复等量生命。每当友方守护单位受伤，本单位+1/+1。','healOnDmg',2,'growOnAllyHurtGuard'],
+['突击工兵','Assault Sapper','S','I',3,2,3,1,0,'CB','冲击。闪击。每当友方单位部署，本单位+1攻击。','',3,'growOnAllyDeployAtk'],
 ['狙击小组','Sniper Team','S','I',1,2,2,1,0,'','部署：压制一个单位，并使其攻击力-2（不低于0）。','pinAtk2',3],
 ['近卫步兵第4团','4th Guards Rifles','S','I',9,9,9,1,0,'G','守护。若在手中敌方每抽1张牌获得-1花费。每当友方单位受伤，总部回复1生命。','dynamicCost',1,'healOnAllyHurt'],
 ['T-34/76','T-34/76','S','T',4,4,5,1,0,'B','闪击。亡计：在支援阵线加入一个3/4守护近卫第8步兵师。','dr_summon2_2',3],
 ['IS-3','IS-3','S','T',5,5,5,2,0,'C','冲击。本卡攻击重甲目标时，攻击+2。每当友方单位部署，本单位+1/+1。','dmgBonusArmor',2,'growOnAllyDeploy'],
-['IS-2','IS-2','S','T',6,6,7,2,2,'H','重甲2。亡计：对随机敌方单位造成3点伤害。','dr_dmg3',1],
-['ZiS-3','ZiS-3','S','A',2,3,2,1,0,'','部署：为一个友方单位提供+2/+2。对己方总部造成2点伤害。','buff22_selfDmg2',3],
+['IS-2','IS-2','S','T',6,6,7,2,2,'H','重甲2。部署：对所有敌方单位造成2点伤害。亡计：对随机敌方单位造成5点伤害。','dr_dmg5',1,'deployDmg2all'],
+['ZiS-3','ZiS-3','S','A',2,3,2,1,0,'','部署：为另一个友方单位提供+2/+2。对己方总部造成2点伤害。','buff22_selfDmg2',3],
 ['喀秋莎','Katyusha BM-13','S','A',3,5,5,1,0,'','部署：对敌方全体单位造成1点伤害。','dmg1all',2],
-['雅克9','Yak-9','S','F',3,4,4,1,0,'','部署：对一个敌方轰炸机造成2点伤害。','dmg2bomber',3],
+['雅克9','Yak-9','S','F',3,4,4,1,0,'','友方回合开始时，对敌方总部造成1点伤害并抽1张牌。','',3,'turnStartDmgHqDraw'],
 ['拉沃契金La-7','La-7','S','F',4,8,6,2,0,'F','奋战。本卡攻击后，为受伤最重的友方单位回复2点生命值。','healWeakest',2],
 ['佩特利亚科夫Pe-2','Pe-2','S','O',3,5,4,2,0,'','部署：抽一张牌。','draw1',3],
 ['图波列夫Tu-2','Tu-2','S','O',4,6,6,3,0,'','部署：对敌方总部造成3点伤害。','dmg3hq',1],
@@ -1604,12 +1620,12 @@ var CP=[
 ['丛林突袭','Jungle Raid','J','X',3,'destroyLowAtk','消灭一个攻击力小于其生命值的敌方单位。','enemyHasLowAtk','敌方没有攻击力<生命值的单位',3],
 ['侦察队','Recon Squad','J','X',3,'summonScout','将两个1/2第6师团侦察队加入友方支援阵线（受到伤害时抽一张牌）。','supportHasRoom2','支援阵线空位不足',2],
 ['领土扩张','Expansion','J','X',1,'draw2','若前线有友方日本单位，抽两张牌。','selfFlHasJapanUnit','己方前线没有日本单位',4],
-['第7伞兵团','Fallschirmjager','D','I',2,3,2,1,0,'B','闪击。己方单位行动后，本单位行动费-1（最低0）。','',3,'allyActDiscount'],
-['第30步兵团','30th Infantry Regiment','D','I',3,2,2,1,0,'B','闪击。己方单位行动后，本单位+1攻击。','',3,'allyActBuff'],
+['第7伞兵团','Fallschirmjager','D','I',4,4,1,4,0,'B','闪击。己方单位行动后，本单位行动费永久-1（最低0）。','',3,'allyActDiscount'],
+['第30步兵团','30th Infantry Regiment','D','I',1,2,2,1,0,'B','闪击。己方单位行动后，本单位+1攻击。','',3,'allyActBuff'],
 ['Me 262喷气战斗机','Me 262','D','F',5,7,6,2,0,'','老兵（击杀）。升为老兵时抽1张牌。','vet_kill_draw',1],
 ['Ju 88轰炸机','Ju 88','D','O',4,5,5,2,0,'','部署：对敌方总部造成2点伤害。受伤后升为老兵。','vet_hurt_buff',2],
 ['豹式坦克（齐默里特）','Panther','D','T',6,5,6,2,1,'H','重甲1。老兵（回合开始）。升为老兵后使≥4攻友军获得闪击。','vet_turn_blitz',1],
-['米格3战斗机','MiG-3','S','F',3,3,3,1,0,'','敌方使用指令时，本单位+1/+1且行动费-1。','',3,'enemyOrderBuff'],
+['米格3战斗机','MiG-3','S','F',4,4,4,2,0,'','敌方使用指令时，本单位+1/+1且行动费-1。','',3,'enemyOrderBuff'],
 ['Il-2强击机','Il-2','S','O',4,5,5,2,0,'','部署：对敌方全体单位造成1点伤害。','dmg1all',2],
 ['近卫第8步兵师','8th Guards Infantry','S','I',2,4,3,1,0,'G','守护。老兵（回合开始）：升为老兵时获得+2/+2。每当友方守护单位受伤，本单位+1/+1。','vet_turn_buff',2,'growOnAllyHurtGuard'],
 ['Su-100坦克歼击车','SU-100','S','T',3,5,5,1,0,'B','闪击。受伤时永久+1攻。','',2,'hurtGrow'],
@@ -1629,7 +1645,7 @@ var CP=[
 ['J2M雷电局地战','J2M Raiden','J','F',4,4,4,2,0,'','敌方使用指令时，本单位+2攻击。','',2,'enemyOrderAtk2'],
 ['三式中战车','Type 3 Chi-Nu','J','T',2,4,4,2,0,'SC','烟幕。冲击。友方冲击单位+2攻。','',2,'shockAura'],
 ['神风特攻队','Kamikaze Squad','J','O',3,2,3,2,0,'B','闪击。部署：牺牲一个友方单位，对其所在阵线敌方全体造成等同其攻击力的伤害。','sacrificeDeploy',2],
-['Sd Kfz 231装甲车','Sd Kfz 231','D','T',3,3,3,1,0,'B','闪击。本卡攻击并消灭目标时，抽1张牌。','blitzDraw',2],
+['Sd Kfz 231装甲车','Sd Kfz 231','D','T',3,3,3,1,0,'B','闪击。本卡攻击后，抽1张牌。','blitzDraw',2],
 ['Su-76自行火炮','SU-76','S','A',4,6,5,2,0,'','攻击总部时，溢出伤害会再次对总部造成等量伤害。','overkillToHQ',1],
 ['P-40战鹰','P-40 Warhawk','U','F',4,4,4,2,0,'','部署：使攻击最高的友方地面单位+1/+2；若其攻击≥4，本回合行动费归零。','pontoon',2],
 ['第46突击队','No.46 Commando','B','I',3,2,2,1,0,'','部署：对一个敌方单位造成1点伤害；若消灭它，抽一张牌。','pingDraw',3],
@@ -1637,19 +1653,19 @@ var CP=[
 ['静冈联队','Shizuoka Regiment','J','I',3,4,4,1,0,'','部署：弃掉手中所有费用≥5的牌，每弃1张抽1张牌。','discardDraw',2],
 ['第5游骑兵营','5th Ranger Battalion','U','I',4,5,5,1,0,'','部署：场上每有2个友方单位，返还1点指挥点（最多3点）。','discountByUnitCount',2],
 ['乌拉尔工兵','Ural Engineers','S','I',3,4,4,1,0,'','亡计：将一个随机友方单位的复制加入手牌，并为总部回复2生命。','dr_copyAllyHeal',1],
-['突击炮营','Assault Gun Battalion','D','T',4,5,5,1,0,'','部署：若友方有步兵和坦克，使一个坦克+3/+3并获得闪击。','cooperateTank',2],
-['近卫摩托化团','Guards Motorized','S','I',3,4,4,1,0,'G','守护。动员。失去动员时对攻击者造成2点伤害。','mobilizeGuard',2],
+['突击炮营','Assault Gun Battalion','D','T',3,4,5,1,0,'','部署：若友方有步兵和坦克，使一个坦克+3/+3并获得闪击。','cooperateTank',2],
+['近卫摩托化团','Guards Motorized','S','I',3,4,4,1,0,'G','守护。动员。失去动员时为总部回复6点生命。','mobilizeGuard',2],
 ['四号坦克H型','Panzer IV Ausf H','D','T',4,6,5,2,1,'H','重甲1。老兵（击杀）：升为老兵时，所有友方坦克+1/+1。','vet_kill_buffTanks',1,''],
-['旋风防空车','Wirbelwind','D','T',2,5,4,2,1,'','高射炮。免疫：只要友方另有坦克存活则不受伤害。友方坦克受伤时，本单位+1攻击。','',2,'immuneWhenTank,growOnAllyHurtTank'],
-['猎豹坦克歼击车','Jagdpanther','D','T',7,6,7,2,2,'H','重甲2。攻击后移除目标全部重甲。','removeArmor',1,''],
-['第738猎兵团','738th Jager','D','I',2,2,2,1,0,'B','闪击。老兵（回合开始）：升为老兵时，所有友方步兵本回合行动费-1。','vet_turn_discountInf',3,''],
+['旋风防空车','Wirbelwind','D','T',2,4,4,2,1,'','高射炮。所有友方坦克受到伤害-1，造成伤害+1。','',2,'tankAura'],
+['猎豹坦克歼击车','Jagdpanther','D','T',6,6,7,2,2,'BH','闪击。重甲2。攻击敌方单位并消灭时，行动费-1，并对敌方总部造成2点伤害。','blitzKillHq2',1,''],
+['第738猎兵团','738th Jager','D','I',2,3,2,1,0,'B','闪击。老兵（回合开始）：升为老兵后，所有友方步兵行动费-1（本单位在场时生效）。','vet_turn_buff',3,'infDiscountAura'],
 ['侦察报告','Intel Report D','D','X',2,'revealHand','侦察：查看敌方全部手牌。','always','',2],
 ['天气预报','Forecast D','D','X',3,'forecast','预报：选择天气，从三张天气牌中选一张加入手牌。','always','',2],
 ['战地开发','Field Development D','D','X',4,'develop','开发：从己方卡组三选一张指令牌加入手牌。','always','',2],
 ['钳击战术','Pincer Tactics D','D','X',3,'cooperateTank','协同：场上有步兵时，使一个坦克+2/+2。','selfHasInfAndTank','需步兵与坦克',2],
 ['强制抑制','Suppression D','D','X',3,'removeArmor','破甲：移除一个敌方单位的全部重甲。','enemyHasUnit','无敌方单位',2],
 ['战地收缴','Confiscation D','D','X',4,'discard2','断水：敌方随机弃两张牌。','enemyHandHas2','敌方手牌不足2张',2],
-['ISU-152自行火炮','ISU-152','S','T',6,6,7,2,2,'H','重甲2。受伤时永久+1攻击力。','hurtGrow',1,'hurtGrow'],
+['ISU-152自行火炮','ISU-152','S','T',6,6,7,2,2,'H','重甲2。受伤时永久+3攻击力。','',1,'hurtGrow3'],
 ['近卫冲锋队','Guards Shock Troops','S','I',2,4,4,1,1,'G','守护。重甲1。部署：所有友方守护单位+1/+1。','buffAllGuard',2,''],
 ['T-34/85','T-34/85','S','T',4,5,5,2,1,'B','闪击。攻击并消灭目标时，本卡+1/+1。','blitzGrow',2,''],
 ['摩托化步兵连','Motorized Rifle Coy','S','I',4,4,4,1,0,'','老兵（回合开始）：升为老兵时，所有守护友军+1/+1。','vet_turn_buffAllGuard',2,''],
@@ -1713,7 +1729,7 @@ var CP=[
 ['菊水诀别','Kikusui Farewell','J','X',3,'kikusuiFarewell','诀别：牺牲一个友军，对敌方总部造成其攻击力3倍的伤害。','always','',2],
 ['虎王坦克','King Tiger','D','T',6,8,9,2,3,'H','重甲3。亡计：对敌方全体单位造成3点伤害。','dr_dmg3all',1,''],
 ['V-2火箭','V-2 Rocket','D','X',8,'dmg6hq','对敌方总部造成6点伤害。','always','',1],
-['IS-7重型坦克','IS-7 Heavy Tank','S','T',7,8,9,2,3,'H','重甲3。每当友方单位死亡，本单位+2/+2。','',1,'growOnAllyDeath'],
+['IS-7重型坦克','IS-7 Heavy Tank','S','T',7,8,9,2,3,'H','重甲3。每当友方单位死亡，为总部回复2点生命并对敌方总部造成1点伤害。','',1,'allyDeathHeal2DmgHq1'],
 ['喀秋莎齐射','Katyusha Salvo','S','X',8,'dmg4all','对敌方全体单位造成4点伤害。','enemyHasUnit','敌方无单位',1],
 ['B-29超级堡垒','B-29 Superfortress','U','O',6,9,9,2,0,'','部署：对敌方总部造成4点伤害。每当友方单位部署，本单位+1攻击力。','dmg4hq',1,'growOnAllyDeploy'],
 ['工业总动员','Total Mobilization','U','X',8,'copyAllBig','复制卡组中所有费用≥6的单位加入手牌。','hasBigUnit','卡组无高费单位',1],
@@ -1738,32 +1754,37 @@ var DEFAULT_DECKS={
     {id:"r0",builtin:true,name:"闪击快攻",desc:"低费闪击铺场，前压抢节奏",play:"<b>低费闪击抢节奏</b>。国民掷弹兵/伞兵/第30步兵团前压铺场，第30步兵团随己方单位行动不断降费；三号坦克、Sd Kfz 231 闪击抢线，Sd Kfz 231 击杀还能再行动。黄蜂炮兵每部署一个友军就打脸1点。中期 Bf109 制空、四号突击坦克冲击破甲，突然袭击解场、闪电战让重甲当回合出击。",cards:{"国民掷弹兵":4,"第7伞兵团":3,"第30步兵团":3,"第738猎兵团":1,"三号坦克":2,"Sd Kfz 231装甲车":2,"黄蜂自行火炮":2,"装甲掷弹兵":2,"Bf109":3,"四号突击坦克":2,"旋风防空车":2,"突击炮营":2,"虎I重型坦克":1,"突然袭击":2,"闪电战":3,"战术打击":3,"钢铁葬礼":2}},
     {id:"r1",builtin:true,name:"重甲推进",desc:"重甲坦坚推进，后期碾压",play:"<b>重甲铁壁碾压</b>。前期国民掷弹兵+突击工兵拖延，豹式存活到回合开始升老兵、给全军高攻单位闪击；虎式重甲扛线、亡计全体2伤清场。88mmFlak 伏击反制冲锋，黄蜂持续打脸。断水封锁破坏手牌、斯图卡俯冲全体3伤收尾，后期靠重甲质量碾压。",cards:{"国民掷弹兵":4,"突击工兵第一团":3,"三号坦克":1,"Sd Kfz 231装甲车":2,"四号突击坦克":2,"豹式坦克（齐默里特）":1,"虎I重型坦克":1,"88毫米高射炮":1,"黄蜂自行火炮":3,"He177":1,"Fw190":2,"Bf109":3,"突然袭击":4,"闪电战":3,"断水封锁":1,"斯图卡俯冲":2,"协同作战":2,"装甲掷弹兵":2,"虎王坦克":1}},
     {id:"r2",builtin:true,name:"制空轰炸",desc:"制空压制配合轰炸直取总部",play:"<b>制空+轰炸直取总部</b>。Bf109/Fw190 争夺制空，Me262 击杀升老兵抽牌形成永动；Ju87斯图卡、Ju88 双层轰炸机持续打脸，V-2火箭终结。黄蜂炮兵配合战术打击清场，闪电战让轰炸机提前起飞。核心是用制空保护轰炸机，把总部血线压到斩杀线。",cards:{"国民掷弹兵":4,"第7伞兵团":3,"第30步兵团":3,"三号坦克":2,"Bf109":3,"Fw190":2,"Me 262喷气战斗机":1,"Ju87斯图卡":2,"Ju 88轰炸机":2,"黄蜂自行火炮":3,"88毫米高射炮":1,"战术打击":3,"斯图卡俯冲":2,"突然袭击":4,"闪电战":3,"V-2火箭":1}},
-    {id:"r3",builtin:true,name:"部署协同",desc:"低费高频部署，每拍一张都触发收益",play:"<b>部署即收益</b>。国民掷弹兵低费铺场抽牌，装甲掷弹兵部署打点（有坦克打2）。黄蜂自行火炮在场时每部署一个友军就打脸1点。突击炮营部署时若步兵+坦克齐备，使一个坦克+3/+3并获得闪击。Bf109 步兵坦克双全时+3/+3。靠连续铺场触发黄蜂打脸，突击炮营与钳击小队把坦克养到巨大，闪电集结让全军当回合出击终结。",cards:{"国民掷弹兵":4,"装甲掷弹兵":2,"突击工兵第一团":3,"三号坦克":2,"四号突击坦克":2,"突击炮营":2,"黄蜂自行火炮":3,"Bf109":3,"Ju 88轰炸机":2,"88毫米高射炮":1,"协同作战":2,"钳击小队":1,"闪电集结":2,"战术打击":2,"第7伞兵团":3,"Sd Kfz 231装甲车":2,"突然袭击":2,"钳击装甲兵":1}}
+    {id:"r3",builtin:true,name:"部署协同",desc:"低费高频部署，每拍一张都触发收益",play:"<b>部署即收益</b>。国民掷弹兵低费铺场抽牌，装甲掷弹兵部署打点（有坦克打2）。黄蜂自行火炮在场时每部署一个友军就打脸1点。突击炮营部署时若步兵+坦克齐备，使一个坦克+3/+3并获得闪击。Bf109 步兵坦克双全时+3/+3。靠连续铺场触发黄蜂打脸，突击炮营与钳击小队把坦克养到巨大，闪电集结让全军当回合出击终结。",cards:{"国民掷弹兵":4,"装甲掷弹兵":2,"突击工兵第一团":3,"三号坦克":2,"四号突击坦克":2,"突击炮营":2,"黄蜂自行火炮":3,"Bf109":3,"Ju 88轰炸机":2,"88毫米高射炮":1,"协同作战":2,"钳击小队":1,"闪电集结":2,"战术打击":2,"第7伞兵团":3,"Sd Kfz 231装甲车":2,"突然袭击":2,"钳击装甲兵":1}},
+    {id:"r4",builtin:true,name:"重甲老兵",desc:"重甲坦克老兵体系，越打越强",play:"<b>重甲老兵坦克</b>。国民掷弹兵/第30步兵团低费闪击铺场，三号坦克/Sd Kfz 231 闪击抢线抽牌。黄蜂自行火炮每部署友军就打脸1，Bf109制空、Ju 88轰炸机直击总部、Fw190部署将敌方地面单位弹回手牌。四号坦克H型老兵时让全体坦克+1/+1，豹式坦克老兵让高攻友军闪击，旋风防空车给全体坦克减伤加伤，猎豹坦克歼击车闪击重甲、消灭目标再打脸2伤。钢铁葬礼给全体坦克+2/+2一波带走。",cards:{"国民掷弹兵":4,"第7伞兵团":1,"第30步兵团":3,"三号坦克":2,"Sd Kfz 231装甲车":2,"四号突击坦克":2,"旋风防空车":2,"四号坦克H型":1,"豹式坦克（齐默里特）":1,"猎豹坦克歼击车":1,"虎I重型坦克":1,"黄蜂自行火炮":3,"Bf109":3,"Ju 88轰炸机":2,"Fw190":2,"突然袭击":3,"闪电战":2,"战术打击":2,"钢铁葬礼":2}}
   ],
   S:[
     {id:"r0",builtin:true,name:"人海洪流",desc:"低费人海铺场，牺牲换取资源",play:"<b>人海铺场+牺牲换资源</b>。动员兵靠动员加成抢节奏，亡计2伤；近卫第8步兵师守护+老兵成长成为前线铁壁。突击工兵、狙击小组低费高效，T34/76 闪击推进且亡计召唤。血红的镰刀1费打1抽1、不惜代价卖血全体2伤。钢铁洪流给坦克+2/+2一波带走。",cards:{"动员兵":4,"近卫第8步兵师":2,"突击工兵":3,"狙击小组":3,"步兵第102团":1,"乌拉尔工兵":1,"近卫摩托化团":2,"ZiS-3":3,"T-34/76":3,"雅克9":1,"米格3战斗机":3,"血红的镰刀":4,"人海战术":1,"冬季攻势":2,"不惜代价":2,"钢铁洪流":2,"IS-7重型坦克":1,"近卫钳击队":1}},
     {id:"r1",builtin:true,name:"炮兵压制",desc:"喀秋莎与火炮持续清场",play:"<b>炮兵覆盖清场</b>。ZiS3+喀秋莎+Su-76 三层炮兵持续 AOE，Su-76 打总部溢出再伤；T34/76 闪击顶前线，佩2/图2/雅克9 轰炸机补充制空。血红的镰刀和不惜代价负责低费过牌与清场，靠炮火把敌方场面清干净后稳步打脸。",cards:{"动员兵":4,"突击工兵":3,"ZiS-3":3,"喀秋莎":2,"Su-76自行火炮":1,"T-34/76":3,"IS-3":2,"佩特利亚科夫Pe-2":2,"雅克9":2,"步兵第102团":1,"炮火封锁":2,"血红的镰刀":4,"冬季攻势":2,"钢铁洪流":2,"不惜代价":2,"斯大林格勒守卫":2,"Il-2强击机":2}},
-    {id:"r2",builtin:true,name:"近卫守护",desc:"守护墙配合回血打消耗",play:"<b>守护消耗磨死对手</b>。近卫步兵第二团守护+受伤回总部、近卫第8步兵师守护+老兵，近卫摩托化团失去动员时反伤2。T34/76+ZiS3 稳住阵线，Su-100 受伤越打越强。米格3响应敌方指令成长。血红的镰刀过牌，靠不死防线拖到后期靠守护墙与反伤磨死对手。",cards:{"动员兵":4,"近卫步兵第2团":2,"近卫步兵第4团":1,"近卫第8步兵师":2,"突击工兵":3,"近卫摩托化团":2,"乌拉尔工兵":1,"步兵第102团":1,"T-34/76":3,"IS-2":1,"ZiS-3":3,"Su-100坦克歼击车":2,"米格3战斗机":3,"血红的镰刀":4,"冬季攻势":2,"炮火封锁":2,"不惜代价":2,"人海战术":1}},
-    {id:"r3",builtin:true,name:"部署人海",desc:"低费持续部署，部署受益件滚雪球",play:"<b>部署滚雪球</b>。动员兵1费铺场（动员成长），突击工兵与IS-3 每当友方部署就+1攻击/+1/+1。乌拉尔工厂委员会部署同伴时自身成长，近卫冲锋队部署强化全体守护。ZiS-3 给友军+2/+2，人海战术填满支援线并闪击。每拍一张卡都在喂养受益件，靠数量与质量双重优势平推。",cards:{"动员兵":4,"突击工兵":3,"IS-3":1,"乌拉尔工厂委员会":1,"近卫冲锋队":2,"近卫第8步兵师":2,"ZiS-3":2,"T-34/76":3,"T-34/85":2,"喀秋莎":2,"战地医疗":2,"后勤补给":2,"人海战术":1,"钢铁洪流":2,"工人们联合":1,"战地开发":2,"狙击小组":3,"米格3战斗机":2,"步兵第102团":1,"近卫摩托化团":1}}
+    {id:"r2",builtin:true,name:"近卫守护",desc:"守护墙配合回血打消耗",play:"<b>守护消耗磨死对手</b>。近卫步兵第二团守护+受伤回总部、近卫第8步兵师守护+老兵，近卫摩托化团失去动员时回总部6血。T34/76+ZiS3 稳住阵线，Su-100 受伤越打越强。米格3响应敌方指令成长。血红的镰刀过牌，靠不死防线拖到后期靠守护墙与回血磨死对手。",cards:{"动员兵":4,"近卫步兵第2团":2,"近卫步兵第4团":1,"近卫第8步兵师":2,"突击工兵":2,"近卫摩托化团":2,"乌拉尔工兵":1,"步兵第102团":1,"T-34/76":3,"IS-2":1,"ISU-152自行火炮":1,"ZiS-3":3,"Su-100坦克歼击车":2,"米格3战斗机":3,"血红的镰刀":4,"冬季攻势":2,"炮火封锁":2,"不惜代价":2,"人海战术":1}},
+    {id:"r3",builtin:true,name:"部署人海",desc:"低费持续部署，部署受益件滚雪球",play:"<b>部署滚雪球</b>。动员兵1费铺场（动员成长），突击工兵与IS-3 每当友方部署就+1攻击/+1/+1。乌拉尔工厂委员会部署同伴时自身成长，近卫冲锋队部署强化全体守护。ZiS-3 给友军+2/+2，人海战术填满支援线并闪击。每拍一张卡都在喂养受益件，靠数量与质量双重优势平推。",cards:{"动员兵":4,"突击工兵":3,"IS-3":1,"乌拉尔工厂委员会":1,"近卫冲锋队":2,"近卫第8步兵师":2,"ZiS-3":2,"T-34/76":3,"T-34/85":2,"喀秋莎":2,"战地医疗":2,"后勤补给":2,"人海战术":1,"钢铁洪流":2,"工人们联合":1,"战地开发":2,"狙击小组":3,"米格3战斗机":2,"步兵第102团":1,"近卫摩托化团":1}},
+    {id:"r4",builtin:true,name:"空中猎手",desc:"空军制空打脸，守护回血续命",play:"<b>空中猎手</b>。米格3/雅克9/拉沃契金La-7组建制空梯队，雅克9每回合打脸抽牌、La-7奋战攻击后治疗、图波列夫Tu-2部署直击总部3伤。地面用近卫守护步兵扛线回血，近卫复仇团在友方死亡时随机反击。喀秋莎齐射8费全体4伤清场，近卫挽歌回5血并全体+1/+1，动员号令快速填满支援线。",cards:{"动员兵":4,"近卫第8步兵师":2,"近卫步兵第2团":2,"近卫摩托化团":2,"摩托化步兵连":2,"近卫复仇团":2,"步兵第102团":1,"突击工兵":2,"T-34/76":1,"米格3战斗机":2,"雅克9":2,"拉沃契金La-7":2,"Il-2强击机":1,"佩特利亚科夫Pe-2":2,"图波列夫Tu-2":1,"动员号令":2,"近卫挽歌":2,"喀秋莎齐射":1,"血红的镰刀":4,"冬季攻势":2}}
   ],
   U:[
     {id:"r0",builtin:true,name:"工业跳费",desc:"跳费爆费，后期高质量压制",play:"<b>工业跳费滚雪球</b>。步兵班亡计加费槽、战争机器再加一槽，最快到达高费。M3斯图亚特闪击且友方打脸时成长，M4谢尔曼亡计召唤维持场面。105mm 清场、P38闪电制空，游骑兵返费加速。战争债券跳费后高费回合连续压高质量单位，靠费用优势碾压。",cards:{"步兵班":4,"第1步兵师":2,"美国海军陆战队":3,"M3斯图亚特":3,"M4谢尔曼":2,"105mm榴弹炮":2,"P-38闪电":1,"战争债券":2,"战争机器":4,"工业动员":2,"空降师":1,"死神降临":2,"游骑兵":3,"P-51野马":2,"战略轰炸":1,"工业总动员":1,"B-29超级堡垒":1,"空降兵":2,"第101空降师":1}},
     {id:"r1",builtin:true,name:"轰炸梯队",desc:"轰炸机梯队直取敌方总部",play:"<b>轰炸机梯队打脸</b>。步兵班+战争 machines 跳费，大兵同名联动一次性把全场、手牌、卡组同名单位+5/+5。M3斯图亚特/M4谢尔曼铺场，P38/P-47 制空且 P-47 随打脸成长。B25/B17 轰炸机层层直击总部，空降师瞬间填满支援线。核心是跳费后轰炸机连续输出。",cards:{"步兵班":3,"第1步兵师":1,"空降兵":2,"M3斯图亚特":2,"M4谢尔曼":2,"M7牧师自行火炮":2,"P-51野马":2,"P-38闪电":3,"B-25米切尔":2,"战争机器":3,"战略轰炸":1,"空降师":2,"死神降临":2,"105mm榴弹炮":2,"战争债券":2,"游骑兵突击营":1,"P-40战鹰":1,"工业调度":1,"游骑兵":3,"美国海军陆战队":2}},
     {id:"r2",builtin:true,name:"装甲突击",desc:"坦克平推，节奏紧凑",play:"<b>坦克平推</b>。步兵班+战争机器跳费，游骑兵返费。M3斯图亚特闪击成长、M4谢尔曼亡计召唤，M36杰克逊/潘兴提供重甲质量为坦克铺路。105mm 炮兵清场，P38/P-47 制空护航。靠坦克阵线持续平推，配合打脸成长把优势转成胜势。",cards:{"步兵班":3,"游骑兵":3,"M3斯图亚特":3,"M4谢尔曼":2,"M36杰克逊":2,"M26潘兴":1,"105mm榴弹炮":2,"P-47雷电":3,"战争机器":2,"死神降临":2,"战争债券":2,"工业动员":2,"155mm长汤姆":1,"P-38闪电":2,"第1步兵师":2,"空降师":1,"B-29超级堡垒":1,"战略轰炸":1,"美国海军陆战队":1,"谢尔曼狂怒":1,"工业调度":1,"荣誉退役":1}},
-    {id:"r3",builtin:true,name:"部署工业",desc:"高频部署返费，越铺越省越铺越强",play:"<b>部署返费引擎</b>。战时生产委员会在场时每部署一个友军返还1点指挥点（每回合≤3），第82空降师与B-25米切尔每部署就+1/+1。步兵班/游骑兵/空降师低费高频铺场，第5游骑兵营按友军数再返费。M3斯图亚特友方打脸时成长。靠返费实现一回合多张部署，把部署受益件养到巨大后平推。",cards:{"步兵班":3,"游骑兵":3,"第5游骑兵营":1,"第82空降师":2,"B-25米切尔":2,"第1步兵师":2,"空降师":2,"M3斯图亚特":2,"M4谢尔曼":1,"P-47雷电":2,"战争机器":2,"空降兵":2,"死神降临":2,"美国海军陆战队":3,"钳击步兵团":1,"105mm榴弹炮":2,"M18地狱猫":2,"P-40战鹰":1,"荣誉退役":1,"工业调度":1,"谢尔曼狂怒":1,"第101空降师":1}}
+    {id:"r3",builtin:true,name:"部署工业",desc:"高频部署返费，越铺越省越铺越强",play:"<b>部署返费引擎</b>。战时生产委员会在场时每部署一个友军返还1点指挥点（每回合≤3），第82空降师与B-25米切尔每部署就+1/+1。步兵班/游骑兵/空降师低费高频铺场，第5游骑兵营按友军数再返费。M3斯图亚特友方打脸时成长。靠返费实现一回合多张部署，把部署受益件养到巨大后平推。",cards:{"步兵班":3,"游骑兵":3,"第5游骑兵营":1,"第82空降师":2,"B-25米切尔":2,"第1步兵师":2,"空降师":2,"M3斯图亚特":2,"M4谢尔曼":1,"P-47雷电":2,"战争机器":2,"空降兵":2,"死神降临":2,"美国海军陆战队":3,"钳击步兵团":1,"105mm榴弹炮":2,"M18地狱猫":2,"P-40战鹰":1,"荣誉退役":1,"工业调度":1,"谢尔曼狂怒":1,"第101空降师":1}},
+    {id:"r4",builtin:true,name:"战略生产",desc:"战略轰炸直击总部，部署返费滚雪球",play:"<b>战略轰炸+生产返费</b>。B-17部署打脸抽牌、B-29部署4伤，配合战争机器/债券跳费快速铺开。战时生产委员会每部署返还1指挥点，第5游骑兵营再返费，实现一回合多部署。B-25米切尔部署抽牌，P-51/P-38制空护航。工业总动员复制所有高费单位，靠轰炸机层层打脸终结。",cards:{"步兵班":4,"美国海军陆战队":2,"游骑兵":2,"第5游骑兵营":2,"战时生产委员会":2,"M4谢尔曼":2,"105mm榴弹炮":2,"P-38闪电":2,"P-51野马":2,"B-25米切尔":3,"B-17空中堡垒":1,"B-29超级堡垒":1,"战争机器":4,"战争债券":2,"工业动员":2,"战略轰炸":1,"工业调度":2,"荣誉退役":2,"工业总动员":1}}
   ],
   B:[
     {id:"r0",builtin:true,name:"守护消耗",desc:"守护墙消耗，稳扎稳打",play:"<b>守护壁垒消耗</b>。本土防卫军1费守护卡位、皇家工兵守护+降费、第46突击队部署1伤击杀抽牌。25磅炮+炮兵弹幕持续清场，飓风/皇家空军支援制空与总部回血。皇家西非边防军开发指令补充资源。靠多层守护墙挡住进攻，慢慢消耗到后期。",cards:{"本土防卫军":4,"皇家工兵":3,"突击队":3,"皇家西非边防军":2,"直布罗陀巨岩守卫":1,"玛蒂尔达II":2,"丘吉尔IV":1,"25磅炮":3,"飓风MkI":3,"炮兵弹幕":4,"咬紧牙关":2,"皇家空军支援":3,"第46突击队":2,"大西洋壁垒":1,"兰卡斯特编队":1,"克伦威尔":1,"苏格兰伞兵":1,"黑王子坦克":1,"丘吉尔VII":1}},
     {id:"r1",builtin:true,name:"皇家空军",desc:"喷火台风夺取制空权",play:"<b>皇家空军制空</b>。本土防卫军守护卡位，克伦威尔机动，25磅炮清场。飓风MkI制空、皇家空军支援回总部且条件触发全体1伤，炮兵弹幕压制。喷火/台风战斗机配合光环逐步建立制空权，靠空军与守护墙的双保险打消耗战。",cards:{"本土防卫军":4,"突击队":3,"皇家工兵":3,"皇家西非边防军":2,"克伦威尔":3,"25磅炮":3,"喷火MkV":2,"飓风MkI":3,"哈里·霍普金斯坦克":1,"台风战斗机":2,"兰卡斯特":1,"蚊式战斗轰炸机":2,"皇家空军支援":3,"雷达警报":2,"防空火力":1,"炮兵弹幕":2,"兰卡斯特编队":1,"第46突击队":1}},
     {id:"r2",builtin:true,name:"炮兵弹幕",desc:"炮火覆盖清除敌方阵线",play:"<b>炮火覆盖清场</b>。本土防卫军守护、皇家工兵守护降费、第46突击队精准补刀抽牌。25磅炮+17磅炮+炮兵弹幕组成三层炮火，克伦威尔机动补位，飓风制空、皇家空军支援续航。靠持续炮击把敌方单位清光，再靠守护墙与总部回血稳赢。",cards:{"本土防卫军":4,"皇家工兵":3,"第46突击队":3,"25磅炮":3,"17磅炮":2,"玛蒂尔达II":2,"克伦威尔":3,"丘吉尔IV":1,"喷火MkV":2,"飓风MkI":3,"炮兵弹幕":4,"雷达警报":2,"皇家空军支援":3,"兰卡斯特编队":1,"大西洋壁垒":1,"丘吉尔VII":1,"蒙哥马利":1}},
     {id:"r3",builtin:true,name:"守护部署",desc:"守护墙配合部署成长，稳中带强",play:"<b>守护+部署双成长</b>。本土防卫军1费守护卡位，本土防卫军司令部在守护部署时+1/+3，皇家工兵教导队与SAS每当友方部署就+1/+1。哈里·霍普金斯坦克让新守护单位+1/+3，克伦威尔亡计抽牌兼部署成长。玛蒂尔达II部署给全体步兵+2血。靠不断补守护单位把司令部和教导队养大，形成攻守一体的墙。",cards:{"本土防卫军":3,"皇家工兵":3,"本土防卫军司令部":2,"皇家工兵教导队":2,"SAS特别空勤团":2,"哈里·霍普金斯坦克":1,"克伦威尔":3,"突击队":3,"玛蒂尔达II":2,"25磅炮":3,"皇家空军支援":3,"雷达警报":1,"飓风MkI":3,"皇家钳击团":1,"丘吉尔VII":1,"十字军坦克":2,"猎迷防空坦克":2,"蒙哥马利":1,"直布罗陀巨岩守卫":1}},
-    {id:"r4",builtin:true,name:"背水一战流",desc:"背水一战转攻，高血单位爆发",play:"<b>背水一战转攻</b>。本土防卫军/突击队/苏格兰伞兵铺场占位，丘吉尔IV/黑王子坦克/蒙哥马利等高血单位扛线。核心用「背水一战」指令把高血单位的防御力转化为攻击力——17磅炮8血变8攻、兰卡斯特9血变9攻，一回合打出爆发输出。皇家空军支援回血续航，25磅炮+炮兵弹幕清场，第46突击队精准补刀。",cards:{"本土防卫军":4,"突击队":3,"皇家工兵":3,"苏格兰伞兵":2,"玛蒂尔达II":2,"丘吉尔IV":1,"17磅炮":1,"黑王子坦克":1,"蒙哥马利":1,"直布罗陀巨岩守卫":1,"兰卡斯特":1,"背水一战":4,"25磅炮":3,"飓风MkI":3,"皇家空军支援":3,"炮兵弹幕":2,"第46突击队":2,"皇家西非边防军":1,"台风战斗机":1}}
+    {id:"r4",builtin:true,name:"背水一战流",desc:"背水一战转攻，高血单位爆发",play:"<b>背水一战转攻</b>。本土防卫军/突击队/苏格兰伞兵铺场占位，丘吉尔IV/黑王子坦克/蒙哥马利等高血单位扛线。核心用「背水一战」指令把高血单位的防御力转化为攻击力——17磅炮8血变8攻、兰卡斯特9血变9攻，一回合打出爆发输出。皇家空军支援回血续航，25磅炮+炮兵弹幕清场，第46突击队精准补刀。",cards:{"本土防卫军":4,"突击队":3,"皇家工兵":3,"苏格兰伞兵":2,"玛蒂尔达II":2,"丘吉尔IV":1,"17磅炮":1,"黑王子坦克":1,"蒙哥马利":1,"直布罗陀巨岩守卫":1,"兰卡斯特":1,"背水一战":4,"25磅炮":3,"飓风MkI":3,"皇家空军支援":3,"炮兵弹幕":2,"第46突击队":2,"皇家西非边防军":1,"台风战斗机":1}},
+    {id:"r5",builtin:true,name:"拖延消耗",desc:"拖延撤退与全体守护，慢慢磨死对手",play:"<b>拖延消耗</b>。拖延战术把敌方单位全部退回，消耗战全体2伤并清场。本土动员/皇家葬礼给全体友军加血并赋予守护，配合本土防卫军/苏格兰伞兵/丘吉尔构成铁壁。萤火虫坦克攻击后抑制并压制关键目标，蒙哥马利部署压制所有敌方单位。炮兵弹幕持续清场，靠守护墙拖到后期磨死对手。",cards:{"本土防卫军":4,"突击队":2,"皇家工兵":2,"苏格兰伞兵":2,"直布罗陀巨岩守卫":1,"蒙哥马利":1,"萤火虫坦克":2,"丘吉尔IV":1,"丘吉尔VII":1,"玛蒂尔达II":2,"25磅炮":2,"第46突击队":2,"炮兵弹幕":3,"皇家空军支援":3,"拖延战术":2,"消耗战":2,"本土动员":2,"皇家葬礼":2,"咬紧牙关":2,"雷达警报":1}}
   ],
   J:[
     {id:"r0",builtin:true,name:"玉碎冲锋快攻",desc:"低费速攻，前期抢血",play:"<b>低费玉碎冲锋速攻</b>。步兵小队1费闪击、挺身队闪击冲击，新发田联队在敌方下指令时直伤敌方总部1点。95式轻战车/一式炮战车快速铺场，75mm山炮清场，静冈联队弃高费牌换手牌优势。万岁冲锋精准移除低费防守，丛林突袭清炮兵。靠闪击抢血+指令响应打脸速战速决。",cards:{"步兵小队":4,"挺身队":3,"新发田联队":3,"第6师团侦察队":1,"95式轻战车":3,"97式中战车":2,"一式炮战车":3,"75mm山炮":3,"零式舰载战斗机":2,"九九式舰爆":1,"震洋特攻队":2,"万岁冲锋":3,"武士道":1,"丛林突袭":3,"静冈联队":1,"神风特攻":2,"震洋第2特攻队":1,"一式陆攻":1}},
     {id:"r1",builtin:true,name:"神风特攻",desc:"特攻配合空袭打脸",play:"<b>神风特攻打脸</b>。步兵小队闪击抢线，挺身队/95式轻战车铺场，一式炮战车冲击输出。海军陆战队伏击反制，静冈联队弃牌过牌。神风特攻队牺牲友军对其阵线全体造成伤害，万岁冲锋+丛林突袭清除阻挡，配合亡计与打脸快速压低总部。",cards:{"步兵小队":4,"海军特别陆战队":2,"静冈联队":2,"挺身队":3,"95式轻战车":3,"97式中战车":2,"一式炮战车":3,"零式舰载战斗机":2,"九九式舰爆":1,"Ki-49吞龙":1,"神风特攻队":2,"神风特攻":2,"万岁冲锋":2,"丛林突袭":2,"领土扩张":1,"四式中战车":1,"五式中战车":1,"震洋特攻队":2,"震洋第2特攻队":2,"一式陆攻":1}},
     {id:"r2",builtin:true,name:"精准移除",desc:"精准解场，控制节奏",play:"<b>精准移除控场</b>。步兵小队闪击占线，挺身队/新发田联队速攻，95式轻战车/一式炮战车机动。150mm榴弹炮清场，万岁冲锋+丛林突袭+侦察队三重移除覆盖所有威胁。静冈联队过牌保持手牌优势，靠精准解场后稳步打脸终结。",cards:{"步兵小队":4,"挺身队":3,"第6师团侦察队":1,"新发田联队":3,"95式轻战车":3,"一式炮战车":3,"150mm榴弹炮":2,"零式舰载战斗机":2,"J2M雷电局地战":2,"三式中战车":2,"静冈联队":2,"万岁冲锋":4,"武士道":2,"侦察队":2,"丛林突袭":3,"领土扩张":1}},
-    {id:"r3",builtin:true,name:"献祭引爆",desc:"亡计献祭流，死亡即收益",play:"<b>献祭引爆</b>。步兵小队/挺身队/新发田联队低费炮灰，新发田在敌方下指令时直伤总部1。菊水特攻队每当友方单位死亡就+1/+1，紫电改/零式/75mm山炮每当友方被牺牲就+2/+2。玉碎总攻牺牲一个友军造成敌方全体2伤，神风特攻队部署牺牲友军清阵线，神风特攻/玉碎冲锋把炮灰价值榨成伤害。对面每杀一个友军都在喂你的受益人，残局靠巨大紫电改终结。",cards:{"步兵小队":4,"挺身队":3,"新发田联队":3,"菊水特攻队":2,"紫电改局地战斗机":1,"零式舰载战斗机":2,"75mm山炮":3,"神风特攻队":2,"震洋第2特攻队":2,"Ki-49吞龙":2,"第6师团步兵":2,"玉碎总攻":2,"神风特攻":2,"玉碎冲锋":1,"万岁冲锋":1,"武士道":1,"大和号战列舰":1,"95式轻战车":3,"一式战隼":2}}
+    {id:"r3",builtin:true,name:"献祭引爆",desc:"亡计献祭流，死亡即收益",play:"<b>献祭引爆</b>。步兵小队/挺身队/新发田联队低费炮灰，新发田在敌方下指令时直伤总部1。菊水特攻队每当友方单位死亡就+1/+1，紫电改/零式/75mm山炮每当友方被牺牲就+2/+2。玉碎总攻牺牲一个友军造成敌方全体2伤，神风特攻队部署牺牲友军清阵线，神风特攻/玉碎冲锋把炮灰价值榨成伤害。对面每杀一个友军都在喂你的受益人，残局靠巨大紫电改终结。",cards:{"步兵小队":4,"挺身队":3,"新发田联队":3,"菊水特攻队":2,"紫电改局地战斗机":1,"零式舰载战斗机":2,"75mm山炮":3,"神风特攻队":2,"震洋第2特攻队":2,"Ki-49吞龙":2,"第6师团步兵":2,"玉碎总攻":2,"神风特攻":2,"玉碎冲锋":1,"万岁冲锋":1,"武士道":1,"大和号战列舰":1,"95式轻战车":3,"一式战隼":2}},
+    {id:"r4",builtin:true,name:"玉碎总攻",desc:"牺牲友军换取爆发伤害，玉碎打脸",play:"<b>玉碎总攻</b>。步兵小队/挺身队/新发田联队低费闪击铺场，95式轻战车攻击打脸、震洋第2特攻队亡计打脸2、震洋特攻队部署打脸、一式陆攻与九九式舰爆补充直击。75mm山炮部署打1且在友方牺牲时+2/+2，让体现集结/神风特攻的牺牲转化为成长。菊水特攻队每当友方死亡就+1/+1。体现集结牺牲随机友军让全体+2/+2，菊水诀别牺牲高攻友军对总部造成3倍攻击伤害，菊水总攻击牺牲全场每个3伤清空敌方总部。钳击突击队提供冲击，领土扩张抽牌续航，万岁冲锋解场。",cards:{"步兵小队":4,"挺身队":3,"新发田联队":3,"95式轻战车":3,"一式炮战车":3,"零式舰载战斗机":2,"震洋第2特攻队":2,"九九式舰爆":1,"一式陆攻":1,"震洋特攻队":2,"菊水特攻队":2,"钳击突击队":2,"体现集结":1,"菊水诀别":1,"菊水总攻击":1,"神风特攻":2,"领土扩张":2,"万岁冲锋":2,"75mm山炮":2}}
   ]
 };
 
@@ -1850,8 +1871,9 @@ function floatDamage(targetEl,amount,type,side){
       d.style.left=(rect.left+rect.width/2-10)+'px';
     }
     d.style.top=(rect.top+rect.height/3)+'px';
+    d.style.animationDuration=speedMs(2000)+'ms';
     document.body.appendChild(d);
-    setTimeout(function(){d.remove()},2050)
+    setTimeout(function(){d.remove()},speedMs(2050))
   });
 }
 
@@ -1862,8 +1884,9 @@ function floatDamageAt(x,y,amount,type){
   d.style.position='fixed';
   d.style.left=(x-10)+'px';
   d.style.top=y+'px';
+  d.style.animationDuration=speedMs(2000)+'ms';
   document.body.appendChild(d);
-  setTimeout(function(){d.remove()},2050)
+  setTimeout(function(){d.remove()},speedMs(2050))
 }
 
 function findHQEl(who){return who===GAME.player?$('playerInfo'):$('enemyInfo')}
@@ -1951,6 +1974,12 @@ function playImpactBurst(el,projType){
 // ===== Promise版延迟工具 =====
 function delay(ms){return new Promise(function(r){setTimeout(r,ms)})}
 
+// ===== 演示速度缩放：攻击/死亡动画随 1x/2x/4x 倍率同步加速 =====
+function speedMs(ms){
+  var s=(typeof SIM!=='undefined'&&SIM&&SIM.demo&&SIM.demo.speed>0)?SIM.demo.speed:1;
+  return Math.round(ms/s);
+}
+
 // ===== 攻击线+子弹+爆炸特效（返回Promise）=====
 function playAttackLine(fromEl,toEl){
   return new Promise(function(resolve){
@@ -1984,6 +2013,7 @@ function playAttackLine(fromEl,toEl){
     var bullet=document.createElement('div');
     bullet.className='attack-bullet';
     bullet.style.left=x1+'px';bullet.style.top=y1+'px';
+    bullet.style.transitionDuration=speedMs(400)+'ms';
     document.body.appendChild(bullet);
 
     requestAnimationFrame(function(){requestAnimationFrame(function(){
@@ -1999,8 +2029,9 @@ function playAttackLine(fromEl,toEl){
       flash.className='attack-flash';
       flash.style.left=(x2-20)+'px';flash.style.top=(y2-20)+'px';
       flash.style.width='40px';flash.style.height='40px';
+      flash.style.animationDuration=speedMs(300)+'ms';
       document.body.appendChild(flash);
-      setTimeout(function(){flash.remove()},350);
+      setTimeout(function(){flash.remove()},speedMs(350));
 
       for(var i=0;i<10;i++){
         var p=document.createElement('div');
@@ -2015,15 +2046,16 @@ function playAttackLine(fromEl,toEl){
         var colors=['#ff0','#f90','#f60','#f30','#fff'];
         p.style.background=colors[Math.floor(Math.random()*colors.length)];
         p.style.boxShadow='0 0 6px '+p.style.background;
+        p.style.animationDuration=speedMs(500)+'ms';
         document.body.appendChild(p);
-        setTimeout(function(pp){return function(){pp.remove()}}(p),550)
+        setTimeout(function(pp){return function(){pp.remove()}}(p),speedMs(550))
       }
 
       setTimeout(function(){
         line.remove();dashes.remove();container.remove();
         resolve();
-      },300)
-    },400)
+      },speedMs(300))
+    },speedMs(400))
   });
 }
 
@@ -2051,9 +2083,9 @@ function _chainDmgFX(sourceEl, targets, staggerMs) {
         toEl = findCardEl(t.card);
       }
       idx++;
-      if (!toEl) { oneDone(); setTimeout(next, 50); return; }
+      if (!toEl) { oneDone(); setTimeout(next, speedMs(50)); return; }
       playAttackLine(sourceEl, toEl).then(function () {
-        return delay(150);
+        return delay(speedMs(150));
       }).then(function () {
         if (t.isHq) {
           floatDamage(toEl, t.dmg);
@@ -2062,9 +2094,9 @@ function _chainDmgFX(sourceEl, targets, staggerMs) {
         }
         oneDone();
       });
-      if (idx < targets.length) setTimeout(next, staggerMs);
+      if (idx < targets.length) setTimeout(next, speedMs(staggerMs));
     }
-    setTimeout(next, 150);
+    setTimeout(next, speedMs(150));
   });
   GAME._pendingAnims.push(p);
   p.then(function(){var i=GAME._pendingAnims.indexOf(p);if(i>=0)GAME._pendingAnims.splice(i,1)});
@@ -2087,10 +2119,15 @@ function _applyDmg(unit, amount) {
     }
     if(_imm){GAME.log('\u26D4 '+unit.cn+' 免疫伤害'+_immWhy,'effect');return;}
   }
+  // 旋风防空车光环：所有友方坦克受到伤害-1
+  if(unit.isUnit&&unit.isT&&unit.owner&&unit.owner.allUnits().some(function(u){return u.hp>0&&u.passive&&u.passive.indexOf('tankAura')>=0})){
+    amount-=1;
+    if(amount<=0){GAME.log('\uD83D\uDEE1 旋风防空车光环：'+unit.cn+' 受到伤害-1','effect');return;}
+  }
   // 动员：受伤后停止累积，但已累积的 +X/+X 数值保留、不消失
   if(unit.isUnit&&unit.isMobilizer&&!unit.mobStopped&&amount>0){
     unit.mobStopped=true;unit.mobilized=false;
-    if(unit.effCode==='mobilizeGuard')unit.mobilizedJustLost=true; // 动员进阶：供 doAttack 反伤使用
+    if(unit.effCode==='mobilizeGuard'&&unit.owner){unit.owner.hp=Math.min(unit.owner.maxHp,unit.owner.hp+6);if(typeof GAME!=='undefined'&&GAME.log)GAME.log('\u2695 '+unit.cn+' 失去动员：己方总部回复6点生命','effect');}
     if(typeof GAME!=='undefined'&&GAME.log)GAME.log('\u26A1 '+unit.cn+' 动员停止累积（已获+'+(unit.mobAtk||0)+'/+'+(unit.mobHp||0)+' 保留）','effect');
   }
   unit.hp -= amount;
@@ -2100,8 +2137,9 @@ function _applyDmg(unit, amount) {
     unit.owner.hp += amount;
     unit.owner.maxHp += amount;
   }
-  // 被动：受伤永久+1攻（hurtGrow）
-  if(unit.passive&&unit.passive.indexOf('hurtGrow')>=0&&amount>0){unit.atk+=1;}
+  // 被动：受伤永久+1攻（hurtGrow）/ 受伤永久+3攻（hurtGrow3）
+  if(unit.passive&&unit.passive.indexOf('hurtGrow3')>=0&&amount>0){unit.atk+=3;}
+  else if(unit.passive&&unit.passive.indexOf('hurtGrow')>=0&&amount>0){unit.atk+=1;}
   // 老兵：受伤后升级（条件=hurt）
   if(unit.isUnit&&unit.vetCond==='hurt'&&!unit.veteran&&unit.hp>0)unit.becomeVeteran();
 }
@@ -2312,8 +2350,9 @@ function playDeathrattleFX(card){
   s.style.position='fixed';
   s.style.left=(rect.left+rect.width/2-30)+'px';
   s.style.top=(rect.top+rect.height/2-30)+'px';
+  s.style.animationDuration=speedMs(1000)+'ms';
   document.body.appendChild(s);
-  setTimeout(function(){s.remove()},1050)
+  setTimeout(function(){s.remove()},speedMs(1050))
 }
 
 // ===== 部署效果波纹 + 重型屏幕震动 =====
@@ -2502,7 +2541,11 @@ Card.prototype={
     return true;
   },
   get effectiveAtk(){return this.atk+this.tmpAtk},
-  get effAcost(){return Math.max(0,this.acost-this.tmpAcost)},
+  get effAcost(){
+    var e=Math.max(0,this.acost-this.tmpAcost);
+    if(this.isI&&this.owner&&this.zone!=='hand'&&this.owner.allUnits().some(function(u){return u.hp>0&&u.veteran&&u.passive&&u.passive.indexOf('infDiscountAura')>=0}))e=Math.max(0,e-1);
+    return e;
+  },
   get effectiveHp(){return this.hp},
   prompt:function(){
     if(this.isOrder){
@@ -3315,7 +3358,7 @@ var GAME={
         }
         if(order.fx==='blitzRally'){
           who.allUnits().filter(function(u){return u.hp>0&&(u.isI||u.isT||u.isA)}).forEach(function(u){
-            u.tmpAcost=(u.tmpAcost||0)+1;if(u.kw.indexOf('B')<0)u.kw+='B';u.hasB=true;
+            u.tmpAcost=(u.tmpAcost||0)+1;if(u.kw.indexOf('B')<0)u.kw+='B';u.hasB=true;if(!u.canAct){u.canAct=true;u.apSpent=0;u.justDeployed=false;}
           });
           GAME.log('\u26A1 闪电集结：全体地面单位本回合行动费-1并获闪击','effect');
         }
@@ -3552,8 +3595,8 @@ var GAME={
         if(!u||u.hp<=0||!u.passive)return;
         var ps=u.passive.split(',');
         if(event==='allyAct'&&ctx.owner===side&&ps.indexOf('allyActDiscount')>=0&&u.zone!=='hand'){
-          u.tmpAcost=(u.tmpAcost||0)+1; // 等价于行动费-1（effAcost = acost - tmpAcost）
-          GAME.log('\u26A1 '+u.cn+' 响应友军行动：行动费-1','effect');
+          u.acost=Math.max(0,u.acost-1); // 永久行动费-1，返回手牌时 resetToBase 恢复
+          GAME.log('\u26A1 '+u.cn+' 响应友军行动：行动费永久-1（当前'+u.acost+'）','effect');
         }
         if(event==='allyAct'&&ctx.owner===side&&ps.indexOf('allyActBuff')>=0&&u.zone!=='hand'){
           u.atk+=1;
@@ -3582,6 +3625,7 @@ var GAME={
         }
         // ===== 联动组件：友军部署/受伤/牺牲事件 =====
         if(event==='allyDeploy'&&ctx.owner===side&&u!==ctx.actor&&u.zone!=='hand'){
+          if(ps.indexOf('growOnAllyDeployAtk')>=0){u.atk+=1;GAME.log('\u26A1 '+u.cn+' 响应友军部署：+1攻击','effect')}
           if(ps.indexOf('growOnAllyDeploy')>=0){u.atk+=1;u.hp+=1;u.maxHp+=1;GAME.log('\u26A1 '+u.cn+' 响应友军部署：+1/+1','effect')}
           if(ps.indexOf('refundOnDeploy')>=0){
             u._refund=(u._refund||0)<3?(u._refund||0)+1:3;
@@ -3607,6 +3651,13 @@ var GAME={
         }
         if(event==='allyDeath'&&ctx.owner===side&&u!==ctx.actor&&u.hp>0&&u.zone!=='hand'){
           if(ps.indexOf('growOnAllyDeath')>=0){u.atk+=1;u.hp+=1;u.maxHp+=1;GAME.log('\u26A1 '+u.cn+' 响应友军阵亡：+1/+1','effect')}
+          if(ps.indexOf('allyDeathHeal2DmgHq1')>=0){
+            u.owner.hp=Math.min(u.owner.maxHp,u.owner.hp+2);
+            var adh2El=findHQEl(u.owner);if(adh2El)floatDamage(adh2El,2,'heal');
+            var adh2Opp=(side===GAME.player?GAME.enemy:GAME.player);
+            adh2Opp.hp-=1;var adh2OppEl=findHQEl(adh2Opp);_chainDmgFX(adh2OppEl,[{isHq:true,owner:adh2Opp,dmg:1}]);
+            GAME.log('\u26A1 '+u.cn+' 响应友军阵亡：总部回复2生命，敌方总部-1','effect');
+          }
           if(ps.indexOf('hqOnAllyDeath')>=0){
             var dhq=(side===GAME.player?GAME.enemy:GAME.player);
             dhq.hp-=2;var dhqEl=findHQEl(dhq);_chainDmgFX(dhqEl,[{isHq:true,owner:dhq,dmg:2}]);
@@ -3616,6 +3667,9 @@ var GAME={
             var foes=(side===GAME.player?GAME.enemy:GAME.player).allUnits().filter(function(t){return t.hp>0});
             if(foes.length){var ft=foes[Math.floor(Math.random()*foes.length)];_applyDmg(ft,1);GAME.log('\u26A1 '+u.cn+' 响应友军阵亡：对'+ft.cn+'造成1点伤害','effect')}
           }
+        }
+        if(event==='allyDeath'&&ctx.owner!==side&&u!==ctx.actor&&u.hp>0&&u.zone!=='hand'){
+          if(ps.indexOf('growOnEnemyDeath')>=0){u.atk+=1;GAME.log('\u26A1 '+u.cn+' 响应敌方单位被消灭：+1攻击','effect')}
         }
         if(event==='allyHQAtk'&&ctx.owner===side&&ps.indexOf('allyHQAtkBuffTanks')>=0&&u.zone!=='hand'){
           side.allUnits().filter(function(t){return t.isT&&t.hp>0}).forEach(function(t){t.atk+=1;t.hp+=1;t.maxHp+=1});
@@ -3648,7 +3702,9 @@ var GAME={
     }
 
     // HQ是否被守护：仅HQ两侧紧邻的支援单位有活着守护即可
+    // 首领战：首领本体存活期间，首领总部始终被守护（炮兵/轰炸机仍可无视守护直接轰炸）
     function isHQGuarded(){
+      if(GAME.bossMode&&defender===GAME.enemy&&GAME.bossUnit&&GAME.bossUnit.hp>0)return true;
       if(supL.length>0&&supL[supL.length-1].hasG&&supL[supL.length-1].hp>0)return true;
       if(supR.length>0&&supR[0].hasG&&supR[0].hp>0)return true;
       return false;
@@ -3809,6 +3865,7 @@ var GAME={
     if(attacker.effCode==='dmgBonusAir'&&target&&(target.isF||target.isO)){atkBonus+=2;atkBonusLog='攻击空军+2'}
     // 被动光环：己方有 shockAura 单位在场时，冲击单位攻击+2
     if(attacker.hasC&&atkOwner.allUnits().some(function(u){return u.hp>0&&u.passive&&u.passive.indexOf('shockAura')>=0})){atkBonus+=2;atkBonusLog='三式中战车光环：冲击单位攻击+2'}
+    if(attacker.isT&&atkOwner.allUnits().some(function(u){return u.hp>0&&u.passive&&u.passive.indexOf('tankAura')>=0})){atkBonus+=1;atkBonusLog='旋风防空车光环：友方坦克造成伤害+1'}
     if(attacker.effCode==='dmgBonusHQ'&&target===null){atkBonus+=2;atkBonusLog='攻击总部+2'}
 
     var aEl=findCardEl(attacker);
@@ -3888,10 +3945,6 @@ var GAME={
         if(target.passive&&target.passive.indexOf('guardThorns')>=0&&target.hasG&&v.atkDmg>0){
           _applyDmg(attacker,2);GAME.log('\u2694 '+target.cn+' 守护反伤：攻击者受2伤','effect');
         }
-        // 动员进阶：动员单位受伤失去动员时，对攻击者造成2点伤害
-        if(target.effCode==='mobilizeGuard'&&target.mobilizedJustLost){
-          _applyDmg(attacker,2);target.mobilizedJustLost=false;GAME.log('\u2694 '+target.cn+' 失去动员反击：攻击者受2伤','effect');
-        }
       }
     }
 
@@ -3911,8 +3964,13 @@ var GAME={
       attacker.canAct=true;attacker.apSpent=attacker.apSpent-1;if(attacker.apSpent<0)attacker.apSpent=0;
       attacker.attacksThisTurn=0;attacker.hasActedThisTurn=false;
     }
-    // blitzDraw：击破抽牌 / blitzGrow：击破成长
-    if(!v.ambushKill&&target!==null&&target.hp<=0&&attacker.effCode==='blitzDraw'){
+    // blitzKillHq2：攻击敌方单位并消灭时，行动费-1，并对敌方总部造成2点伤害
+    if(!v.ambushKill&&target!==null&&target.hp<=0&&attacker.effCode==='blitzKillHq2'){
+      attacker.tmpAcost=(attacker.tmpAcost||0)+1;
+      defender.hp-=2;v.blitzKillHq2=2;
+    }
+    // blitzDraw：攻击后抽牌 / blitzGrow：击破成长
+    if(!v.ambushKill&&attacker.effCode==='blitzDraw'){
       attacker.owner.draw(1);v.blitzDraw=true;
     }
     if(!v.ambushKill&&target!==null&&target.hp<=0&&attacker.effCode==='blitzGrow'){
@@ -3950,24 +4008,24 @@ var GAME={
     // ==================== Phase 2: 攻击线动画 → 0.5s → 伤害显示 → 0.5s → 死亡特效 ====================
     GAME.animating=true;
     playAttackLine(aEl,tEl).then(function(){
-      // 等待0.5秒
-      return delay(500);
+      // 等待0.5秒（随速度倍率加速）
+      return delay(speedMs(500));
     }).then(function(){
       // ===== Phase 3: 显示所有伤害/效果视觉 =====
       if(target===null){
         // 攻击总部伤害显示
         var hqEl=defender===GAME.player?$('playerInfo'):$('enemyInfo');
-        if(hqEl){hqEl.classList.add('hq-hit');setTimeout(function(){hqEl.classList.remove('hq-hit')},500)}
+        if(hqEl){hqEl.style.animationDuration=speedMs(500)+'ms';hqEl.classList.add('hq-hit');setTimeout(function(){hqEl.classList.remove('hq-hit')},speedMs(500))}
         GAME.log(atkBonusLog+(atkBonusLog?' ':'')+attacker.cn+' \u2694 攻击敌方总部 | <span class="dmg-text">\u2212'+v.hqDmg+'HP</span> → 敌方\u2764'+Math.max(0,defender.hp)+' <span style="color:#f9c74f;font-weight:700">\u26A1'+attacker.effAcost+'</span>','combat');
         if(hqEl)floatDamage(hqEl,v.hqDmg);
       }else{
         var tEl2=findCardEl(target)||document.querySelector('[data-uid="'+target.uid+'"]');
-        if(tEl2){tEl2.classList.add('hit');setTimeout(function(){tEl2.classList.remove('hit')},700)}
+        if(tEl2){tEl2.style.animationDuration=speedMs(700)+'ms';tEl2.classList.add('hit');setTimeout(function(){tEl2.classList.remove('hit')},speedMs(700))}
 
         if(v.ambushKill){
           // 伏击击杀
           var ambushEl2=findCardEl(target);
-          if(ambushEl2){ambushEl2.classList.add('ambush-trigger');setTimeout(function(){ambushEl2.classList.remove('ambush-trigger')},500)}
+          if(ambushEl2){ambushEl2.style.animationDuration=speedMs(500)+'ms';ambushEl2.classList.add('ambush-trigger');setTimeout(function(){ambushEl2.classList.remove('ambush-trigger')},speedMs(500))}
           GAME.log('<span class="counter-text">\u2694 伏击！</span>'+target.cn+' 先制反击 <span class="dmg-text">\u2212'+v.ambushDmg+'HP</span> → '+attacker.cn+' \u2764'+Math.max(0,attacker.hp),'combat');
           GAME.showDmgEffect(attacker,v.ambushDmg,true);
         }else{
@@ -3981,7 +4039,7 @@ var GAME={
           if(v.takesCounter&&v.canCounter){
             var survived2=target.hp>0?'':'（'+target.cn+'已阵亡，反击仍生效）';
             GAME.log(attacker.cn+' \u2694 '+target.cn+' | '+target.cn+' <span class="counter-text">\u21A9 反击\u2212'+v.counterDmg+'HP</span> → '+attacker.cn+' \u2764'+Math.max(0,attacker.hp)+survived2,'combat');
-            setTimeout(function(){GAME.showDmgEffect(attacker,v.counterDmg,true)},180);
+            setTimeout(function(){GAME.showDmgEffect(attacker,v.counterDmg,true)},speedMs(180));
           }else if(!v.takesCounter){
             var reason2=attacker.isA?'(炮兵攻击不受反击)':attacker.isO?'(轰炸机攻击不受反击)':attacker.hasNoRet?'(被动：不受反击)':chargeActive?'(\u26A1冲击：抵消反击)':'';
             GAME.log(target.cn+' <span class="counter-text">\u21A9 无法反击</span> '+reason2,'combat');
@@ -4006,14 +4064,16 @@ var GAME={
       if(!v.ambushKill&&target!==null&&target.hp<=0&&attacker.effCode==='blitzKill'){
         GAME.log(attacker.cn+' \u2694 消灭目标，获得再行动机会！','effect');
       }
+      if(v.blitzKillHq2){var dhqB5=findHQEl(defender);if(dhqB5)floatDamage(dhqB5,2);GAME.log('猎豹坦克歼击车：消灭目标，行动费-1，并对敌方总部造成2点伤害','effect')}
       if(v.healWeakest){var ww=v.healWeakest.card;var wwEl=findCardEl(ww);if(wwEl)floatDamage(wwEl,2,'heal','right');GAME.log('拉7：攻击后为'+ww.cn+'回复2生命','effect')}
       if(v.growOnHit){var gEl2=findCardEl(attacker);if(gEl2){floatDamage(gEl2,1,'heal','left');floatDamage(gEl2,1,'heal','right')}GAME.log('三号坦克：攻击存活，获得+1/+1（'+attacker.effectiveAtk+'/'+attacker.hp+'）','effect')}
       if(v.guardBuff){var gt2=v.guardBuff;var gtEl2=findCardEl(gt2);if(gtEl2){floatDamage(gtEl2,1,'heal','left');floatDamage(gtEl2,1,'heal','right')}GAME.log('丘吉尔IV：攻击后为'+gt2.cn+' +1/+1','effect')}
       if(v.furyDraw)GAME.log('喷火MkV：攻击后抽1张牌','effect');
+      if(v.blitzDraw)GAME.log('Sd Kfz 231装甲车：攻击后抽1张牌','effect');
       if(v.surviveHeal2){var shEl2=findCardEl(attacker);if(shEl2)floatDamage(shEl2,2,'heal','right');GAME.log('突击队：战斗后存活，获得+2血（'+attacker.effectiveAtk+'/'+attacker.hp+'）','effect')}
       if(v.defSurviveHeal2){var sdEl2=findCardEl(target);if(sdEl2)floatDamage(sdEl2,2,'heal','right');GAME.log('突击队：被攻击后存活，获得+2血（'+target.effectiveAtk+'/'+target.hp+'）','effect')}
 
-      return delay(500);
+      return delay(speedMs(500));
     }).then(function(){
       // ===== Phase 4: 死亡特效 + 清理 =====
       // 老兵：击杀敌方单位后升级（条件=kill/deploy）
@@ -4032,7 +4092,7 @@ var GAME={
         GAME.animating=false;
         GAME.checkEnd();
         GAME.render();
-      },800);
+      },speedMs(800));
     });
   },
 
@@ -4060,11 +4120,12 @@ var GAME={
       popup.style.position='fixed';
       popup.style.left=(rect.left+rect.width/2)+'px';
       popup.style.top=(rect.top-10)+'px';
+      popup.style.animationDuration=speedMs(900)+'ms';
       document.body.appendChild(popup);
       el.classList.remove('dmg-flash');
       void el.offsetWidth;
       el.classList.add('dmg-flash');
-      setTimeout(function(){if(popup.parentNode)popup.parentNode.removeChild(popup)},1200);
+      setTimeout(function(){if(popup.parentNode)popup.parentNode.removeChild(popup)},speedMs(1200));
     });
   },
 
@@ -4126,12 +4187,15 @@ var GAME={
       if(typeof GAME.triggerPassive==='function')GAME.triggerPassive('allyDeath',{owner:c.owner,actor:c});
       var cEl=findCardEl(c);
       if(cEl){
-        setTimeout(function(){cEl.classList.add('destroyed')},visualDelay)
+        setTimeout(function(){
+          cEl.style.animationDuration=speedMs(700)+'ms';
+          cEl.classList.add('destroyed');
+        },speedMs(visualDelay))
       }
     });
-    // 延迟后真正移除（让死亡动画播放完）
+    // 延迟后真正移除（让死亡动画播放完，随速度倍率加速）
     if(dead.length>0){
-      setTimeout(function(){GAME.render()},visualDelay+700)
+      setTimeout(function(){GAME.render()},speedMs(visualDelay+700))
     }
   },
 
@@ -4147,6 +4211,9 @@ var GAME={
         owner.cmdBonus++;owner.maxCmd=Math.min(24,owner.baseMaxCmd+owner.cmdBonus);GAME.log('\u2620 亡计：'+card.cn+' 提供+1指挥点槽','effect');break;
       case'dr_dmg3':
         var ts=opp.allUnits();if(ts.length){var t=randPick(ts);_applyDmg(t,3);var dr3El=findCardEl(card);_chainDmgFX(dr3El,[{card:t,isHq:false,dmg:3}]);GAME.log('\u2620 \u4EA1\u8BA1\uFF1A'+card.cn+' \u5BF9'+t.cn+'\u9020\u62103\u70B9\u4F24\u5BB3','effect')}
+        break;
+      case'dr_dmg5':
+        var d5ts=opp.allUnits().filter(function(u){return u.hp>0});if(d5ts.length){var d5t=randPick(d5ts);_applyDmg(d5t,5);var dr5El=findCardEl(card);_chainDmgFX(dr5El,[{card:d5t,isHq:false,dmg:5}]);GAME.log('\u2620 \u4EA1\u8BA1\uFF1A'+card.cn+' \u5BF9'+d5t.cn+'\u9020\u62105\u70B9\u4F24\u5BB3','effect')}
         break;
       case'dr_dmg3hq':
         opp.hp-=3;var dr3hEl=findCardEl(card);_chainDmgFX(dr3hEl,[{isHq:true,owner:opp,dmg:3}]);GAME.log('\u2620 亡计：'+card.cn+' 对敌方总部造成3点伤害','effect');break;
@@ -4262,7 +4329,7 @@ var GAME={
     return{dmg1:1,dmg2:1,heal2:1,buff1:1,innerFire:1,buff22_selfDmg2:1,dmg2bomber:1,dmg2fighter:1,kill2c:1,destroyLowAtk:1,dmg1self1draw1:1,pin1:1,pin1dmg1:1,pinAtk2:1,bounceEnemyGround:1,killAir:1,dmg2t4:1,dmg1tank:1,removeArmor:1,buffBomber:1,shareBuff:1,sacrificeDeploy:1,sacrificeDeployBuff:1,pingDraw:1,suppressOrder:1,confiscateOrder:1}[code]||0;
   },
   // 获取效果的合法目标列表
-  getEffectTargets:function(code,owner){
+  getEffectTargets:function(code,owner,sourceCard){
     var opp=owner===GAME.player?GAME.enemy:GAME.player;
     var allies=owner.allUnits();
     switch(code){
@@ -4270,7 +4337,7 @@ var GAME={
       case'heal2':return allies.filter(function(u){return u.hp>0&&u.hp<u.maxHp});
       case'innerFire':return allies.filter(function(u){return u.hp>0&&u.atk<u.hp});
       case'buff1':return allies.filter(function(u){return u.hp>0});
-      case'buff22_selfDmg2':return allies.filter(function(u){return u.hp>0});
+      case'buff22_selfDmg2':return allies.filter(function(u){return u.hp>0&&(!sourceCard||u.uid!==sourceCard.uid)});
       case'dmg2bomber':return opp.allUnits().filter(function(u){return u.isO&&u.hp>0});
       case'dmg2fighter':return opp.allUnits().filter(function(u){return u.isF&&u.hp>0});
       case'dmg2t4':return opp.allUnits().filter(function(u){return u.hp>0});
@@ -4290,7 +4357,7 @@ var GAME={
   },
   // 进入目标选择模式
   enterTargetSelect:function(code,owner,sourceCard,onComplete){
-    var targets=GAME.getEffectTargets(code,owner);
+    var targets=GAME.getEffectTargets(code,owner,sourceCard);
     if(!targets.length){
       GAME.log('无合法目标','system');
       if(onComplete)onComplete();
@@ -4749,7 +4816,7 @@ var GAME={
         // 德·闪电集结：全体友方地面单位本回合行动费-1并获闪击
         if(code==='blitzRally'){
           who.allUnits().filter(function(u){return u.hp>0&&(u.isI||u.isT||u.isA)}).forEach(function(u){
-            u.tmpAcost=(u.tmpAcost||0)+1;if(u.kw.indexOf('B')<0)u.kw+='B';u.hasB=true;
+            u.tmpAcost=(u.tmpAcost||0)+1;if(u.kw.indexOf('B')<0)u.kw+='B';u.hasB=true;if(!u.canAct){u.canAct=true;u.apSpent=0;u.justDeployed=false;}
           });
           GAME.log('\u26A1 闪电集结：全体地面单位本回合行动费-1并获闪击','effect');
         }
@@ -4859,6 +4926,12 @@ var GAME={
         }
         break;
     }
+    }
+    // IS-2：部署时对敌方全体单位造成2点伤害
+    if(!card.joinedNotDeployed&&card.passive&&card.passive.indexOf('deployDmg2all')>=0){
+      var d2allUnits=opp.allUnits().slice();d2allUnits.forEach(function(u){_applyDmg(u,2)});
+      var d2allEl=findCardEl(card);_chainDmgFX(d2allEl,d2allUnits.map(function(u){return{card:u,isHq:false,dmg:2}}));
+      GAME.log('部署效果：对敌方全体单位造成2点伤害','effect');
     }
     // 牛津：友方守护单位部署或加入时获得+1/+3
     if(card.hasG){
@@ -5681,6 +5754,21 @@ var GAME={
     GAME.deployToSlot(side,count);
   },
 
+  // AI 下单位选侧：守护单位贴总部（HQ 左侧末尾），非守护避免挤占守护位
+  aiPlaceUnit:function(c,self,opp){
+    if(c.hasG){
+      c.supSide='L';  // 左侧末尾紧邻总部，push 即贴总部
+    }else{
+      var left=self.support.filter(function(u){return u.supSide==='L'});
+      var leftTailGuard=left.length>0&&left[left.length-1].hasG&&left[left.length-1].hp>0;
+      if(leftTailGuard){c.supSide='R';}  // 左侧末尾已有守护贴总部，非守护去右侧避免挤走
+      else if(c.isA||c.isO){c.supSide='R';}
+      else if(opp.fl.length>0){c.supSide='L';}
+      else c.supSide=Math.random()<0.5?'L':'R';
+    }
+    self.support.push(c);
+  },
+
   endPlayerTurn:function(){
     if(GAME.phase!=='play')return;
     // 处理未完成的选边：自动放到右边
@@ -6056,6 +6144,9 @@ var GAME={
   _isWastefulPlay:function(card,ai,opp){
     var fx=card.isOrder?card.fx:(card.fx||card.effCode||'');
     if(!fx)return false;
+    // 单位永远是"身体"：部署效果落空时本体仍有价值，绝不能因空放判定禁止出牌
+    // （否则战斗被动/亡计等带 dmg 字样的单位被误判为伤害部署，空场互相僵持死锁）
+    if(!card.isOrder)return false;
     // 敌方场上有单位时，只有明确低收益才拦截；空场时群解/区域伤害一律拦截
     var value=GAME._deployFxValue(card,ai,opp);
     var oppHasUnits=opp.allUnits().some(function(u){return u.hp>0});
@@ -6184,7 +6275,11 @@ var GAME={
       if(mate&&mate.hand){
         var mateOrders=mate.hand.filter(function(c){return c.isOrder});
         var mateUnits=mate.hand.filter(function(c){return !c.isOrder});
-        var mateHasOrder=function(fx){return mateOrders.some(function(c){return (c.fx||'')===fx;});};
+        // 队友下回合可用费用：startTurn 会恢复 cmd=maxCmd，故以保存的 maxCmd 估计（未知则视为充足，兼容无头测试环境）
+        var mateCmd=(mate.maxCmd!=null)?mate.maxCmd:(mate.cmd!=null?mate.cmd:null);
+        var mateCanPay=function(c){return mateCmd==null||c.cost==null||mateCmd>=c.cost;};
+        var mateHasOrder=function(fx){return mateOrders.some(function(c){return (c.fx||'')===fx&&mateCanPay(c);});};
+        var mateHasUnit=function(fn){return mateUnits.some(function(c){return fn(c)&&mateCanPay(c);});};
         if(!card.isOrder){
           // 队友手上有协同指令(需步兵+坦克)：当前部署缺失兵种，为队友下回合创造条件
           if(mateHasOrder('cooperateTank')){
@@ -6197,13 +6292,21 @@ var GAME={
             if(supportRoom<=1)sc-=3;
           }
           // 队友手上有冲击光环单位(三式中战车)：当前部署冲击单位，下回合吃到光环
-          if(mateUnits.some(function(c){return (c.passive||'').indexOf('shockAura')>=0;})&&card.hasC)sc+=4;
+          if(mateHasUnit(function(c){return (c.passive||'').indexOf('shockAura')>=0;})&&card.hasC)sc+=4;
           // 队友手上有需牺牲友方单位的牌(神风/Ki-49/第101空降师)：当前部署低费单位作牺牲素材
-          if(mateUnits.some(function(c){var e=c.effCode||'';return e==='sacrificeDeploy'||e==='sacrificeDeployBuff';})&&card.cost<=2)sc+=3;
+          if(mateHasUnit(function(c){var e=c.effCode||'';return e==='sacrificeDeploy'||e==='sacrificeDeployBuff';})&&card.cost<=2)sc+=3;
+          // 队友手上有坦克增益(钢铁洪流/钳击突击)：当前部署坦克，下回合吃+2/+2
+          if(mateHasOrder('buffTanks')&&card.isT)sc+=3;
+          // 队友手上有步兵增益(武士道/气象预报)：当前部署步兵，下回合吃+2/+0
+          if(mateHasOrder('buffInfAtk2')&&card.isI)sc+=3;
+          // 队友手上有闪击号令(闪电集结)：当前部署地面单位，下回合全体闪击冲锋
+          if(mateHasOrder('blitzRally')&&card.isGround)sc+=3;
+          // 队友手上有背水一战：当前部署高血低攻单位，作"攻=血"素材
+          if(mateHasOrder('innerFire')&&card.hp>card.atk)sc+=2;
         }else{
           var AOE2=['dmg3all','dmg2allSelf1','dmg1allTargets','dmg1all','dmg2all','dmg2allAir','dmg2allDrawIfWipe','retreatAll'];
           // 队友手上有群解/撤退：当前群解让位，避免重复解场
-          if(AOE2.indexOf(card.fx||'')>=0&&mateOrders.some(function(c){return AOE2.indexOf(c.fx||'')>=0;}))sc-=4;
+          if(AOE2.indexOf(card.fx||'')>=0&&mateOrders.some(function(c){return AOE2.indexOf(c.fx||'')>=0&&mateCanPay(c);}))sc-=4;
         }
       }
     }
@@ -6573,11 +6676,8 @@ var GAME={
       }
       en.hand=en.hand.filter(function(x){return x!==c});en.cmd-=c.cost;
       c.zone='support';c.owner=en;c.justDeployed=true;c.justPlayed=true;
-      // 智能选侧：靠敌方前线近的一侧
-      if(c.isA||c.isO)c.supSide='R'; // 远程躲后面
-      else if(pl.fl.length>0)c.supSide='L'; // 敌方有前线→靠左
-      else c.supSide=Math.random()<0.5?'L':'R';
-      en.support.push(c);
+      // 智能选侧：守护单位贴总部，其余靠敌方前线近的一侧
+      GAME.aiPlaceUnit(c,en,pl);
       GAME.log('AI部署 '+UI[c.ut]+' <b>'+c.cn+'</b>','ai');showCardPlayed(c,false);
       var aiHeavy=c.ut!=='X'&&(c.atk+c.hp)>=10;
       var aiAnimDur=aiHeavy?800:650;
@@ -6800,6 +6900,8 @@ var GAME={
 
     // 当前玩家的单位刷新
     who.allUnits().forEach(function(c){c.resetTurn()});
+    // 回合开始被动：turnStartDmgHqDraw（雅克9：对敌方总部造成1点伤害并抽1张牌）
+    who.allUnits().forEach(function(u){if(u.isUnit&&u.hp>0&&u.passive&&u.passive.indexOf('turnStartDmgHqDraw')>=0&&u.zone!=='hand'){opp.hp-=1;var _ohq=findHQEl(opp);if(_ohq)floatDamage(_ohq,1);who.draw(1);GAME.log('\u26A1 '+u.cn+' 回合开始：对敌方总部造成1点伤害并抽1张牌','effect');}});
     // 老兵(turn)：全部单位刷新后再升级，避免减费类效果被 resetTurn 清零
     who.allUnits().forEach(function(c){if(c.isUnit&&c.vetCond==='turn'&&!c.veteran&&c.zone!=='hand')c.becomeVeteran();});
     // 对手被压制的单位：已跳过对手整个回合，现在解除压制
@@ -6880,6 +6982,35 @@ var GAME={
   showChangelog:function(){
     if($('cl-modal'))$('cl-modal').remove();
     var log=[
+      {v:'德国卡组调整与机制修复',date:'2026-12-03',notes:[
+        '德国单位数值调整：第30步兵团攻1、Bf109 3/4、第7伞兵团1费4行动4/4、第738猎兵团防3+老兵光环',
+        'SdKfz231装甲车：本卡攻击后抽1张牌',
+        '虎I重型坦克 8/8、突击炮营 3/4、旋风防空车 2/4',
+        '猎豹坦克歼击车：攻击6、新增闪击，攻击敌方单位并消灭时行动费-1并对敌方总部造成2点伤害',
+        '四号突击坦克：敌方单位被消灭时，本单位+1攻击',
+        '旋风防空车：所有友方坦克受到伤害-1、造成伤害+1',
+        '第7伞兵团：减行动费改为永久生效（仅返回手牌时重置）',
+        '修复闪击号令：获得闪击的单位现在能立刻行动'
+      ]},
+      {v:'首领战',date:'2026-12-01',notes:[
+        '新增首领战玩法：红方化身固定首领，前线部署 8/14 重甲+守护首领本体，本体存活期间首领总部始终被守护',
+        '首领每回合循环释放 3 个技能：召唤 2 个 2/2 首领仆从 → 对蓝方全体单位造成 2 点伤害 → 本体回复 4 生命并 +3 攻击（本体已毁则召唤 5/5 带屏障的首领精锐）',
+        '首领本体被摧毁时，首领总部受到 8 点反噬伤害；玩家使用自身当前卡组挑战，击杀首领即获胜',
+        '首领战完全复用现有 AI 与战场逻辑，无头模拟与可视化演示自动兼容，可调节首领总部血量'
+      ]},
+      {v:'模拟对战玩法扩展',date:'2026-12-01',notes:[
+        '新增设置双方总部血量、共享指挥点槽（队友跳费同享）、起始指挥点、红方让分（血量/指挥点/抽牌）',
+        '红方让分与首领战、2v2 完全兼容，可组合出多种难度对局'
+      ]},
+      {v:'2v2 全组合胜率分析',date:'2026-11-30',notes:[
+        '新增全卡组组合模拟：21 套卡组两两组队共 210 支队伍两两对抗，输出队伍组合/单卡组/阵营三层胜率',
+        '修复空场死锁：空放拦截误判战斗被动/亡计单位为伤害牌，双方空场互相僵持永不结束',
+        '队友增益协同：队友手上有坦克/步兵增益、闪击号令、背水一战时，主动部署对应素材单位'
+      ]},
+      {v:'演示与模拟体验',date:'2026-11-30',notes:[
+        '移除回合上限：演示与模拟对战不再被固定回合截断，靠牌库疲劳机制自然分出胜负',
+        '攻击/死亡动画跟随演示速度：加速时攻击线、爆炸、子弹、伤害飘字、死亡动画同步加速'
+      ]},
       {v:'2v2 体验优化',date:'2026-11-30',notes:[
         '模拟对决显示对方手牌：演示模式下可见敌方当前手牌，便于观察 AI 出牌决策逻辑',
         '队友协同配合：队友有协同指令时主动补缺失兵种，有铺场号令时留支援线空位',
@@ -7647,7 +7778,7 @@ var TUT={
       // 我方支援阵线：炮兵/战斗机/轰炸机（远程单位可从支援阵线攻击全线）
       var pc3=new Card(["ZiS3","ZiS-3","S","A",2,3,2,1,0,"","部署：为一个友方单位提供+2/+2。对己方总部造成2点伤害。","buff22_selfDmg2"]);
       pc3.owner=GAME.player;pc3.zone='support';pc3.supSide='R';GAME.player.support.push(pc3);
-      var pc4=new Card(["雅克9","Yak-9","S","F",3,4,4,1,0,"","部署：对一个敌方轰炸机造成2点伤害。","dmg2bomber"]);
+      var pc4=new Card(["雅克9","Yak-9","S","F",3,4,4,1,0,"","友方回合开始时，对敌方总部造成1点伤害并抽1张牌。","",3,"turnStartDmgHqDraw"]);
       pc4.owner=GAME.player;pc4.zone='support';pc4.supSide='L';GAME.player.support.push(pc4);
       var pc5=new Card(["佩2","Pe-2","S","O",3,5,4,2,0,"","部署：抽一张牌。","draw1"]);
       pc5.owner=GAME.player;pc5.zone='support';pc5.supSide='L';GAME.player.support.push(pc5);
@@ -7751,7 +7882,7 @@ var TUT={
       ['动员兵','Mobilized Infantry','S','I',1,1,1,1,0,'','动员。亡计：对随机一个敌方单位造成2点伤害。','dr_dmg2',4,'mobilize'],
       ['T-34/76','T-34/76','S','T',4,4,5,1,0,'B','闪击。亡计：在支援阵线加入一个3/4守护近卫第8步兵师。','dr_summon2_2'],
       ['冬季攻势','Winter Offensive','S','X',1,'dmg1allTargets','对全体目标造成1点伤害。','always','',2],
-      ['近卫步兵第2团','Guards Infantry 2nd','S','I',4,4,4,1,0,'G','守护。受到伤害时，为总部回复等量生命值。','healOnDmg'],
+      ['近卫步兵第2团','Guards Infantry 2nd','S','I',4,6,4,2,0,'G','守护。受到伤害时，为总部回复等量生命值。','healOnDmg'],
     ];
     for(var i=0;i<cards.length;i++){
       var c=new Card(cards[i]);c.owner=GAME.player;GAME.player.hand.push(c);
@@ -8341,10 +8472,18 @@ var SIM={
   _uiDeckA:null,_uiDeckB:null,
   _uiFcA1:'D',_uiFcA2:'S',_uiFcB1:'U',_uiFcB2:'B',_uiGames2v2:20,
   _uiDeckA1:null,_uiDeckA2:null,_uiDeckB1:null,_uiDeckB2:null,
+  _uiHp:20,_uiSharedCmd:false,
+  _uiStartCmd:1,
+  _uiHandiHp:0,_uiHandiCmd:0,_uiHandiDraw:0,
+  _uiBoss:false,_uiBossHp:40,_uiBossAtk:8,_uiBossBodyHp:14,_uiBossDmg:2,_uiBossTeamHp:30,
+  _uiBossSkill1:true,_uiBossSkill2:true,_uiBossSkill3:true,
+  _uiBossGames:20,
+  _uiFcBossA1:'D',_uiFcBossA2:'S',_uiFcBoss:'U',
+  _uiDeckBossA1:null,_uiDeckBossA2:null,_uiDeckBoss:null,
 
   // ---- 指向性/三选一效果自动结算（无头模拟与可视化演示共用） ----
   _autoTargetSelect:function(code,owner,sourceCard,onComplete){
-    var targets=GAME.getEffectTargets(code,owner);
+    var targets=GAME.getEffectTargets(code,owner,sourceCard);
     if(!targets.length){if(onComplete)onComplete();return;}
     var t=GAME.aiPickTarget(code,targets,owner,sourceCard);
     if(!t){if(onComplete)onComplete();return;}
@@ -8502,10 +8641,7 @@ var SIM={
       side.hand=side.hand.filter(function(x){return x!==c;});
       side.cmd-=c.cost;
       c.zone='support';c.owner=side;c.justDeployed=true;c.justPlayed=true;
-      if(c.isA||c.isO)c.supSide='R';
-      else if(opp.fl.length>0)c.supSide='L';
-      else c.supSide=Math.random()<0.5?'L':'R';
-      side.support.push(c);
+      GAME.aiPlaceUnit(c,side,opp);
       var countered=GAME.checkCounterOrder(side,c);
       if(countered){
         side.support=side.support.filter(function(x){return x!==c;});
@@ -8621,8 +8757,12 @@ var SIM={
     if(!skipDraw)who.draw(1);
     if(who.nextExtraDraw){who.draw(who.nextExtraDraw);who.nextExtraDraw=0;}
     who.allUnits().forEach(function(c){c.resetTurn();});
+    // 回合开始被动：turnStartDmgHqDraw（雅克9：对敌方总部造成1点伤害并抽1张牌）
+    who.allUnits().forEach(function(u){if(u.isUnit&&u.hp>0&&u.passive&&u.passive.indexOf('turnStartDmgHqDraw')>=0&&u.zone!=='hand'){opp.hp-=1;who.draw(1);}});
     who.allUnits().forEach(function(c){if(c.isUnit&&c.vetCond==='turn'&&!c.veteran&&c.zone!=='hand')c.becomeVeteran();});
     opp.allUnits().forEach(function(c){if(c.pinned){c.pinned=false;c.canAct=true;}});
+    // 首领战：首领（红方）回合开始时释放首领技能
+    if(GAME.bossMode&&who===GAME.enemy)SIM._bossAct(who);
   },
 
   // ---- 公平对局初始化 ----
@@ -8646,6 +8786,104 @@ var SIM={
     else{GAME.player.draw(5);GAME.enemy.draw(4);}
     SIM._mulligan(GAME.player);
     SIM._mulligan(GAME.enemy);
+    SIM._applyRules(GAME.player,GAME.enemy);
+    GAME.bossMode=false;GAME.bossUnit=null;GAME.bossSkillIdx=0;
+  },
+
+  // ---- 首领战：红方变首领，坐镇首领本体、每回合释放技能（2v1 专用） ----
+  _initBoss:function(p,e){
+    if(!SIM._uiBoss){GAME.bossMode=false;GAME.bossUnit=null;return;}
+    GAME.bossMode=true;GAME.bossSkillIdx=0;
+    var hp=(SIM._uiBossHp>0)?SIM._uiBossHp:40;
+    e.hp=hp;e.maxHp=hp;
+    // 首领本体：重甲+守护，坐镇支援阵线；活着时守护首领总部（见 getTargets.isHQGuarded）
+    var atk=(SIM._uiBossAtk>0)?SIM._uiBossAtk:8;
+    var body=(SIM._uiBossBodyHp>0)?SIM._uiBossBodyHp:14;
+    var bu=new Card(['首领本体','Boss',e.fc,'T',atk,body,7,2,2,'GH','','']);
+    bu.owner=e;bu.zone='support';bu.justDeployed=true;bu.joinedNotDeployed=true;bu.justPlayed=true;
+    if(!bu.canActOnDeploy){bu.canAct=false;bu.apSpent=99;}
+    e.support.push(bu);
+    GAME.bossUnit=bu;
+  },
+  // 首领技能：每回合 1→2→3 循环
+  _bossAct:function(boss){
+    // 首领本体被摧毁：总部反噬 -8（仅触发一次）
+    if(GAME.bossUnit){
+      var bu=GAME.bossUnit;
+      if(bu.hp<=0||(boss.fl.indexOf(bu)<0&&boss.support.indexOf(bu)<0)){
+        boss.hp-=8;
+        GAME.log('\uD83D\uDCA5 首领本体被摧毁！首领总部受到 8 点反噬伤害','effect');
+        GAME.bossUnit=null;
+        if(GAME.checkEnd())return;
+      }
+    }
+    // 仅循环启用的首领技能（可在模拟面板配置）
+    var skills=[];
+    if(SIM._uiBossSkill1)skills.push(0);
+    if(SIM._uiBossSkill2)skills.push(1);
+    if(SIM._uiBossSkill3)skills.push(2);
+    if(!skills.length)return;
+    var idx=(GAME.bossSkillIdx||0)%skills.length;
+    GAME.bossSkillIdx=idx;
+    if(skills[idx]===0){
+      // 技能①：召唤 2 个首领仆从到前线
+      var n=0;
+      while(boss.fl.length<4&&n<2){
+        var m=new Card(['首领仆从','Boss Minion',boss.fc,'I',2,2,2,1,0,'','','']);
+        m.owner=boss;m.zone='frontline';m.justDeployed=true;m.joinedNotDeployed=true;m.justPlayed=true;
+        m.canAct=false;m.apSpent=99;
+        boss.fl.push(m);n++;
+      }
+      GAME.log('\uD83D\uDC79 首领技能：召唤 2 个首领仆从','effect');
+    }else if(skills[idx]===1){
+      // 技能②：对蓝方全体单位造成伤害
+      var dmg=(SIM._uiBossDmg>0)?SIM._uiBossDmg:2;
+      GAME.player.allUnits().slice().forEach(function(u){_applyDmg(u,dmg);});
+      GAME.cleanup(GAME.player,0);
+      GAME.log('\uD83D\uDC79 首领技能：对蓝方全体单位造成 '+dmg+' 点伤害','effect');
+    }else{
+      // 技能③：本体回复 4 点生命并 +3 攻击；本体已毁则召唤精锐
+      if(GAME.bossUnit){
+        GAME.bossUnit.hp=Math.min(GAME.bossUnit.maxHp,GAME.bossUnit.hp+4);
+        GAME.bossUnit.atk+=3;
+        GAME.log('\uD83D\uDC79 首领技能：首领本体回复 4 点生命并 +3 攻击','effect');
+      }else if(boss.fl.length<4){
+        var big=new Card(['首领精锐','Boss Elite',boss.fc,'T',5,5,5,1,0,'B','','']);
+        big.owner=boss;big.zone='frontline';big.justDeployed=true;big.joinedNotDeployed=true;big.justPlayed=true;
+        big.canAct=false;big.apSpent=99;
+        boss.fl.push(big);
+        GAME.log('\uD83D\uDC79 首领技能：召唤 1 个首领精锐','effect');
+      }
+    }
+    GAME.bossSkillIdx=(idx+1)%skills.length;
+    if(GAME.render)GAME.render();
+  },
+
+  // ---- 应用对局规则：起始指挥点 + 红方让分（1v1 / 2v2 通用） ----
+  _applyRules:function(p,e){
+    var startCmd=(SIM._uiStartCmd>0)?SIM._uiStartCmd:1;
+    var base=Math.min(11,Math.max(0,startCmd-1));
+    var hh=(SIM._uiHandiHp>0)?SIM._uiHandiHp:0;
+    var hc=(SIM._uiHandiCmd>0)?SIM._uiHandiCmd:0;
+    var hd=(SIM._uiHandiDraw>0)?SIM._uiHandiDraw:0;
+    // 起始指挥点：双方基础槽（2v2 时队员同步基础槽）
+    p.baseMaxCmd=base; e.baseMaxCmd=base;
+    if(p.members)p.members.forEach(function(m){m.baseMaxCmd=base;});
+    if(e.members)e.members.forEach(function(m){m.baseMaxCmd=base;});
+    // 红方让分：血量
+    e.hp+=hh; e.maxHp+=hh;
+    // 红方让分：指挥点槽（2v2 时队员同步加成）
+    e.cmdBonus+=hc;
+    if(e.members)e.members.forEach(function(m){m.cmdBonus+=hc;});
+    // 红方让分：额外抽牌（2v2 给每个红方队员各抽 hd 张）
+    if(hd>0){
+      if(e.members){
+        for(var i=0;i<e.members.length;i++){SIM._activateMember(e,i);e.draw(hd);}
+        SIM._saveActiveMember(e);
+      }else{
+        e.draw(hd);
+      }
+    }
   },
 
   // ---- 快照当前对局，模拟结束后恢复（不干扰玩家当前对局） ----
@@ -8655,7 +8893,8 @@ var SIM={
       selected:GAME.selected,pendingPush:GAME.pendingPush,pendingEffect:GAME.pendingEffect,
       pendingDeploy:GAME.pendingDeploy,pendingOrder:GAME.pendingOrder,gameOver:GAME.gameOver,
       pendingAnims:GAME._pendingAnims,revealed:GAME.revealed,revealCollapsed:GAME.revealCollapsed,
-      playerIsFirst:GAME.playerIsFirst
+      playerIsFirst:GAME.playerIsFirst,
+      bossMode:GAME.bossMode,bossUnit:GAME.bossUnit,bossSkillIdx:GAME.bossSkillIdx
     };
   },
   _restoreSnapshot:function(s){
@@ -8664,6 +8903,7 @@ var SIM={
     GAME.pendingDeploy=s.pendingDeploy;GAME.pendingOrder=s.pendingOrder;GAME.gameOver=s.gameOver;
     GAME._pendingAnims=s.pendingAnims;GAME.revealed=s.revealed;GAME.revealCollapsed=s.revealCollapsed;
     GAME.playerIsFirst=s.playerIsFirst;
+    GAME.bossMode=s.bossMode;GAME.bossUnit=s.bossUnit;GAME.bossSkillIdx=s.bossSkillIdx;
   },
 
   // ---- 单局自动对战 ----
@@ -8672,8 +8912,7 @@ var SIM={
     var snap=SIM._snapshot();
     try{
       SIM.initGame(playerFc,enemyFc,deckA,deckB);
-      var turnLimit=60;
-      while(!GAME.gameOver&&GAME.turn<turnLimit){
+      while(!GAME.gameOver){
         GAME.turn++;
         var isP=(GAME.turn%2===1)?GAME.playerIsFirst:!GAME.playerIsFirst;
         var side=isP?GAME.player:GAME.enemy;
@@ -8701,8 +8940,7 @@ var SIM={
     try{
       SIM.initGame2v2(fcA1,fcA2,fcB1,fcB2,deckA1,deckA2,deckB1,deckB2);
       var slots=[{side:'A',member:0},{side:'B',member:0},{side:'A',member:1},{side:'B',member:1}];
-      var turnLimit=80;
-      while(!GAME.gameOver&&GAME.turn<turnLimit){
+      while(!GAME.gameOver){
         GAME.turn++;
         var slot=slots[(GAME.turn-1)%4];
         var side=slot.side==='A'?GAME.player:GAME.enemy;
@@ -8846,10 +9084,7 @@ var SIM={
       side.hand=side.hand.filter(function(x){return x!==c;});
       side.cmd-=c.cost;
       c.zone='support';c.owner=side;c.justDeployed=true;c.justPlayed=true;
-      if(c.isA||c.isO)c.supSide='R';
-      else if(opp.fl.length>0)c.supSide='L';
-      else c.supSide=Math.random()<0.5?'L':'R';
-      side.support.push(c);
+      GAME.aiPlaceUnit(c,side,opp);
       GAME.log(tag+' 部署 '+UI[c.ut]+' <b>'+c.cn+'</b>','ai');
       showCardPlayed(c,isP);
       GAME.render();
@@ -8958,8 +9193,7 @@ var SIM={
       $('handLabel').textContent='\uD83C\uDFAC 自动演示中（无需操作）';
       GAME.render();
       await SIM._sleep(500);
-      var turnLimit=60;
-      while(!GAME.gameOver&&GAME.turn<turnLimit&&!D.stopped){
+      while(!GAME.gameOver&&!D.stopped){
         GAME.turn++;
         var isP=(GAME.turn%2===1)?GAME.playerIsFirst:!GAME.playerIsFirst;
         var side=isP?GAME.player:GAME.enemy;
@@ -8999,7 +9233,7 @@ var SIM={
     if(winner==='player')st.textContent='\uD83C\uDFC6 '+an+'（蓝方）胜利 \u00b7 共'+GAME.turn+'回合';
     else if(winner==='enemy')st.textContent='\uD83C\uDFC6 '+bn+'（红方）胜利 \u00b7 共'+GAME.turn+'回合';
     else if(winner==='draw')st.textContent='\uD83E\uDD1D 平局 \u00b7 共'+GAME.turn+'回合';
-    else st.textContent='\u23F1 达到回合上限 \u00b7 未分胜负';
+    else st.textContent='\u23F1 未分胜负';
   },
   _uiLabel:function(side){
     var fc=side==='A'?SIM._uiFcA:SIM._uiFcB;
@@ -9036,6 +9270,13 @@ var SIM={
     m.baseMaxCmd=team.baseMaxCmd;m.cmdBonus=team.cmdBonus;m.fatigue=team.fatigue;
     m.nextExtraDraw=team.nextExtraDraw||0;
     m.fc=team.fc;m.name=team.name;
+    // 共享指挥点槽：队友跳费（基础槽/加成/最大指挥点）时，另一名队员同样受益
+    if(team.sharedCmd){
+      team.members.forEach(function(mm){
+        if(mm===m)return;
+        mm.maxCmd=team.maxCmd;mm.baseMaxCmd=team.baseMaxCmd;mm.cmdBonus=team.cmdBonus;
+      });
+    }
   },
   _activateMember:function(team,i){
     SIM._saveActiveMember(team);
@@ -9047,9 +9288,157 @@ var SIM={
     team.fc=m.fc;team.name=m.name;
     team.hand.forEach(function(c){c.owner=team;});
   },
+  // ---- 首领战 2v1：蓝方双人组队 vs 红方首领 ----
+  initGame2v1Boss:function(fcA1,fcA2,fcB,deckA1,deckA2,deckB){
+    GAME.player=SIM._makeTeam('蓝方',fcA1,deckA1,fcA2,deckA2);
+    GAME.enemy=SIM._makeMember('首领',fcB,deckB);
+    var hp=(SIM._uiBossTeamHp>0)?SIM._uiBossTeamHp:30;
+    GAME.player.hp=hp;GAME.player.maxHp=hp;
+    GAME.player.sharedCmd=!!SIM._uiSharedCmd;
+    GAME.turn=0;GAME.phase='play';
+    GAME.selected=null;GAME.pendingPush=null;GAME.pendingEffect=null;GAME.pendingDeploy=null;GAME.pendingOrder=null;
+    GAME.gameOver=false;
+    GAME.revealed=[];GAME.revealCollapsed=false;
+    GAME._pendingAnims=[];
+    var t;
+    t=GAME.player;SIM._activateMember(t,0);t.draw(4);SIM._mulligan(t);SIM._saveActiveMember(t);
+    SIM._activateMember(t,1);t.draw(4);SIM._mulligan(t);SIM._saveActiveMember(t);
+    t=GAME.enemy;t.draw(4);SIM._mulligan(t);
+    SIM._applyRules(GAME.player,GAME.enemy);
+    SIM._initBoss(GAME.player,GAME.enemy);
+  },
+  // 首领战 2v1 无头单局（无渲染）
+  playGame2v1Boss:function(fcA1,fcA2,fcB,deckA1,deckA2,deckB){
+    SIM.suppress();
+    var snap=SIM._snapshot();
+    try{
+      SIM.initGame2v1Boss(fcA1,fcA2,fcB,deckA1,deckA2,deckB);
+      var slots=[{side:'A',member:0},{side:'A',member:1},{side:'B'}];
+      while(!GAME.gameOver){
+        GAME.turn++;
+        var slot=slots[(GAME.turn-1)%3];
+        var side=slot.side==='A'?GAME.player:GAME.enemy;
+        var opp=slot.side==='A'?GAME.enemy:GAME.player;
+        if(slot.side==='A')SIM._activateMember(side,slot.member);
+        SIM.startTurn(side,GAME.turn===1);
+        SIM.botPlayTurn(side,opp);
+        if(slot.side==='A')SIM._saveActiveMember(side);
+      }
+      SIM._saveActiveMember(GAME.player);
+      var winner;
+      if(GAME.player.hp<=0&&GAME.enemy.hp<=0)winner='draw';
+      else if(GAME.player.hp<=0)winner='enemy';
+      else if(GAME.enemy.hp<=0)winner='player';
+      else winner='timeout';
+      return{winner:winner,turns:GAME.turn};
+    }finally{
+      SIM._restoreSnapshot(snap);
+      SIM.restore();
+    }
+  },
+  // 首领战 2v1 批量模拟（逐局调度）
+  runSeries2v1Boss:function(fcA1,fcA2,fcB,games,onProgress,onDone,deckA1,deckA2,deckB){
+    var results={player:0,enemy:0,draw:0,timeout:0,detail:[]};
+    var i=0;
+    function step(){
+      if(i>=games){if(onDone)onDone(results);return;}
+      var r=SIM.playGame2v1Boss(fcA1,fcA2,fcB,deckA1,deckA2,deckB);
+      results[r.winner]=(results[r.winner]||0)+1;
+      results.detail.push(r);
+      i++;
+      if(onProgress)onProgress(i,games,results);
+      setTimeout(step,0);
+    }
+    step();
+  },
+  // 首领战 2v1 可视化演示
+  demoGame2v1Boss:async function(fcA1,fcA2,fcB,deckA1,deckA2,deckB){
+    var D=SIM.demo;
+    D.running=true;D.paused=false;D.stopped=false;D.waiters=[];
+    if(!D.speed)D.speed=1;
+    D.snap=SIM._snapshot();
+    var finishResolve=null;
+    D._donePromise=new Promise(function(res){finishResolve=res;});
+    SIM.suppressBlocking();
+    var winner='timeout';
+    try{
+      document.querySelector('#arena').style.display='flex';
+      document.querySelector('#panel').style.display='flex';
+      $('faction-select').style.display='none';
+      $('sim-battle').style.display='none';
+      $('overlay').classList.remove('show');
+      $('log').innerHTML='';
+      SIM.initGame2v1Boss(fcA1,fcA2,fcB,deckA1,deckA2,deckB);
+      GAME.phase='demo';
+      GAME.turn=0;
+      $('handLabel').textContent='\uD83C\uDFAC 首领战 2v1 自动演示中（无需操作）';
+      GAME.render();
+      await SIM._sleep(500);
+      var slots=[{side:'A',member:0},{side:'A',member:1},{side:'B'}];
+      while(!GAME.gameOver&&!D.stopped){
+        GAME.turn++;
+        var slot=slots[(GAME.turn-1)%3];
+        var side=slot.side==='A'?GAME.player:GAME.enemy;
+        var opp=slot.side==='A'?GAME.enemy:GAME.player;
+        if(slot.side==='A')SIM._activateMember(side,slot.member);
+        await SIM._gate();
+        if(D.stopped)break;
+        var isP=slot.side==='A';
+        var tag=(slot.side==='A')
+          ?('\uD83D\uDD35 蓝方\u00b7'+(slot.member+1)+'\u53f7')
+          :'\uD83D\uDC79 首领';
+        var round=Math.floor((GAME.turn-1)/3)+1;
+        showTurnBanner(tag+'回合',isP?'player':'enemy');
+        $('turnInfo').textContent='第'+round+'回合 \u00b7 '+tag+'回合';
+        GAME.log('\u2550\u2550\u2550 第'+round+'回合 \u00b7 '+tag+' \u2550\u2550\u2550','system');
+        SIM.startTurn(side,GAME.turn===1);
+        GAME.render();
+        await SIM._sleep(600);
+        if(GAME.checkEnd())break;
+        await SIM._vPlayTurn(side,opp,isP,tag);
+        if(slot.side==='A')SIM._saveActiveMember(side);
+        if(D.stopped)break;
+        GAME.cleanup(GAME.player,0);GAME.cleanup(GAME.enemy,0);
+        GAME.render();
+        await SIM._sleep(400);
+      }
+      SIM._saveActiveMember(GAME.player);
+      if(GAME.player.hp<=0&&GAME.enemy.hp<=0)winner='draw';
+      else if(GAME.player.hp<=0)winner='enemy';
+      else if(GAME.enemy.hp<=0)winner='player';
+      else winner='timeout';
+      GAME.render();
+      SIM._demoShowResult2v1Boss(winner);
+    }catch(e){console.error(e);}
+    finally{
+      D.running=false;
+      if(finishResolve)finishResolve();
+    }
+  },
+  _uiLabelBoss:function(key){
+    var fc=SIM['_uiFcBoss'+key],id=SIM['_uiDeckBoss'+key];
+    var base=FA_DATA[fc].name;
+    if(!id)return base;
+    var d=DeckStore.byId(fc,id);
+    return d?(base+'·'+d.name):base;
+  },
+  _demoShowResult2v1Boss:function(winner){
+    var st=$('demo-status');if(!st)return;
+    var aName=SIM._uiLabelBoss('A1')+' & '+SIM._uiLabelBoss('A2');
+    var round=Math.max(1,Math.floor((GAME.turn-1)/3)+1);
+    if(winner==='player')st.textContent='\uD83C\uDFC6 蓝方（'+aName+'）击败首领 \u00b7 共'+round+'回合';
+    else if(winner==='enemy')st.textContent='\uD83D\uDC79 首领击溃蓝方 \u00b7 共'+round+'回合';
+    else if(winner==='draw')st.textContent='\uD83E\uDD1D 平局 \u00b7 共'+round+'回合';
+    else st.textContent='\u23F1 未分胜负';
+  },
   initGame2v2:function(fcA1,fcA2,fcB1,fcB2,deckA1,deckA2,deckB1,deckB2){
     GAME.player=SIM._makeTeam('蓝方',fcA1,deckA1,fcA2,deckA2);
     GAME.enemy=SIM._makeTeam('红方',fcB1,deckB1,fcB2,deckB2);
+    var hp=(SIM._uiHp>0)?SIM._uiHp:20;
+    GAME.player.hp=hp;GAME.player.maxHp=hp;
+    GAME.enemy.hp=hp;GAME.enemy.maxHp=hp;
+    GAME.player.sharedCmd=!!SIM._uiSharedCmd;
+    GAME.enemy.sharedCmd=!!SIM._uiSharedCmd;
     GAME.turn=0;GAME.phase='play';
     GAME.selected=null;GAME.pendingPush=null;GAME.pendingEffect=null;GAME.pendingDeploy=null;GAME.pendingOrder=null;
     GAME.gameOver=false;
@@ -9060,6 +9449,8 @@ var SIM={
     SIM._activateMember(t,1);t.draw(4);SIM._mulligan(t);SIM._saveActiveMember(t);
     t=GAME.enemy;SIM._activateMember(t,0);t.draw(4);SIM._mulligan(t);SIM._saveActiveMember(t);
     SIM._activateMember(t,1);t.draw(4);SIM._mulligan(t);SIM._saveActiveMember(t);
+    SIM._applyRules(GAME.player,GAME.enemy);
+    GAME.bossMode=false;GAME.bossUnit=null;GAME.bossSkillIdx=0;
   },
   demoGame2v2:async function(fcA1,fcA2,fcB1,fcB2,deckA1,deckA2,deckB1,deckB2){
     var D=SIM.demo;
@@ -9084,8 +9475,7 @@ var SIM={
       GAME.render();
       await SIM._sleep(500);
       var slots=[{side:'A',member:0},{side:'B',member:0},{side:'A',member:1},{side:'B',member:1}];
-      var turnLimit=80;
-      while(!GAME.gameOver&&GAME.turn<turnLimit&&!D.stopped){
+      while(!GAME.gameOver&&!D.stopped){
         GAME.turn++;
         var slot=slots[(GAME.turn-1)%4];
         var side=slot.side==='A'?GAME.player:GAME.enemy;
@@ -9133,7 +9523,7 @@ var SIM={
     if(winner==='player')st.textContent='\uD83C\uDFC6 蓝方（'+aName+'）胜利 \u00b7 共'+round+'回合';
     else if(winner==='enemy')st.textContent='\uD83C\uDFC6 红方（'+bName+'）胜利 \u00b7 共'+round+'回合';
     else if(winner==='draw')st.textContent='\uD83E\uDD1D 平局 \u00b7 共'+round+'回合';
-    else st.textContent='\u23F1 达到回合上限 \u00b7 未分胜负';
+    else st.textContent='\u23F1 未分胜负';
   }
 };
 
@@ -9149,7 +9539,18 @@ GAME._simDeckOptions=function(fc,curId){
 GAME.showSimBattle=function(){
   var el=$('sim-battle');
   var fkeys=['D','S','U','B','J'];
+  var curTab=SIM._uiSimTab||'sim-pane-1v1';
   var html='<h2>\u2694 模拟对战</h2><div class="sub">双方由中立 AI 自动对战 · 仅统计胜率、不干扰当前对局</div>';
+  html+='<div class="sim-tabs">'
+    +'<button class="sim-tab'+(curTab==='sim-pane-1v1'?' active':'')+'" data-tab="sim-pane-1v1" onclick="GAME._simSwitchTab(\'sim-pane-1v1\')">\u2694 1v1 标准对决</button>'
+    +'<button class="sim-tab'+(curTab==='sim-pane-boss'?' active':'')+'" data-tab="sim-pane-boss" onclick="GAME._simSwitchTab(\'sim-pane-boss\')">\uD83D\uDC79 首领战 2v1</button>'
+    +'<button class="sim-tab'+(curTab==='sim-pane-2v2'?' active':'')+'" data-tab="sim-pane-2v2" onclick="GAME._simSwitchTab(\'sim-pane-2v2\')">\uD83D\uDC65 2v2 AI 对决</button>'
+    +'<button class="sim-tab'+(curTab==='sim-pane-rules'?' active':'')+'" data-tab="sim-pane-rules" onclick="GAME._simSwitchTab(\'sim-pane-rules\')">\uD83C\uDFB2 对局规则</button>'
+    +'</div>';
+
+  // ---- 1v1 标准对决 ----
+  html+='<div class="sim-pane'+(curTab==='sim-pane-1v1'?' active':'')+'" id="sim-pane-1v1">';
+  html+='<div class="sim-section"><div class="sim-section-title">\u2694 1v1 标准对决</div><div class="sim-section-sub">单人 vs 单人</div>';
   html+='<div class="sim-label">\uD83D\uDD35 蓝方（玩家位）</div><div class="sim-fc-grid">';
   fkeys.forEach(function(k){
     html+='<div class="sim-fc-btn'+(SIM._uiFcA===k?' selected':'')+'" onclick="GAME._simPickFc(\'A\',\''+k+'\')">'+FA_ICON[k]+'<span class="sim-fc-name">'+FA_DATA[k].name+'</span></div>';
@@ -9171,9 +9572,100 @@ GAME.showSimBattle=function(){
   html+='<div class="sim-result" id="sim-result"></div>';
   html+='<div class="sim-progress" id="sim-progress"></div>';
   html+='<div class="fc-start-row" style="margin-top:12px"><button class="btn btn-ghost" style="color:#f9c74f;border-color:#f9c74f" onclick="GAME.startSimDemo()">\uD83C\uDFAC 可视化演示（看一局动画）</button></div>';
-  html+='<div class="fc-start-row"><button class="btn btn-green" id="sim-run-btn" onclick="GAME.runSimBattle()">\u25B6 开始模拟</button><button class="btn btn-ghost" onclick="GAME.closeSimBattle()">关闭</button></div>';
-  html+='<div style="margin-top:18px;padding-top:14px;border-top:1px dashed #3a3d4a"></div>';
-  html+='<div class="sim-label">\uD83D\uDC65 2v2 AI 对决</div><div class="sub">双方队员交叉出牌（蓝1号\u2192红1号\u2192蓝2号\u2192红2号循环）· 同队两人共用一个 20 血总部</div>';
+  html+='<div class="fc-start-row"><button class="btn btn-green" id="sim-run-btn" onclick="GAME.runSimBattle()">\u25B6 开始模拟</button></div>';
+  html+='</div>';
+  html+='</div>';
+
+  // ---- 首领战 2v1 ----
+  html+='<div class="sim-pane'+(curTab==='sim-pane-boss'?' active':'')+'" id="sim-pane-boss">';
+  html+='<div class="sim-section"><div class="sim-section-title">\uD83D\uDC79 首领战（2v1）</div><div class="sim-section-sub">蓝方双人组队 vs 红方首领 · 首领本体坐镇支援阵线 · 每回合释放已启用技能</div>';
+  html+='<div class="sim-count-row"><span class="sim-label" style="margin:0">启用首领战：</span>'
+    +'<button class="sim-count-btn" id="sim-boss-btn" onclick="GAME._simToggleBoss()" style="width:auto;padding:0 14px;'+(SIM._uiBoss?'color:#f9c74f;border-color:#f9c74f;':'')+'">'+(SIM._uiBoss?'开':'关')+'</button></div>';
+  html+=GAME._simBossMemberHtml('A1','\uD83D\uDD35 蓝方 \u00b7 1号');
+  html+=GAME._simBossMemberHtml('A2','\uD83D\uDD35 蓝方 \u00b7 2号');
+  html+=GAME._simBossMemberHtml('','\uD83D\uDC79 首领');
+  html+='<div class="sim-label" style="margin-top:10px">\uD83D\uDC79 首领机制</div>';
+  html+='<div class="sim-count-row"><span class="sim-label" style="margin:0">\uD83D\uDC96 首领总部血量：</span>'
+    +'<button class="sim-count-btn" onclick="GAME._simChangeBossStat(\'_uiBossHp\',\'sim-bosshp-val\',-10,20,100)">-10</button>'
+    +'<button class="sim-count-btn" onclick="GAME._simChangeBossStat(\'_uiBossHp\',\'sim-bosshp-val\',-1,20,100)">-1</button>'
+    +'<span id="sim-bosshp-val">'+SIM._uiBossHp+'</span>'
+    +'<button class="sim-count-btn" onclick="GAME._simChangeBossStat(\'_uiBossHp\',\'sim-bosshp-val\',1,20,100)">+1</button>'
+    +'<button class="sim-count-btn" onclick="GAME._simChangeBossStat(\'_uiBossHp\',\'sim-bosshp-val\',10,20,100)">+10</button></div>';
+  html+='<div class="sim-count-row"><span class="sim-label" style="margin:0">\u2694 首领本体攻击：</span>'
+    +'<button class="sim-count-btn" onclick="GAME._simChangeBossStat(\'_uiBossAtk\',\'sim-bossatk-val\',-1,1,20)">-1</button>'
+    +'<span id="sim-bossatk-val">'+SIM._uiBossAtk+'</span>'
+    +'<button class="sim-count-btn" onclick="GAME._simChangeBossStat(\'_uiBossAtk\',\'sim-bossatk-val\',1,1,20)">+1</button></div>';
+  html+='<div class="sim-count-row"><span class="sim-label" style="margin:0">\uD83D\uDEE1 首领本体生命：</span>'
+    +'<button class="sim-count-btn" onclick="GAME._simChangeBossStat(\'_uiBossBodyHp\',\'sim-bossbody-val\',-1,1,40)">-1</button>'
+    +'<span id="sim-bossbody-val">'+SIM._uiBossBodyHp+'</span>'
+    +'<button class="sim-count-btn" onclick="GAME._simChangeBossStat(\'_uiBossBodyHp\',\'sim-bossbody-val\',1,1,40)">+1</button></div>';
+  html+='<div class="sim-count-row"><span class="sim-label" style="margin:0">\uD83D\uDCA5 首领技能伤害：</span>'
+    +'<button class="sim-count-btn" onclick="GAME._simChangeBossStat(\'_uiBossDmg\',\'sim-bossdmg-val\',-1,1,10)">-1</button>'
+    +'<span id="sim-bossdmg-val">'+SIM._uiBossDmg+'</span>'
+    +'<button class="sim-count-btn" onclick="GAME._simChangeBossStat(\'_uiBossDmg\',\'sim-bossdmg-val\',1,1,10)">+1</button></div>';
+  html+='<div class="sim-count-row"><span class="sim-label" style="margin:0">\uD83D\uDC79 首领释放技能：</span></div>';
+  html+='<div class="sim-count-row">'
+    +'<button class="sim-count-btn" id="sim-boss-skill1" onclick="GAME._simToggleBossSkill(1)" style="width:auto;padding:0 12px;'+(SIM._uiBossSkill1?'color:#f9c74f;border-color:#f9c74f;':'')+'">\u2460 召唤仆从 '+(SIM._uiBossSkill1?'开':'关')+'</button>'
+    +'<button class="sim-count-btn" id="sim-boss-skill2" onclick="GAME._simToggleBossSkill(2)" style="width:auto;padding:0 12px;'+(SIM._uiBossSkill2?'color:#f9c74f;border-color:#f9c74f;':'')+'">\u2461 群体伤害 '+(SIM._uiBossSkill2?'开':'关')+'</button>'
+    +'<button class="sim-count-btn" id="sim-boss-skill3" onclick="GAME._simToggleBossSkill(3)" style="width:auto;padding:0 12px;'+(SIM._uiBossSkill3?'color:#f9c74f;border-color:#f9c74f;':'')+'">\u2462 回复+精锐 '+(SIM._uiBossSkill3?'开':'关')+'</button></div>';
+  html+='<div class="sim-skill-desc">'
+    +'<div class="sim-skill-item'+(SIM._uiBossSkill1?'':' off')+'" id="sim-skill-desc1"><b>\u2460 召唤仆从：</b>召唤 2 个 2/2 首领仆从到前线（前线最多 4 个）</div>'
+    +'<div class="sim-skill-item'+(SIM._uiBossSkill2?'':' off')+'" id="sim-skill-desc2"><b>\u2461 群体伤害：</b>对蓝方全体单位造成 <span id="sim-skill-dmg">'+SIM._uiBossDmg+'</span> 点伤害</div>'
+    +'<div class="sim-skill-item'+(SIM._uiBossSkill3?'':' off')+'" id="sim-skill-desc3"><b>\u2462 回复+精锐：</b>本体回复 4 点生命并 +3 攻击；本体已毁则召唤 1 个 5/5 首领精锐</div>'
+    +'</div>';
+  html+='<div class="sim-count-row"><span class="sim-label" style="margin:0">\uD83D\uDC96 双人总部血量：</span>'
+    +'<button class="sim-count-btn" onclick="GAME._simChangeBossStat(\'_uiBossTeamHp\',\'sim-bossteam-val\',-10,10,100)">-10</button>'
+    +'<button class="sim-count-btn" onclick="GAME._simChangeBossStat(\'_uiBossTeamHp\',\'sim-bossteam-val\',-1,10,100)">-1</button>'
+    +'<span id="sim-bossteam-val">'+SIM._uiBossTeamHp+'</span>'
+    +'<button class="sim-count-btn" onclick="GAME._simChangeBossStat(\'_uiBossTeamHp\',\'sim-bossteam-val\',1,10,100)">+1</button>'
+    +'<button class="sim-count-btn" onclick="GAME._simChangeBossStat(\'_uiBossTeamHp\',\'sim-bossteam-val\',10,10,100)">+10</button></div>';
+  html+='<div class="sim-count-row"><span class="sim-label" style="margin:0">对战局数：</span>'
+    +'<button class="sim-count-btn" onclick="GAME._simChangeBossGames(-10)">-10</button>'
+    +'<button class="sim-count-btn" onclick="GAME._simChangeBossGames(-1)">-1</button>'
+    +'<span id="sim-boss-games">'+SIM._uiBossGames+'</span>'
+    +'<button class="sim-count-btn" onclick="GAME._simChangeBossGames(1)">+1</button>'
+    +'<button class="sim-count-btn" onclick="GAME._simChangeBossGames(10)">+10</button></div>';
+  html+='<div class="sim-result" id="sim-result-boss"></div>';
+  html+='<div class="sim-progress" id="sim-progress-boss"></div>';
+  html+='<div class="fc-start-row" style="margin-top:12px"><button class="btn btn-ghost" style="color:#f9c74f;border-color:#f9c74f" onclick="GAME.startSimDemoBoss()">\uD83C\uDFAC 可视化演示</button></div>';
+  html+='<div class="fc-start-row"><button class="btn btn-green" id="sim-run-btn-boss" onclick="GAME.runSimBattleBoss()">\u25B6 开始首领战模拟</button></div>';
+  html+='</div>';
+  html+='</div>';
+
+  // ---- 对局规则（通用） ----
+  html+='<div class="sim-pane'+(curTab==='sim-pane-rules'?' active':'')+'" id="sim-pane-rules">';
+  html+='<div class="sim-section"><div class="sim-section-title">\uD83C\uDFB2 对局规则（通用）</div><div class="sim-section-sub">作用于 1v1 / 首领战 / 2v2</div>';
+  html+='<div class="sim-count-row"><span class="sim-label" style="margin:0">\u26A1 起始指挥点（双方首回合）：</span>'
+    +'<button class="sim-count-btn" onclick="GAME._simChangeStartCmd(-1)">-1</button>'
+    +'<span id="sim-startcmd-val">'+SIM._uiStartCmd+'</span>'
+    +'<button class="sim-count-btn" onclick="GAME._simChangeStartCmd(1)">+1</button></div>';
+  html+='<div class="sim-count-row"><span class="sim-label" style="margin:0">\u26A1 共享指挥点槽（2v2 / 首领战 2v1）：</span>'
+    +'<button class="sim-count-btn" id="sim-sharedcmd-btn" onclick="GAME._simToggleSharedCmd()" style="width:auto;padding:0 14px;'+(SIM._uiSharedCmd?'color:#f9c74f;border-color:#f9c74f;':'')+'">'+(SIM._uiSharedCmd?'开':'关')+'</button></div>';
+  html+='<div class="sim-count-row"><span class="sim-label" style="margin:0">\uD83D\uDD34 红方让分 · 血量：</span>'
+    +'<button class="sim-count-btn" onclick="GAME._simChangeHandi(\'_uiHandiHp\',\'sim-handi-hp\',-1)">-1</button>'
+    +'<span id="sim-handi-hp">'+SIM._uiHandiHp+'</span>'
+    +'<button class="sim-count-btn" onclick="GAME._simChangeHandi(\'_uiHandiHp\',\'sim-handi-hp\',1)">+1</button></div>';
+  html+='<div class="sim-count-row"><span class="sim-label" style="margin:0">\uD83D\uDD34 红方让分 · 指挥点：</span>'
+    +'<button class="sim-count-btn" onclick="GAME._simChangeHandi(\'_uiHandiCmd\',\'sim-handi-cmd\',-1)">-1</button>'
+    +'<span id="sim-handi-cmd">'+SIM._uiHandiCmd+'</span>'
+    +'<button class="sim-count-btn" onclick="GAME._simChangeHandi(\'_uiHandiCmd\',\'sim-handi-cmd\',1)">+1</button></div>';
+  html+='<div class="sim-count-row"><span class="sim-label" style="margin:0">\uD83D\uDD34 红方让分 · 抽牌：</span>'
+    +'<button class="sim-count-btn" onclick="GAME._simChangeHandi(\'_uiHandiDraw\',\'sim-handi-draw\',-1)">-1</button>'
+    +'<span id="sim-handi-draw">'+SIM._uiHandiDraw+'</span>'
+    +'<button class="sim-count-btn" onclick="GAME._simChangeHandi(\'_uiHandiDraw\',\'sim-handi-draw\',1)">+1</button></div>';
+  html+='<div class="sim-hint">双人队伍中，任一跳费（提高指挥点上限）时队友同步享受；仅影响 2v2 与首领战 2v1。</div>';
+  html+='</div>';
+  html+='</div>';
+
+  // ---- 2v2 AI 对决 ----
+  html+='<div class="sim-pane'+(curTab==='sim-pane-2v2'?' active':'')+'" id="sim-pane-2v2">';
+  html+='<div class="sim-section"><div class="sim-section-title">\uD83D\uDC65 2v2 AI 对决</div><div class="sim-section-sub">双方队员交叉出牌（蓝1号\u2192红1号\u2192蓝2号\u2192红2号循环）· 同队两人共用一个总部</div>';
+  html+='<div class="sim-count-row"><span class="sim-label" style="margin:0">\uD83D\uDC96 总部血量（双方）：</span>'
+    +'<button class="sim-count-btn" onclick="GAME._simChangeHp(-10)">-10</button>'
+    +'<button class="sim-count-btn" onclick="GAME._simChangeHp(-1)">-1</button>'
+    +'<span id="sim-hp-val">'+SIM._uiHp+'</span>'
+    +'<button class="sim-count-btn" onclick="GAME._simChangeHp(1)">+1</button>'
+    +'<button class="sim-count-btn" onclick="GAME._simChangeHp(10)">+10</button></div>';
   html+=GAME._sim2v2MemberHtml('A1','\uD83D\uDD35 蓝方 \u00b7 1号');
   html+=GAME._sim2v2MemberHtml('A2','\uD83D\uDD35 蓝方 \u00b7 2号');
   html+=GAME._sim2v2MemberHtml('B1','\uD83D\uDD34 红方 \u00b7 1号');
@@ -9188,8 +9680,22 @@ GAME.showSimBattle=function(){
   html+='<div class="sim-result" id="sim-result2v2"></div>';
   html+='<div class="sim-progress" id="sim-progress2v2"></div>';
   html+='<div class="fc-start-row" style="margin-top:12px"><button class="btn btn-green" id="sim-run-btn2v2" onclick="GAME.runSimBattle2v2()">\u25B6 开始 2v2 模拟</button></div>';
+  html+='</div>';
+  html+='</div>';
+
+  html+='<div class="fc-start-row" style="margin-top:16px"><button class="btn btn-ghost" onclick="GAME.closeSimBattle()">关闭</button></div>';
   el.innerHTML=html;
   el.style.display='block';
+};
+GAME._simBossMemberHtml=function(key,label){
+  var fc=SIM['_uiFcBoss'+key],deck=SIM['_uiDeckBoss'+key];
+  var fkeys=['D','S','U','B','J'];
+  var html='<div class="sim-label" style="margin-top:8px">'+label+'</div><div class="sim-fc-grid">';
+  fkeys.forEach(function(k){
+    html+='<div class="sim-fc-btn'+(fc===k?' selected':'')+'" onclick="GAME._simPickFcBoss(\''+key+'\',\''+k+'\')">'+FA_ICON[k]+'<span class="sim-fc-name">'+FA_DATA[k].name+'</span></div>';
+  });
+  html+='</div><div class="sim-deck-row"><span class="sim-deck-tag">卡组</span><select onchange="GAME._simPickDeckBoss(\''+key+'\',this.value)">'+GAME._simDeckOptions(fc,deck)+'</select></div>';
+  return html;
 };
 GAME._sim2v2MemberHtml=function(key,label){
   var fc=SIM['_uiFc'+key],deck=SIM['_uiDeck'+key];
@@ -9205,6 +9711,19 @@ GAME.closeSimBattle=function(){
   $('sim-battle').style.display='none';
   $('sim-battle').innerHTML='';
 };
+GAME._simSwitchTab=function(id){
+  SIM._uiSimTab=id;
+  var tabs=document.querySelectorAll('#sim-battle .sim-tab');
+  for(var i=0;i<tabs.length;i++){
+    if(tabs[i].getAttribute('data-tab')===id){tabs[i].classList.add('active');}
+    else{tabs[i].classList.remove('active');}
+  }
+  var panes=document.querySelectorAll('#sim-battle .sim-pane');
+  for(var j=0;j<panes.length;j++){
+    if(panes[j].id===id){panes[j].classList.add('active');}
+    else{panes[j].classList.remove('active');}
+  }
+};
 GAME._simPickFc=function(side,fc){
   if(side==='A'){SIM._uiFcA=fc;SIM._uiDeckA=null;}else{SIM._uiFcB=fc;SIM._uiDeckB=null;}
   GAME.showSimBattle();
@@ -9219,6 +9738,13 @@ GAME._simPickFc2v2=function(key,fc){
 GAME._simPickDeck2v2=function(key,id){
   SIM['_uiDeck'+key]=id||null;
 };
+GAME._simPickFcBoss=function(key,fc){
+  SIM['_uiFcBoss'+key]=fc;SIM['_uiDeckBoss'+key]=null;
+  GAME.showSimBattle();
+};
+GAME._simPickDeckBoss=function(key,id){
+  SIM['_uiDeckBoss'+key]=id||null;
+};
 GAME._simChangeCount=function(d){
   SIM._uiGames=Math.max(1,Math.min(500,SIM._uiGames+d));
   var v=$('sim-count-val');if(v)v.textContent=SIM._uiGames;
@@ -9226,6 +9752,58 @@ GAME._simChangeCount=function(d){
 GAME._simChangeCount2v2=function(d){
   SIM._uiGames2v2=Math.max(1,Math.min(500,SIM._uiGames2v2+d));
   var v=$('sim-count-val2v2');if(v)v.textContent=SIM._uiGames2v2;
+};
+GAME._simChangeHp=function(d){
+  SIM._uiHp=Math.max(1,Math.min(100,SIM._uiHp+d));
+  var v=$('sim-hp-val');if(v)v.textContent=SIM._uiHp;
+};
+GAME._simToggleSharedCmd=function(){
+  SIM._uiSharedCmd=!SIM._uiSharedCmd;
+  var b=$('sim-sharedcmd-btn');
+  if(b){
+    b.textContent=SIM._uiSharedCmd?'开':'关';
+    b.style.color=SIM._uiSharedCmd?'#f9c74f':'';
+    b.style.borderColor=SIM._uiSharedCmd?'#f9c74f':'';
+  }
+};
+GAME._simToggleBoss=function(){
+  SIM._uiBoss=!SIM._uiBoss;
+  var b=$('sim-boss-btn');
+  if(b){
+    b.textContent=SIM._uiBoss?'开':'关';
+    b.style.color=SIM._uiBoss?'#f9c74f':'';
+    b.style.borderColor=SIM._uiBoss?'#f9c74f':'';
+  }
+};
+GAME._simToggleBossSkill=function(n){
+  var key='_uiBossSkill'+n;
+  SIM[key]=!SIM[key];
+  var b=$('sim-boss-skill'+n);
+  if(b){
+    var label=(n===1?'\u2460 召唤仆从 ':(n===2?'\u2461 群体伤害 ':'\u2462 回复+精锐 '));
+    b.textContent=label+(SIM[key]?'开':'关');
+    b.style.color=SIM[key]?'#f9c74f':'';
+    b.style.borderColor=SIM[key]?'#f9c74f':'';
+    var sd=$('sim-skill-desc'+n);
+    if(sd){if(SIM[key])sd.classList.remove('off');else sd.classList.add('off');}
+  }
+};
+GAME._simChangeBossStat=function(field,id,d,min,max){
+  SIM[field]=Math.max(min,Math.min(max,SIM[field]+d));
+  var v=$(id);if(v)v.textContent=SIM[field];
+  if(field==='_uiBossDmg'){var dv=$('sim-skill-dmg');if(dv)dv.textContent=SIM[field];}
+};
+GAME._simChangeBossGames=function(d){
+  SIM._uiBossGames=Math.max(1,Math.min(500,SIM._uiBossGames+d));
+  var v=$('sim-boss-games');if(v)v.textContent=SIM._uiBossGames;
+};
+GAME._simChangeStartCmd=function(d){
+  SIM._uiStartCmd=Math.max(1,Math.min(12,SIM._uiStartCmd+d));
+  var v=$('sim-startcmd-val');if(v)v.textContent=SIM._uiStartCmd;
+};
+GAME._simChangeHandi=function(field,id,d){
+  SIM[field]=Math.max(0,Math.min(10,SIM[field]+d));
+  var v=$(id);if(v)v.textContent=SIM[field];
 };
 GAME.runSimBattle=function(){
   if(SIM.running)return;
@@ -9299,6 +9877,43 @@ GAME._simRenderResult2v2=function(results){
   res.innerHTML=html;
   res.classList.add('show');
 };
+// ---- 首领战 2v1 模拟控制 ----
+GAME.runSimBattleBoss=function(){
+  if(SIM.running)return;
+  SIM.running=true;
+  var btn=$('sim-run-btn-boss');
+  if(btn){btn.disabled=true;btn.textContent='\u23F3 模拟中...';}
+  var res=$('sim-result-boss'),prog=$('sim-progress-boss');
+  if(res){res.classList.remove('show');res.innerHTML='';}
+  if(prog)prog.textContent='准备中...';
+  SIM.runSeries2v1Boss(SIM._uiFcBossA1,SIM._uiFcBossA2,SIM._uiFcBoss,SIM._uiBossGames,
+    function(done,total,results){
+      if(prog)prog.textContent='已模拟 '+done+' / '+total+' 局';
+    },
+    function(results){
+      SIM.running=false;
+      if(btn){btn.disabled=false;btn.textContent='\u25B6 开始首领战模拟';}
+      GAME._simRenderResultBoss(results);
+    },SIM._uiDeckBossA1,SIM._uiDeckBossA2,SIM._uiDeckBoss);
+};
+GAME._simRenderResultBoss=function(results){
+  var res=$('sim-result-boss');if(!res)return;
+  var aName=SIM._uiLabelBoss('A1')+' & '+SIM._uiLabelBoss('A2');
+  var bName='\uD83D\uDC79 首领';
+  var total=results.player+results.enemy+results.draw+results.timeout;
+  var pct=function(n){return total?Math.round(n/total*100):0;};
+  var html='<b>首领战模拟完成（共 '+total+' 局）</b><br>';
+  html+='\uD83D\uDD35 '+aName+' 胜 '+results.player+' 局（'+pct(results.player)+'%）<br>';
+  html+='\uD83D\uDC79 '+bName+' 胜 '+results.enemy+' 局（'+pct(results.enemy)+'%）<br>';
+  html+='\u26AA 平局 '+results.draw+' · \u23F1 超时 '+results.timeout+'<br>';
+  html+='<div class="sim-result-bar">'
+    +'<div class="sim-bar-win" style="width:'+pct(results.player)+'%"></div>'
+    +'<div class="sim-bar-draw" style="width:'+pct(results.draw)+'%"></div>'
+    +'<div class="sim-bar-loss" style="width:'+pct(results.enemy)+'%"></div>'
+    +'</div>';
+  res.innerHTML=html;
+  res.classList.add('show');
+};
 // ---- 可视化演示对战控制 ----
 GAME.startSimDemo=function(){
   if(SIM.demo.running||SIM.running)return;
@@ -9330,6 +9945,24 @@ GAME._demoShowBar2v2=function(){
   var b1=SIM._uiLabel2v2('B1'),b2=SIM._uiLabel2v2('B2');
   bar.innerHTML='<span class="db-title">\uD83C\uDFAC 2v2 演示对战</span>'
     +'<span class="db-vs">\uD83D\uDD35 '+a1+' & '+a2+' vs \uD83D\uDD34 '+b1+' & '+b2+'</span>'
+    +'<button id="demo-pause-btn" onclick="GAME._demoTogglePause()">\u23F8 暂停</button>'
+    +'<button id="demo-speed-btn" onclick="GAME._demoCycleSpeed()">'+SIM.demo.speed+'x</button>'
+    +'<span id="demo-status"></span>'
+    +'<button onclick="GAME.closeSimDemo()">\u2716 退出演示</button>';
+  bar.classList.add('show');
+};
+// ---- 首领战 2v1 可视化演示对战控制 ----
+GAME.startSimDemoBoss=function(){
+  if(SIM.demo.running||SIM.running)return;
+  GAME.closeSimBattle();
+  GAME._demoShowBarBoss();
+  SIM.demoGame2v1Boss(SIM._uiFcBossA1,SIM._uiFcBossA2,SIM._uiFcBoss,SIM._uiDeckBossA1,SIM._uiDeckBossA2,SIM._uiDeckBoss);
+};
+GAME._demoShowBarBoss=function(){
+  var bar=$('demo-bar');if(!bar)return;
+  var a1=SIM._uiLabelBoss('A1'),a2=SIM._uiLabelBoss('A2');
+  bar.innerHTML='<span class="db-title">\uD83C\uDFAC 首领战 2v1 演示</span>'
+    +'<span class="db-vs">\uD83D\uDD35 '+a1+' & '+a2+' vs \uD83D\uDC79 首领</span>'
     +'<button id="demo-pause-btn" onclick="GAME._demoTogglePause()">\u23F8 暂停</button>'
     +'<button id="demo-speed-btn" onclick="GAME._demoCycleSpeed()">'+SIM.demo.speed+'x</button>'
     +'<span id="demo-status"></span>'
@@ -9538,7 +10171,7 @@ var KW_DESC={
   '被守护':'该单位或总部与守护单位相邻，<b>无法被轰炸机和炮兵以外的敌方单位</b>直接攻击。',
   '老兵':  '单位达成条件（回合开始／击杀／受伤）后晋升老兵，<b>+1/+1</b>并触发专属效果。卡面以金色 <b>★老兵</b> 标记。',
   '免疫':  '满足条件时<b>不受伤害</b>，但仍可被<b>压制、弹回、消灭类指令</b>反制。旋风防空车需<b>友方另有坦克存活</b>才免疫——清掉掩护坦克或用消灭指令即可反制。',
-  '动员':  '动员是<b>延时累积</b>：部署当回合<b>不</b>获得加成；熬过敌方回合后，从第二个己方回合开始<b>每回合累积 +1/+1</b>。<b>受伤后停止累积，但已获得的 +X/+X 数值永久保留、不会消失</b>。卡面绿色 <b>⚡动员</b> 标记表示仍在累积中。近卫摩托化团受伤停止时会反伤攻击者。'
+  '动员':  '动员是<b>延时累积</b>：部署当回合<b>不</b>获得加成；熬过敌方回合后，从第二个己方回合开始<b>每回合累积 +1/+1</b>。<b>受伤后停止累积，但已获得的 +X/+X 数值永久保留、不会消失</b>。卡面绿色 <b>⚡动员</b> 标记表示仍在累积中。近卫摩托化团受伤停止时会回总部6血。'
 };
 document.addEventListener('click',function(e){
   var img=e.target.closest('.ui-icons img');

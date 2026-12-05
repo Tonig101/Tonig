@@ -142,7 +142,8 @@ function check(label, cond, info) { checks.push({ label, ok: !!cond, info }); }
 
 // ===== 十、2v2 队友配合 =====
 // 构造 team：members 数组里当前成员 activeMember，队友在 1-activeMember
-function mkTeam(flUnits, supportUnits, mateHand, activeIdx) {
+// mateRes 可设置队友资源（maxCmd/cmd），用于费用门控测试
+function mkTeam(flUnits, supportUnits, mateHand, activeIdx, mateRes) {
   const fl = flUnits || [];
   const support = supportUnits || [];
   const t = {
@@ -151,9 +152,10 @@ function mkTeam(flUnits, supportUnits, mateHand, activeIdx) {
     allUnits: () => fl.concat(support),
     members: [], activeMember: (activeIdx == null ? 0 : activeIdx),
   };
-  t.members = [{ hand: [] }, { hand: mateHand || [] }];
+  const mateMember = Object.assign({ hand: mateHand || [] }, mateRes || {});
+  t.members = [{ hand: [] }, mateMember];
   t.members[t.activeMember] = { hand: [] };
-  t.members[1 - t.activeMember] = { hand: mateHand || [] };
+  t.members[1 - t.activeMember] = mateMember;
   return t;
 }
 {

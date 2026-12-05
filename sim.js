@@ -40,6 +40,11 @@ const SPEC_A1 = argVal('--a1');
 const SPEC_A2 = argVal('--a2');
 const SPEC_B1 = argVal('--b1');
 const SPEC_B2 = argVal('--b2');
+const SEED_OVERRIDE = argVal('--seed') != null ? parseInt(argVal('--seed'), 10) : null;
+
+// 2v2 全组合模式：--2v2all 枚举所有二人队伍（任意两套不同卡组无序组队）两两对抗，统计胜率矩阵
+const IS_2V2_ALL = args.indexOf('--2v2all') >= 0;
+const GAMES_PER_2V2ALL = parseInt(args.find(a => /^\d+$/.test(a)) || '1', 10);
 
 // ---------------- 同步定时器队列 ----------------
 const syncQueue = [];
@@ -292,10 +297,7 @@ function botDeploy(side, opp) {
     side.hand = side.hand.filter(x => x !== c);
     side.cmd -= c.cost;
     c.zone = 'support'; c.owner = side; c.justDeployed = true; c.justPlayed = true;
-    if (c.isA || c.isO) c.supSide = 'R';
-    else if (opp.fl.length > 0) c.supSide = 'L';
-    else c.supSide = Math.random() < 0.5 ? 'L' : 'R';
-    side.support.push(c);
+    GAME.aiPlaceUnit(c, side, opp);
     const countered = GAME.checkCounterOrder(side, c);
     if (countered) {
       side.support = side.support.filter(x => x !== c);
@@ -455,8 +457,7 @@ function playOneGame(playerFc, playerDeckId, enemyFc, enemyDeckId, aiLevel, seed
   GAME.phase = 'play';
 
   const violations = [];
-  let turnLimit = 60;
-  while (!GAME.gameOver && GAME.turn < turnLimit) {
+  while (!GAME.gameOver) {
     // 玩家回合
     GAME.turn++;
     const isPlayerTurn = (GAME.turn % 2 === 1) ? GAME.playerIsFirst : !GAME.playerIsFirst;
@@ -500,21 +501,41 @@ function playOneGame2v2(fcA1, deckA1, fcA2, deckA2, fcB1, deckB1, fcB2, deckB2, 
     { side: 'A', member: 0 }, { side: 'B', member: 0 },
     { side: 'A', member: 1 }, { side: 'B', member: 1 },
   ];
-  let turnLimit = 80;
-  while (!GAME.gameOver && GAME.turn < turnLimit) {
+  const tStart = Date.now();
+  let hung = false;
+  while (!GAME.gameOver) {
+    if (Date.now() - tStart > 30000) { hung = true; break; }
     GAME.turn++;
     const slot = slots[(GAME.turn - 1) % 4];
     const side = slot.side === 'A' ? GAME.player : GAME.enemy;
     const opp = slot.side === 'A' ? GAME.enemy : GAME.player;
     SIM._activateMember(side, slot.member);
     SIM.startTurn(side, GAME.turn === 1);
+    const tTurn = Date.now();
     botPlayTurn(side, opp);
+    if (Date.now() - tTurn > 15000) { hung = true; break; }
     SIM._saveActiveMember(side);
     violations.push.apply(violations, checkInvariants());
+    if (process.env.SIM_DEBUG && GAME.turn % 20000 === 0) {
+      process.stderr.write('  DBG turn=' + GAME.turn + ' plHp=' + GAME.player.hp + ' enHp=' + GAME.enemy.hp +
+        ' plFat=' + GAME.player.fatigue + ' enFat=' + GAME.enemy.fatigue +
+        ' plDeck=' + GAME.player.deck.length + ' enDeck=' + GAME.enemy.deck.length +
+        ' plHand=' + GAME.player.hand.length + ' enHand=' + GAME.enemy.hand.length +
+        ' plU=' + GAME.player.allUnits().length + ' enU=' + GAME.enemy.allUnits().length +
+        ' plCmd=' + GAME.player.cmd + ' enCmd=' + GAME.enemy.cmd + '\n');
+      if (GAME.turn === 20000) {
+        process.stderr.write('  PL hand: ' + GAME.player.hand.map(c => c.cn + '(' + c.cost + (c.isOrder ? 'X' : '') + ')').join(' ') + '\n');
+        process.stderr.write('  EN hand: ' + GAME.enemy.hand.map(c => c.cn + '(' + c.cost + (c.isOrder ? 'X' : '') + ')').join(' ') + '\n');
+      }
+    }
     if (GAME.gameOver) break;
   }
   SIM._saveActiveMember(GAME.player);
   SIM._saveActiveMember(GAME.enemy);
+
+  if (hung) {
+    process.stderr.write('  !!! 挂起对局 seed=' + seed + ' 阵营=[' + fcA1 + ':' + deckA1 + ',' + fcA2 + ':' + deckA2 + '] vs [' + fcB1 + ':' + deckB1 + ',' + fcB2 + ':' + deckB2 + '] 回合=' + GAME.turn + '\n');
+  }
 
   let winner;
   if (GAME.player.hp <= 0 && GAME.enemy.hp <= 0) winner = 'draw';
@@ -700,6 +721,119 @@ function main() {
     });
   };
 
+  // ---- 模式四：2v2 全组合胜率分析（所有二人队伍两两对抗） ----
+  if (IS_2V2_ALL) {
+    console.log('=== 2v2 全组合胜率分析 ===');
+    console.log('  卡组数: ' + decks.length + '  ' + factions.map(fc => '[' + fc + ']' + DEFAULT_DECKS[fc].length).join(' '));
+    const teams = [];
+    for (let i = 0; i < decks.length; i++) {
+      for (let j = i + 1; j < decks.length; j++) {
+        teams.push({
+          a: decks[i], b: decks[j],
+          key: decks[i].fc + ':' + decks[i].id + '+' + decks[j].fc + ':' + decks[j].id,
+        });
+      }
+    }
+    const gPer = GAMES_PER_2V2ALL;
+    const totalMatchups = teams.length * (teams.length - 1) / 2;
+    console.log('  队伍数: ' + teams.length + '（任意两套不同卡组无序组队）');
+    console.log('  每对阵局数: ' + gPer + '（交替先后手）  总对局: ' + (totalMatchups * gPer));
+    console.log('');
+
+    const tstat = {};
+    teams.forEach(t => { tstat[t.key] = { win: 0, loss: 0, draw: 0, timeout: 0, games: 0, turns: 0 }; });
+
+    const viol = [];
+    let seed = 40000;
+    let done = 0;
+    const t0 = Date.now();
+
+    for (let i = 0; i < teams.length; i++) {
+      for (let j = i + 1; j < teams.length; j++) {
+        const ti = teams[i], tj = teams[j];
+        for (let g = 0; g < gPer; g++) {
+          const blue = (i + j + g) % 2 === 0 ? ti : tj;
+          const red = blue === ti ? tj : ti;
+          if (process.env.SIM_TRACE) process.stderr.write('  > [' + ti.key + ' vs ' + tj.key + '] seed=' + seed + ' blue=' + blue.key + '\n');
+          const r = playOneGame2v2(blue.a.fc, blue.a.id, blue.b.fc, blue.b.id, red.a.fc, red.a.id, red.b.fc, red.b.id, seed++);
+          const bs = tstat[blue.key], rs = tstat[red.key];
+          bs.games++; rs.games++; bs.turns += r.turns; rs.turns += r.turns;
+          if (r.winner === 'player') { bs.win++; rs.loss++; }
+          else if (r.winner === 'enemy') { rs.win++; bs.loss++; }
+          else if (r.winner === 'draw') { bs.draw++; rs.draw++; }
+          else { bs.timeout++; rs.timeout++; }
+          if (r.violations.length) viol.push(blue.key + ' vs ' + red.key + ': ' + r.violations.join('; '));
+        }
+        done++;
+        if (done % 500 === 0) {
+          const el = ((Date.now() - t0) / 1000).toFixed(0);
+          process.stderr.write('  进度 ' + done + '/' + totalMatchups + ' 对阵 (' + (done / totalMatchups * 100).toFixed(1) + '%) 用时 ' + el + 's  [' + ti.key + ' vs ' + tj.key + ']\n');
+        }
+      }
+    }
+
+    const secs = ((Date.now() - t0) / 1000).toFixed(1);
+    console.log('用时: ' + secs + 's，总对局: ' + (totalMatchups * gPer));
+    console.log('');
+
+    const teamRows = teams.map(t => {
+      const s = tstat[t.key];
+      return { a: t.a, b: t.b, wr: s.win / Math.max(1, s.games), ...s };
+    }).sort((x, y) => y.wr - x.wr);
+
+    console.log('=== 2v2 队伍组合胜率榜（按胜率降序） ===');
+    teamRows.forEach(r => {
+      const wrPct = (r.wr * 100).toFixed(1).padStart(5);
+      console.log(
+        '  ' + wrPct + '%  [' + r.a.fc + '] ' + r.a.name.padEnd(12) + ' + [' + r.b.fc + '] ' + r.b.name.padEnd(12) +
+        '  胜' + String(r.win).padStart(3) + ' 负' + String(r.loss).padStart(3) + ' 局' + String(r.games).padStart(3)
+      );
+    });
+
+    const dstat = {};
+    decks.forEach(d => { dstat[d.fc + ':' + d.id] = { fc: d.fc, name: d.name, win: 0, loss: 0, draw: 0, timeout: 0, games: 0 }; });
+    teams.forEach(t => {
+      const s = tstat[t.key];
+      [t.a, t.b].forEach(d => {
+        const k = d.fc + ':' + d.id;
+        dstat[k].win += s.win; dstat[k].loss += s.loss; dstat[k].draw += s.draw;
+        dstat[k].timeout += s.timeout; dstat[k].games += s.games;
+      });
+    });
+    const deckRows = decks.map(d => {
+      const s = dstat[d.fc + ':' + d.id];
+      return { fc: d.fc, name: d.name, wr: s.win / Math.max(1, s.games), ...s };
+    }).sort((x, y) => y.wr - x.wr);
+
+    console.log('');
+    console.log('=== 单卡组 2v2 胜率（按胜率降序） ===');
+    deckRows.forEach(r => {
+      const wrPct = (r.wr * 100).toFixed(1).padStart(5);
+      console.log(
+        '  ' + wrPct + '%  [' + r.fc + '] ' + r.name.padEnd(14) +
+        '  胜' + String(r.win).padStart(4) + ' 负' + String(r.loss).padStart(4) + ' 局' + String(r.games).padStart(4)
+      );
+    });
+
+    const fAgg = {};
+    deckRows.forEach(r => {
+      if (!fAgg[r.fc]) fAgg[r.fc] = { win: 0, games: 0, n: 0 };
+      fAgg[r.fc].win += r.win; fAgg[r.fc].games += r.games; fAgg[r.fc].n++;
+    });
+    console.log('');
+    console.log('=== 阵营平均 2v2 胜率 ===');
+    Object.keys(fAgg).sort((x, y) => (fAgg[y].win / fAgg[y].games) - (fAgg[x].win / fAgg[x].games))
+      .forEach(fc => {
+        const f = fAgg[fc];
+        console.log('  [' + fc + '] ' + ((f.win / f.games) * 100).toFixed(1) + '%  (' + f.n + ' 套卡组)');
+      });
+
+    console.log('');
+    console.log('=== 不变量校验（钳击/指挥点） ===');
+    console.log(viol.length ? '  发现 ' + viol.length + ' 处违规：' + viol.slice(0, 5).join(' | ') : '  OK — 无违规');
+    return;
+  }
+
   // ---- 模式三：2v2 批量模拟 ----
   if (IS_2V2) {
     const fallback = (fc, id) => decks.find(d => d.fc === fc && d.id === id);
@@ -719,7 +853,7 @@ function main() {
     };
     const viol = [];
     for (let g = 0; g < GAMES_PER; g++) {
-      const r = playOneGame2v2(A1.fc, A1.id, A2.fc, A2.id, B1.fc, B1.id, B2.fc, B2.id, 20000 + g);
+      const r = playOneGame2v2(A1.fc, A1.id, A2.fc, A2.id, B1.fc, B1.id, B2.fc, B2.id, SEED_OVERRIDE != null ? SEED_OVERRIDE + g : 20000 + g);
       stat.A.turns += r.turns; stat.B.turns += r.turns;
       if (r.winner === 'player') { stat.A.win++; stat.B.loss++; }
       else if (r.winner === 'enemy') { stat.B.win++; stat.A.loss++; }

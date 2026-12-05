@@ -121,8 +121,16 @@ function check(label, cond, info) { checks.push({ label, ok: !!cond, info }); }
   check('拦截·空场击杀指令 → 拦截', GAME._isWastefulPlay(kill, ai, empty));
 
   const dmgDeploy = card({ isOrder: false, fx: 'dmg1all', cn: '群伤部署' });
-  check('拦截·空场群伤部署 → 拦截', GAME._isWastefulPlay(dmgDeploy, ai, empty));
+  check('拦截·空场群伤部署 → 允许（单位本体有价值）', !GAME._isWastefulPlay(dmgDeploy, ai, empty));
   check('拦截·有3小兵群伤部署 → 允许', !GAME._isWastefulPlay(dmgDeploy, ai, three));
+
+  // 回归：战斗被动/亡计等带 dmg 字样的单位不应被误判为伤害部署而拦截
+  const tankPassive = card({ isOrder: false, fx: '', effCode: 'dmgBonusTank', cn: '四号突击坦克' });
+  check('拦截·战斗被动单位(dmgBonusTank) → 不拦截', !GAME._isWastefulPlay(tankPassive, ai, empty));
+  const deathrattle = card({ isOrder: false, fx: '', effCode: 'dr_dmg2all', cn: '虎I重型坦克' });
+  check('拦截·亡计单位(dr_dmg2all) → 不拦截', !GAME._isWastefulPlay(deathrattle, ai, empty));
+  const numAdv = card({ isOrder: false, fx: '', effCode: 'dmgBonusNumAdv', cn: '一式炮战车' });
+  check('拦截·数量优势被动(dmgBonusNumAdv) → 不拦截', !GAME._isWastefulPlay(numAdv, ai, empty));
 
   const drawDeploy = card({ isOrder: false, fx: 'draw1', cn: '抽牌部署' });
   check('拦截·抽牌部署 → 不拦截', !GAME._isWastefulPlay(drawDeploy, ai, empty));
