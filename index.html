@@ -738,10 +738,10 @@ body{background:var(--bg);color:var(--w);min-height:100vh;display:flex;justify-c
 .card-toast .ct-cost{padding:1px 7px;border-radius:3px;font-size:.75rem;font-weight:900}
 
 /* ===== 指令牌打出特效（完整卡牌飞向左侧展示→停留3秒→左滑消失）===== */
-@keyframes orderCardCenterIn{0%{opacity:0;top:80%;left:50%;transform:translate(-50%,-50%) scale(.4)}100%{opacity:1;top:12%;left:14%;transform:translate(-50%,-50%) scale(1.15)}}
-@keyframes orderCardEnemyIn{0%{opacity:0;top:22%;left:78%;transform:translate(-50%,-50%) scale(.4)}100%{opacity:1;top:12%;left:14%;transform:translate(-50%,-50%) scale(1.15)}}
+@keyframes orderCardCenterIn{0%{opacity:0;top:80%;left:50%;transform:translate(-50%,-50%) scale(.4)}100%{opacity:1;top:calc(12% + var(--order-dy,0px));left:14%;transform:translate(-50%,-50%) scale(1.15)}}
+@keyframes orderCardEnemyIn{0%{opacity:0;top:22%;left:78%;transform:translate(-50%,-50%) scale(.4)}100%{opacity:1;top:calc(12% + var(--order-dy,0px));left:14%;transform:translate(-50%,-50%) scale(1.15)}}
 @keyframes orderCardCenterOut{0%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-50%) translateX(-200px) scale(.85)}}
-.order-card-overlay{position:fixed;top:12%;left:14%;transform:translate(-50%,-50%);z-index:500;pointer-events:none;opacity:0}
+.order-card-overlay{position:fixed;top:calc(12% + var(--order-dy,0px));left:14%;transform:translate(-50%,-50%);z-index:500;pointer-events:none;opacity:0}
 .order-card-overlay.in-anim{animation:orderCardCenterIn .8s ease-out forwards}
 .order-card-overlay.enemy-order.in-anim{animation:orderCardEnemyIn .8s ease-out forwards}
 .order-card-overlay.out-anim{animation:orderCardCenterOut .5s ease-in forwards}
@@ -2176,7 +2176,11 @@ function showCardPlayed(card,isPlayer){
 
 // ===== 指令牌打出特效（完整卡牌居中展示→停留→淡出）=====
 function showOrderCardPlayed(card,isPlayer){
+  // 按仍在展示的指令卡数量向下错开位置，避免连续发指令时重叠（每张卡都完整展示）
+  var olds=document.querySelectorAll('.order-card-overlay:not(.out-anim)');
+  var dy=olds.length*190;
   var overlay=document.createElement('div');
+  overlay.style['--order-dy']=dy+'px';
   overlay.className='order-card-overlay in-anim'+(isPlayer?'':' enemy-order');
 
   // 构建完整卡牌 DOM
@@ -7016,6 +7020,14 @@ var GAME={
   showChangelog:function(){
     if($('cl-modal'))$('cl-modal').remove();
     var log=[
+      {v:'首领战完善与指令体验优化',date:'2026-12-06',notes:[
+        '修复首领战调血：1v1 及关闭首领战等场景下总部血量可正常调节',
+        '首领技能扩展为 6 个（召唤仆从/群体伤害/回复强化/召唤精锐/直击总部/全体强化），每回合循环释放',
+        '首领技能与指令一样居中展示，新增首领大招「绝地反击」：总部回 20 血、消灭场上除首领本体外所有单位、临时 +10 指挥点并抽 2 张牌',
+        '首领本体永久坐镇支援阵线：不推线、不回手、不主动行动，存活期间守护首领总部',
+        '拖延战术修正：仅弹回手牌的单位重置为原始数值，退回支援阵线的单位保留当前血量与增益',
+        '指令展示防重叠：连续发指令时指令卡向下错位排列，每张完整展示不再互相覆盖'
+      ]},
       {v:'德国卡组调整与机制修复',date:'2026-12-03',notes:[
         '德国单位数值调整：第30步兵团攻1、Bf109 3/4、第7伞兵团1费4行动4/4、第738猎兵团防3+老兵光环',
         'SdKfz231装甲车：本卡攻击后抽1张牌',
