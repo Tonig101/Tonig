@@ -24,7 +24,7 @@ td.left{text-align:left}
 .cost{font-weight:900}
 .cost.low{color:#4d6}.cost.mid{color:#d90}.cost.high{color:#fa8}
 .kw{font-size:.65rem;padding:1px 5px;border-radius:2px;background:rgba(255,255,255,.08)}
-.kw.B{color:#ffd700}.kw.H{color:#98d8ff}.kw.G{color:#7be07b}.kw.A{color:#ff8888}.kw.S{color:#aaa}.kw.F{color:#ffa500}.kw.C{color:#ff6b9d}
+.kw.B{color:#ffd700}.kw.H{color:#98d8ff}.kw.G{color:#7be07b}.kw.A{color:#ff8888}.kw.S{color:#aaa}.kw.F{color:#ffa500}.kw.C{color:#ff6b9d}.kw.P{color:#c9a2e8}
 .eff{font-size:.78rem;color:#bbb;max-width:340px;white-space:normal;text-align:left}
 .eff b{color:#ffd066;font-weight:900}
 .eff .star{color:var(--y);font-weight:900;font-size:.8rem}
@@ -105,6 +105,7 @@ hr{border:none;border-top:1px solid #2a2d3a;margin:20px 0}
 .kw-tag-big.S{background:rgba(170,170,170,.15);color:#aaa}
 .kw-tag-big.F{background:rgba(255,165,0,.15);color:#fa0}
 .kw-tag-big.C{background:rgba(120,220,180,.15);color:#7cdcb4}
+.kw-tag-big.P{background:rgba(200,160,232,.15);color:#c9a2e8}
 .kw-desc{font-size:.78rem;color:#bbb;line-height:1.5}
 .kw-desc b{color:var(--w)}
 .kw-close{display:block;margin:16px auto 0;padding:8px 24px;border-radius:6px;background:#333;color:#ccc;border:none;cursor:pointer;font-size:.8rem}
@@ -231,7 +232,7 @@ hr{border:none;border-top:1px solid #2a2d3a;margin:20px 0}
 <tr>
   <td class="left">第738猎兵团</td><td class="left">738th Jager</td><td class="ut-i">步兵</td><td>2</td><td>3</td><td class="cost low">2</td><td>1</td><td>0</td><td><span class="kw B">闪击</span></td><td class="limit x3">3</td><td class="eff"><span class="star">&#x2726;</span> 闪击。老兵（回合开始）：升为老兵后，所有友方步兵行动费 -1（本单位在场时生效）。</td>
 </tr>
-<tr><td class="left">虎王坦克</td><td class="left">King Tiger</td><td class="ut-t">坦克</td><td>6</td><td>8</td><td class="cost low">9</td><td>2</td><td>3</td><td><span class="kw H">H</span></td><td class="limit x1">1</td><td class="eff"><span class="star">&#x2726;</span> 重甲3。亡计：对敌方全体单位造成3点伤害。</td></tr>
+<tr><td class="left">虎王坦克</td><td class="left">King Tiger</td><td class="ut-t">坦克</td><td>6</td><td>8</td><td class="cost low">9</td><td>2</td><td>3</td><td><span class="kw H">重甲</span></td><td class="limit x1">1</td><td class="eff"><span class="star">&#x2726;</span> 重甲3。亡计：对敌方全体单位造成3点伤害。</td></tr>
 <tr><td class="left">钳击小队</td><td class="left">Pincer Squad</td><td class="ut-i">步兵</td><td>4</td><td>4</td><td class="cost low">3</td><td>1</td><td>0</td><td><span class="kw P">钳击</span></td><td class="limit x2">2</td><td class="eff"><span class="star">&#x2726;</span> 钳击：部署时选一个友方单位结对，双方+1/+1；其中一方离场或被抑制，双方均失去加成。</td></tr>
 <tr><td class="left">钳击装甲兵</td><td class="left">Pincer Panzergrenadier</td><td class="ut-i">步兵</td><td>4</td><td>4</td><td class="cost mid">4</td><td>1</td><td>0</td><td><span class="kw P">钳击</span></td><td class="limit x2">2</td><td class="eff"><span class="star">&#x2726;</span> 钳击：部署时选一个友方单位结对，双方+1/+1且获得重甲1；一方离场或被抑制，双方均失去加成与重甲。</td></tr>
 </tbody>
@@ -360,10 +361,10 @@ hr{border:none;border-top:1px solid #2a2d3a;margin:20px 0}
 <tr>
   <td class="left">摩托化步兵连</td><td class="left">Motorized Rifle Coy</td><td class="ut-i">步兵</td><td>4</td><td>4</td><td class="cost low">4</td><td>1</td><td>0</td><td>—</td><td class="limit x2">2</td><td class="eff"><span class="star">&#x2726;</span> 老兵（回合开始）：升为老兵时，所有守护友军 +1/+1。</td>
 </tr>
-<tr><td class="left">近卫复仇团</td><td class="left">Guards Vengeance</td><td class="ut-步兵">步兵</td><td>3</td><td>3</td><td class="cost low">4</td><td>1</td><td>0</td><td>—</td><td class="limit x2">2</td><td class="eff"><span class="star">&#x2726;</span> 每当友方单位死亡，对随机一个敌方单位造成1点伤害。</td></tr>
-<tr><td class="left">斯大林格勒守卫</td><td class="left">Stalingrad Defender</td><td class="ut-步兵">步兵</td><td>3</td><td>4</td><td class="cost low">5</td><td>1</td><td>1</td><td><span class="kw 守">守</span><span class="kw 护">护</span></td><td class="limit x2">2</td><td class="eff"><span class="star">&#x2726;</span> 守护。重甲1。亡计：在支援阵线加入两个1/1动员兵。</td></tr>
-<tr><td class="left">乌拉尔工厂委员会</td><td class="left">Ural Factory Committee</td><td class="ut-步兵">步兵</td><td>2</td><td>3</td><td class="cost low">4</td><td>1</td><td>0</td><td>—</td><td class="limit x2">2</td><td class="eff"><span class="star">&#x2726;</span> 每当友方单位部署，本单位+1/+1。</td></tr>
-<tr><td class="left">IS-7重型坦克</td><td class="left">IS-7 Heavy Tank</td><td class="ut-t">坦克</td><td>7</td><td>8</td><td class="cost low">9</td><td>2</td><td>3</td><td><span class="kw H">H</span></td><td class="limit x1">1</td><td class="eff"><span class="star">&#x2726;</span> 重甲3。每当友方单位死亡，为总部回复2点生命并对敌方总部造成1点伤害。</td></tr>
+<tr><td class="left">近卫复仇团</td><td class="left">Guards Vengeance</td><td class="ut-i">步兵</td><td>3</td><td>3</td><td class="cost low">4</td><td>1</td><td>0</td><td>—</td><td class="limit x2">2</td><td class="eff"><span class="star">&#x2726;</span> 每当友方单位死亡，对随机一个敌方单位造成1点伤害。</td></tr>
+<tr><td class="left">斯大林格勒守卫</td><td class="left">Stalingrad Defender</td><td class="ut-i">步兵</td><td>3</td><td>4</td><td class="cost low">5</td><td>1</td><td>1</td><td><span class="kw G">守护</span></td><td class="limit x2">2</td><td class="eff"><span class="star">&#x2726;</span> 守护。重甲1。亡计：在支援阵线加入两个1/1动员兵。</td></tr>
+<tr><td class="left">乌拉尔工厂委员会</td><td class="left">Ural Factory Committee</td><td class="ut-i">步兵</td><td>2</td><td>3</td><td class="cost low">4</td><td>1</td><td>0</td><td>—</td><td class="limit x2">2</td><td class="eff"><span class="star">&#x2726;</span> 每当友方单位部署，本单位+1/+1。</td></tr>
+<tr><td class="left">IS-7重型坦克</td><td class="left">IS-7 Heavy Tank</td><td class="ut-t">坦克</td><td>7</td><td>8</td><td class="cost low">9</td><td>2</td><td>3</td><td><span class="kw H">重甲</span></td><td class="limit x1">1</td><td class="eff"><span class="star">&#x2726;</span> 重甲3。每当友方单位死亡，为总部回复2点生命并对敌方总部造成1点伤害。</td></tr>
 <tr><td class="left">近卫钳击队</td><td class="left">Guards Pincer Squad</td><td class="ut-i">步兵</td><td>2</td><td>3</td><td class="cost low">2</td><td>1</td><td>0</td><td><span class="kw G">守护</span> <span class="kw P">钳击</span></td><td class="limit x2">2</td><td class="eff"><span class="star">&#x2726;</span> 守护。钳击：部署时选一个友方单位结对，双方+1/+1且获得守护；一方离场或被抑制，双方均失去加成。</td></tr>
 </tbody>
 </table>
@@ -485,8 +486,8 @@ hr{border:none;border-top:1px solid #2a2d3a;margin:20px 0}
 <tr>
   <td class="left">游骑兵突击营</td><td class="left">Ranger Assault Bn</td><td class="ut-i">步兵</td><td>3</td><td>3</td><td class="cost low">3</td><td>1</td><td>0</td><td>—</td><td class="limit x2">2</td><td class="eff"><span class="star">&#x2726;</span> 老兵（回合开始）：升为老兵时，所有友方步兵 +1/+1。</td>
 </tr>
-<tr><td class="left">战时生产委员会</td><td class="left">War Production Board</td><td class="ut-步兵">步兵</td><td>2</td><td>4</td><td class="cost low">4</td><td>1</td><td>0</td><td>—</td><td class="limit x2">2</td><td class="eff"><span class="star">&#x2726;</span> 每当友方单位部署，返还1点指挥点（每回合最多3次）。</td></tr>
-<tr><td class="left">第82空降师</td><td class="left">82nd Airborne</td><td class="ut-步兵">步兵</td><td>3</td><td>3</td><td class="cost low">5</td><td>1</td><td>0</td><td><span class="kw 闪">闪</span><span class="kw 击">击</span></td><td class="limit x2">2</td><td class="eff"><span class="star">&#x2726;</span> 闪击。部署：抽一张牌。每当友方单位部署，本单位+1/+1。</td></tr>
+<tr><td class="left">战时生产委员会</td><td class="left">War Production Board</td><td class="ut-i">步兵</td><td>2</td><td>4</td><td class="cost low">4</td><td>1</td><td>0</td><td>—</td><td class="limit x2">2</td><td class="eff"><span class="star">&#x2726;</span> 每当友方单位部署，返还1点指挥点（每回合最多3次）。</td></tr>
+<tr><td class="left">第82空降师</td><td class="left">82nd Airborne</td><td class="ut-i">步兵</td><td>3</td><td>3</td><td class="cost low">5</td><td>1</td><td>0</td><td><span class="kw B">闪击</span></td><td class="limit x2">2</td><td class="eff"><span class="star">&#x2726;</span> 闪击。部署：抽一张牌。每当友方单位部署，本单位+1/+1。</td></tr>
 <tr><td class="left">B-29超级堡垒</td><td class="left">B-29 Superfortress</td><td class="ut-o">轰炸机</td><td>6</td><td>9</td><td class="cost low">9</td><td>2</td><td>0</td><td>—</td><td class="limit x1">1</td><td class="eff"><span class="star">&#x2726;</span> 部署：对敌方总部造成4点伤害。每当友方单位部署，本单位+1攻击力。</td></tr>
 <tr><td class="left">钳击步兵团</td><td class="left">Pincer Infantry Regiment</td><td class="ut-i">步兵</td><td>3</td><td>3</td><td class="cost mid">3</td><td>1</td><td>0</td><td><span class="kw P">钳击</span></td><td class="limit x2">2</td><td class="eff"><span class="star">&#x2726;</span> 钳击：部署时选一个友方单位结对，双方+1/+1并抽一张牌；一方离场或被抑制，双方均失去加成。</td></tr>
 </tbody>
@@ -530,7 +531,7 @@ hr{border:none;border-top:1px solid #2a2d3a;margin:20px 0}
 <!-- ================================================================ -->
 <!-- 英军 B -->
 <!-- ================================================================ -->
-<h2 id="faction-B"><span class="tag B">&#x2694; 英军</span> British Empire — 守护防守 <span style="font-size:.72rem;color:var(--d);margin-left:auto">单位 28 + 指令 16 = 44张</span></h2>
+<h2 id="faction-B"><span class="tag B">&#x2694; 英军</span> British Empire — 守护防守 <span style="font-size:.72rem;color:var(--d);margin-left:auto">单位 29 + 指令 17 = 46张</span></h2>
 
 <h3>单位</h3>
 <div class="tbl-wrapper">
@@ -538,7 +539,7 @@ hr{border:none;border-top:1px solid #2a2d3a;margin:20px 0}
 <thead><tr><th>中文名</th><th>英文名</th><th>类型</th><th>攻</th><th>血</th><th>部署费</th><th>行动费</th><th>重甲</th><th>词条</th><th>上限</th><th>效果</th></tr></thead>
 <tbody>
 <tr>
-  <td class="left">本土防卫军</td><td class="left">Home Guard</td><td class="ut-i">步兵</td><td>2</td><td>2</td><td class="cost low">1</td><td>1</td><td>0</td><td><span class="kw G">守护</span></td><td class="limit x4">4</td><td class="eff"><span class="star">&#x2726;</span> 守护。亡计：为总部回复 2 点生命值</td>
+  <td class="left">本土防卫军</td><td class="left">Home Guard</td><td class="ut-i">步兵</td><td>1</td><td>3</td><td class="cost low">1</td><td>1</td><td>0</td><td><span class="kw G">守护</span></td><td class="limit x4">4</td><td class="eff"><span class="star">&#x2726;</span> 守护。亡计：为总部回复 2 点生命值</td>
 </tr>
 <tr>
   <td class="left">苏格兰伞兵</td><td class="left">Scottish Paratroopers</td><td class="ut-i">步兵</td><td>3</td><td>5</td><td class="cost mid">5</td><td>1</td><td>1</td><td><span class="kw G">守护</span> <span class="kw H">重甲</span></td><td class="limit x2">2</td><td class="eff"><span class="star">&#x2726;</span> 守护。重甲1。部署：为总部回复 2 点生命。每当友方守护单位受伤，本单位 +1/+1。</td>
@@ -556,7 +557,7 @@ hr{border:none;border-top:1px solid #2a2d3a;margin:20px 0}
   <td class="left">丘吉尔IV</td><td class="left">Churchill IV</td><td class="ut-t">坦克</td><td>6</td><td>8</td><td class="cost high">7</td><td>2</td><td>2</td><td><span class="kw G">守护</span><span class="kw H">重甲</span></td><td class="limit x1">1</td><td class="eff"><span class="star">&#x2726;</span> 守护。重甲 2。本卡攻击后，使一个友方单位获得 +1/+1</td>
 </tr>
 <tr>
-  <td class="left">克伦威尔</td><td class="left">Cromwell Mk IV</td><td class="ut-t">坦克</td><td>4</td><td>3</td><td class="cost low">3</td><td>1</td><td>0</td><td><span class="kw B">闪击</span><span class="kw G">守护</span></td><td class="limit x3">3</td><td class="eff"><span class="star">&#x2726;</span> 闪击。守护。亡计：抽一张牌。每当友方单位部署，本单位 +1/+1。</td>
+  <td class="left">克伦威尔</td><td class="left">Cromwell Mk IV</td><td class="ut-t">坦克</td><td>3</td><td>5</td><td class="cost low">3</td><td>1</td><td>0</td><td><span class="kw B">闪击</span><span class="kw G">守护</span></td><td class="limit x3">3</td><td class="eff"><span class="star">&#x2726;</span> 闪击。守护。友方总部回复生命值时，抽一张牌。亡计：为总部回复 4 点生命值。</td>
 </tr>
 <tr>
   <td class="left">25磅炮</td><td class="left">25-pounder</td><td class="ut-a">炮兵</td><td>3</td><td>3</td><td class="cost low">3</td><td>1</td><td>0</td><td>—</td><td class="limit x3">3</td><td class="eff">部署：为一个友方单位提供 +1/+1</td>
@@ -583,19 +584,19 @@ hr{border:none;border-top:1px solid #2a2d3a;margin:20px 0}
   <td class="left">十字军坦克</td><td class="left">Crusader</td><td class="ut-t">坦克</td><td>3</td><td>4</td><td class="cost low">4</td><td>1</td><td>0</td><td><span class="kw B">闪击</span><span class="kw G">守护</span></td><td class="limit x2">2</td><td class="eff">闪击。守护。<span class="star">&#x2726;</span> 老兵（回合开始）。升为老兵时抽 1 张牌</td>
 </tr>
 <tr>
-  <td class="left">台风战斗机</td><td class="left">Typhoon</td><td class="ut-f">战斗机</td><td>5</td><td>4</td><td class="cost mid">5</td><td>2</td><td>0</td><td><span class="kw F">奋战</span></td><td class="limit x2">2</td><td class="eff">奋战。<span class="star">&#x2726;</span> 己方单位行动后，本单位+1/+1。</td>
+  <td class="left">台风战斗机</td><td class="left">Typhoon</td><td class="ut-f">战斗机</td><td>5</td><td>4</td><td class="cost mid">5</td><td>2</td><td>0</td><td>—</td><td class="limit x2">2</td><td class="eff"><span class="star">&#x2726;</span> 部署：抽 1。若友方守护单位不少于 2，获闪击。</td>
 </tr>
 <tr>
   <td class="left">皇家西非边防军</td><td class="left">RWAFF</td><td class="ut-i">步兵</td><td>2</td><td>4</td><td class="cost low">3</td><td>1</td><td>0</td><td>—</td><td class="limit x2">2</td><td class="eff">部署：<span class="star">&#x2726;</span> 从己方卡组三选一张单位牌加入手牌</td>
 </tr>
 <tr>
-  <td class="left">蒙哥马利</td><td class="left">Montgomery</td><td class="ut-i">步兵</td><td>3</td><td>7</td><td class="cost mid">5</td><td>2</td><td>0</td><td>—</td><td class="limit x1">1</td><td class="eff"><span class="star">&#x2726;</span> 友方单位攻击时 +1 攻</td>
+  <td class="left">蒙哥马利</td><td class="left">Montgomery</td><td class="ut-i">步兵</td><td>3</td><td>7</td><td class="cost mid">5</td><td>2</td><td>0</td><td>—</td><td class="limit x1">1</td><td class="eff"><span class="star">&#x2726;</span> 部署：压制所有敌方单位</td>
 </tr>
 <tr>
   <td class="left">直布罗陀巨岩守卫</td><td class="left">Gibraltar Guard</td><td class="ut-i">步兵</td><td>3</td><td>5</td><td class="cost low">4</td><td>1</td><td>0</td><td><span class="kw G">守护</span></td><td class="limit x1">1</td><td class="eff">守护。部署：<span class="star">&#x2726;</span> 抽 1 张牌，并从己方卡组三选一张指令牌加入手牌</td>
 </tr>
 <tr>
-  <td class="left">第46突击队</td><td class="left">No.46 Commando</td><td class="ut-i">步兵</td><td>3</td><td>2</td><td class="cost low">2</td><td>1</td><td>0</td><td>—</td><td class="limit x3">3</td><td class="eff">部署：对一个敌方单位造成 1 点伤害；<span class="star">&#x2726;</span> 若消灭它，抽一张牌</td>
+  <td class="left">第46突击队</td><td class="left">No.46 Commando</td><td class="ut-i">步兵</td><td>3</td><td>2</td><td class="cost low">2</td><td>1</td><td>0</td><td>—</td><td class="limit x3">3</td><td class="eff">部署：对一个敌方单位造成 2 点伤害；<span class="star">&#x2726;</span> 若消灭它，抽一张牌</td>
 </tr>
 <tr>
   <td class="left">黑王子坦克</td><td class="left">Black Prince</td><td class="ut-t">坦克</td><td>4</td><td>6</td><td class="cost high">7</td><td>2</td><td>2</td><td><span class="kw G">守护</span><span class="kw H">重甲</span></td><td class="limit x1">1</td><td class="eff">守护。重甲 2。<span class="star">&#x2726;</span> 受到攻击时对攻击者造成 2 点伤害</td>
@@ -612,14 +613,14 @@ hr{border:none;border-top:1px solid #2a2d3a;margin:20px 0}
 <tr>
   <td class="left">萤火虫坦克</td><td class="left">Sherman Firefly</td><td class="ut-t">坦克</td><td>5</td><td>5</td><td class="cost mid">5</td><td>2</td><td>1</td><td>—</td><td class="limit x2">2</td><td class="eff"><span class="star">&#x2726;</span> 攻击后抑制目标：清除其词条并重置属性；并压制目标。</td>
 </tr>
-<tr><td class="left">皇家工兵教导队</td><td class="left">Royal Engineer Cadre</td><td class="ut- infantry"> infantry</td><td>2</td><td>3</td><td class="cost low">3</td><td>1</td><td>0</td><td>—</td><td class="limit x2">2</td><td class="eff"><span class="star">&#x2726;</span> 每当友方单位部署，本单位+1/+1。</td></tr>
-<tr><td class="left">本土防卫军司令部</td><td class="left">Home Guard HQ</td><td class="ut-步兵">步兵</td><td>2</td><td>4</td><td class="cost low">4</td><td>1</td><td>0</td><td><span class="kw 守">守</span><span class="kw 护">护</span></td><td class="limit x2">2</td><td class="eff"><span class="star">&#x2726;</span> 守护。友方守护单位部署时，本单位+1/+3。</td></tr>
+<tr><td class="left">皇家工兵教导队</td><td class="left">Royal Engineer Cadre</td><td class="ut-i">步兵</td><td>2</td><td>4</td><td class="cost low">3</td><td>1</td><td>0</td><td>—</td><td class="limit x2">2</td><td class="eff"><span class="star">&#x2726;</span> 部署：使一个其他友方单位获 +1/+1，若其为守护改获 +2/+3。</td></tr>
+<tr><td class="left">本土防卫军司令部</td><td class="left">Home Guard HQ</td><td class="ut-i">步兵</td><td>2</td><td>4</td><td class="cost low">4</td><td>1</td><td>0</td><td><span class="kw G">守护</span></td><td class="limit x2">2</td><td class="eff"><span class="star">&#x2726;</span> 守护。友方守护单位部署时，本单位+1/+3。</td></tr>
 <tr><td class="left">兰卡斯特编队</td><td class="left">Lancaster Formation</td><td class="ut-o">轰炸机</td><td>6</td><td>9</td><td class="cost low">9</td><td>2</td><td>0</td><td>—</td><td class="limit x1">1</td><td class="eff"><span class="star">&#x2726;</span> 部署：对敌方总部造成5点伤害。</td></tr>
 <tr><td class="left">皇家钳击团</td><td class="left">Royal Pincer Regiment</td><td class="ut-i">步兵</td><td>3</td><td>5</td><td class="cost mid">4</td><td>1</td><td>0</td><td><span class="kw G">守护</span> <span class="kw P">钳击</span></td><td class="limit x2">2</td><td class="eff"><span class="star">&#x2726;</span> 钳击：部署时选一个友方单位结对，双方+1/+1且本回合行动次数+1；一方离场或被抑制，双方均失去加成。</td></tr>
 </tbody>
 </table>
 </div>
-<div class="count">步兵9 · 坦克8 · 炮兵2 · 战斗机4 · 轰炸机2 &nbsp;|&nbsp; 上限分布：<b style="color:#e09060">1张×7</b> · <b style="color:#6cf">2张×11</b> · <b style="color:#fa8">3张×6</b> · <b style="color:var(--y)">4张×1</b> &nbsp;|&nbsp; 特效补全 <b style="color:var(--y)">10</b> 张</div>
+<div class="count">步兵12 · 坦克8 · 炮兵2 · 战斗机4 · 轰炸机3 &nbsp;|&nbsp; 上限分布：<b style="color:#e09060">1张×8</b> · <b style="color:#6cf">2张×14</b> · <b style="color:#fa8">3张×6</b> · <b style="color:var(--y)">4张×1</b> &nbsp;|&nbsp; 特效补全 <b style="color:var(--y)">10</b> 张</div>
 
 <h3>指令</h3>
 <div class="tbl-wrapper">
@@ -629,11 +630,11 @@ hr{border:none;border-top:1px solid #2a2d3a;margin:20px 0}
 <tr><td class="left">炮兵弹幕</td><td class="left">Artillery Barrage</td><td class="cost low">1</td><td class="limit x4">4</td><td class="eff">压制一个敌方单位并对其造成1点伤害。被压制单位本回合不可行动</td><td class="eff">敌方场上有人</td></tr>
 <tr><td class="left">背水一战</td><td class="left">Last Stand</td><td class="cost low">2</td><td class="limit x4">4</td><td class="eff">选择一个友方单位，使其攻击力等于其生命值</td><td class="eff">己方有攻击力低于生命值的单位</td></tr>
 <tr><td class="left">咬紧牙关</td><td class="left">Grit Teeth</td><td class="cost low">2</td><td class="limit x4">4</td><td class="eff">抽1张牌；若有友方守护单位，改为抽2张。</td><td class="eff">—（无条件）</td></tr>
-<tr><td class="left">皇家空军支援</td><td class="left">RAF Support</td><td class="cost low">3</td><td class="limit x3">3</td><td class="eff">友方总部恢复 6 点生命值。若友方总部生命值 &gt; 敌方总部，对所有敌方单位造成 1 点伤害</td><td class="eff">己方总部已受伤</td></tr>
+<tr><td class="left">皇家空军支援</td><td class="left">RAF Support</td><td class="cost low">3</td><td class="limit x3">3</td><td class="eff">友方总部恢复 6 点生命值（可超过上限）。若友方总部生命值 &gt; 敌方总部，对所有敌方单位造成 1 点伤害</td><td class="eff">己方总部已受伤</td></tr>
 <tr><td class="left">防空火力</td><td class="left">AA Fire</td><td class="cost low">1</td><td class="limit x2">2</td><td class="eff">对敌方全体空军单位造成 2 点伤害</td><td class="eff">敌方有空军</td></tr>
-<tr><td class="left">拖延战术</td><td class="left">Delay Tactics</td><td class="cost mid">4</td><td class="limit x2">2</td><td class="eff">敌方全体撤退：支援阵线→手牌，前线→支援阵线（满则手牌），全部满载</td><td class="eff">敌方场上有单位</td></tr>
+<tr><td class="left">拖延战术</td><td class="left">Delay Tactics</td><td class="cost mid">4</td><td class="limit x2">2</td><td class="eff">敌方全体撤退：支援阵线→手牌，前线→支援阵线（满则手牌），回手牌单位重置数值</td><td class="eff">敌方场上有单位</td></tr>
 <tr><td class="left">雷达警报</td><td class="left">Radar Alert</td><td class="cost low">3</td><td class="limit x2">2</td><td class="eff">将一个本土防卫军加入支援阵线，场上每有一个敌方单位，+1 生命值</td><td class="eff">支援阵线有空位</td></tr>
-<tr><td class="left">消耗战</td><td class="left">War of Attrition</td><td class="cost mid">5</td><td class="limit x2">2</td><td class="eff">对敌方全体单位造成 2 点伤害，若消灭场上敌方全体单位则抽一张牌</td><td class="eff">敌方场上有人</td></tr>
+<tr><td class="left">消耗战</td><td class="left">War of Attrition</td><td class="cost high">6</td><td class="limit x2">2</td><td class="eff">对敌方全体单位造成 3 点伤害，若消灭场上敌方全体单位则抽 2 张牌</td><td class="eff">敌方场上有人</td></tr>
 <tr><td class="left">前线侦察</td><td class="left">Intel Report B</td><td class="cost low">2</td><td class="limit x2">2</td><td class="eff"><span class="star">&#x2726;</span> 情报：查看敌方手牌2张，并记入明牌栏。</td><td class="eff"><span class="star">&#x2726;</span> 雷达警报：加入一个本土防卫军，按敌方单位数获得生命。总部回复3生命。</td></tr>
 <tr><td class="left">气象预报</td><td class="left">Forecast B</td><td class="cost low">3</td><td class="limit x2">2</td><td class="eff"><span class="star">&#x2726;</span> 预报：选择天气，从三张天气牌中选一张加入手牌。</td><td class="eff"><span class="star">&#x2726;</span> 皇家空军支援：总部回复6生命；若血量更高，敌方全体1伤。</td></tr>
 <tr><td class="left">战地开发</td><td class="left">Field Development B</td><td class="cost low">1</td><td class="limit x2">2</td><td class="eff"><span class="star">&#x2726;</span> 开发：从己方卡组三选一张指令牌加入手牌。</td><td class="eff"><span class="star">&#x2726;</span> 拖延战术：敌方全体单位撤退。</td></tr>
@@ -651,10 +652,10 @@ hr{border:none;border-top:1px solid #2a2d3a;margin:20px 0}
 
 <div class="build-card" id="build-B">
   <div class="build-title">📋 卡组构筑 — 守护防守</div>
-  <div class="build-row"><b>构筑特色</b>：以<em>守护壁垒与信息开发</em>为核心的慢速控制。本土防卫军、皇家工兵与皇家西非边防军构成多层守护；直布罗陀巨岩守卫守护并开发指令、侦察敌方手牌。蒙哥马利提供友军攻击光环，17磅炮伏击反制，黑王子坦克守护反伤。</div>
-  <div class="build-row"><b>打法节奏</b>：前期本土防卫军1费守护卡位，第46突击队部署精准补刀并抽牌。中期蒙哥马利让全军攻击+1，直布罗陀巨岩守卫开发指令、皇家西非边防军开发单位，掌握敌方手牌。黑王子坦克守护反伤惩罚进攻，拖延战术打乱敌方阵线，炮兵弹幕持续清场。</div>
-  <div class="build-row"><b>核心战术</b><br>1. <em>多层守护</em>：本土防卫军→皇家工兵→黑王子坦克<br>2. <em>情报开发</em>：直布罗陀开发指令、RWAFF 开发单位，并查看敌方手牌<br>3. <em>蒙哥马利光环</em>：全军攻击+1，防守反击更具威胁<br>4. <em>精准补刀</em>：第46突击队1伤击杀抽牌，黑王子反伤2 大西洋壁垒让全体友军获得守护并重甲+2，守护墙流的终极防线。 兰卡斯特编队部署直伤总部5点，皇家空军的终结轰炸。</div>
-<div class="build-row" style="margin-top:8px"><b>推荐卡组玩法</b><br><div style="margin:6px 0"><span style="color:#f9c74f;font-weight:700">1. 守护消耗</span> — <em>守护壁垒消耗</em>。本土防卫军1费守护卡位、皇家工兵守护+降费、第46突击队部署1伤击杀抽牌。25磅炮+炮兵弹幕持续清场，飓风/皇家空军支援制空与总部回血。皇家西非边防军开发单位补充战力。靠多层守护墙挡住进攻，慢慢消耗到后期。</div><div style="margin:6px 0"><span style="color:#f9c74f;font-weight:700">2. 皇家空军</span> — <em>皇家空军制空</em>。本土防卫军守护卡位，克伦威尔机动，25磅炮清场。飓风MkI制空、皇家空军支援回总部且条件触发全体1伤，炮兵弹幕压制。喷火/台风战斗机配合光环逐步建立制空权，靠空军与守护墙的双保险打消耗战。</div><div style="margin:6px 0"><span style="color:#f9c74f;font-weight:700">3. 炮兵弹幕</span> — <em>炮火覆盖清场</em>。本土防卫军守护、皇家工兵守护降费、第46突击队精准补刀抽牌。25磅炮+17磅炮+炮兵弹幕组成三层炮火，克伦威尔机动补位，飓风制空、皇家空军支援续航。靠持续炮击把敌方单位清光，再靠守护墙与总部回血稳赢。</div><div style="margin:6px 0"><span style="color:#f9c74f;font-weight:700">4. 守护部署</span> — <em>守护+部署双成长</em>。本土防卫军1费守护卡位，本土防卫军司令部在守护部署时+1/+3，皇家工兵教导队与SAS每当友方部署+1/+1。哈里·霍普金斯坦克让新守护单位+1/+3，克伦威尔亡计抽牌兼部署成长，玛蒂尔达II部署给全体步兵+2血。靠不断补守护把司令部养大，攻守一体。</div><div style="margin:6px 0"><span style="color:#f9c74f;font-weight:700">5. 背水一战流</span> — <em>背水一战转攻，高血单位爆发</em>。本土防卫军/突击队/苏格兰伞兵铺场占位，丘吉尔IV/黑王子坦克/蒙哥马利等高血单位扛线。核心用「背水一战」指令把高血单位的防御力转化为攻击力——17磅炮8血变8攻、兰卡斯特9血变9攻，一回合打出爆发输出。皇家空军支援回血续航，25磅炮+炮兵弹幕清场，第46突击队精准补刀。</div></div></div><hr>
+  <div class="build-row"><b>构筑特色</b>：以<em>守护壁垒与信息开发</em>为核心的慢速控制。本土防卫军、皇家工兵与皇家西非边防军构成多层守护；直布罗陀巨岩守卫守护并开发指令、侦察敌方手牌。蒙哥马利部署压制所有敌方单位，17磅炮伏击反制，黑王子坦克守护反伤。</div>
+  <div class="build-row"><b>打法节奏</b>：前期本土防卫军1费守护卡位，第46突击队部署精准补刀并抽牌。中期蒙哥马利部署压制敌方全军，直布罗陀巨岩守卫开发指令、皇家西非边防军开发单位，掌握敌方手牌。黑王子坦克守护反伤惩罚进攻，拖延战术打乱敌方阵线，炮兵弹幕持续清场。</div>
+  <div class="build-row"><b>核心战术</b><br>1. <em>多层守护</em>：本土防卫军→皇家工兵→黑王子坦克<br>2. <em>情报开发</em>：直布罗陀开发指令、RWAFF 开发单位，并查看敌方手牌<br>3. <em>蒙哥马利压制</em>：部署时压制敌方所有单位，为反击创造窗口<br>4. <em>精准补刀</em>：第46突击队2伤击杀抽牌，黑王子反伤2</div>
+<div class="build-row" style="margin-top:8px"><b>推荐卡组玩法</b><br><div style="margin:6px 0"><span style="color:#f9c74f;font-weight:700">1. 守护消耗</span> — <em>守护壁垒消耗</em>。本土防卫军1费守护卡位、皇家工兵部署压制敌方单位、第46突击队部署2伤击杀抽牌。25磅炮+炮兵弹幕持续清场，飓风/皇家空军支援制空与总部回血。皇家西非边防军开发单位补充战力。靠多层守护墙挡住进攻，慢慢消耗到后期。</div><div style="margin:6px 0"><span style="color:#f9c74f;font-weight:700">2. 皇家空军</span> — <em>皇家空军制空</em>。本土防卫军守护卡位，克伦威尔机动，25磅炮清场。飓风MkI制空、皇家空军支援回总部且条件触发全体1伤，炮兵弹幕压制。喷火攻击后抽牌、台风部署抽牌并可获闪击，逐步建立制空权，靠空军与守护墙的双保险打消耗战。</div><div style="margin:6px 0"><span style="color:#f9c74f;font-weight:700">3. 炮兵弹幕</span> — <em>炮火覆盖清场</em>。本土防卫军守护、皇家工兵部署压制敌方单位、第46突击队精准补刀抽牌。25磅炮+17磅炮+炮兵弹幕组成三层炮火，克伦威尔机动补位，飓风制空、皇家空军支援续航。靠持续炮击把敌方单位清光，再靠守护墙与总部回血稳赢。</div><div style="margin:6px 0"><span style="color:#f9c74f;font-weight:700">4. 守护部署</span> — <em>守护+部署双成长</em>。本土防卫军1费守护卡位，本土防卫军司令部在守护部署时+1/+3，皇家工兵教导队部署使一个其他友方单位+1/+1（守护则+2/+3）、SAS每当友方部署+1/+1。哈里·霍普金斯坦克让新守护单位+1/+3，克伦威尔总部回血时抽牌、亡计回4血，玛蒂尔达II部署给全体步兵+2血。靠不断补守护把司令部养大，攻守一体。</div><div style="margin:6px 0"><span style="color:#f9c74f;font-weight:700">5. 背水一战流</span> — <em>背水一战转攻，高血单位爆发</em>。本土防卫军/突击队/苏格兰伞兵铺场占位，丘吉尔IV/黑王子坦克/蒙哥马利等高血单位扛线。核心用「背水一战」指令把高血单位的防御力转化为攻击力——17磅炮8血变8攻、兰卡斯特9血变9攻，一回合打出爆发输出。皇家空军支援回血续航，25磅炮+炮兵弹幕清场，第46突击队精准补刀。</div></div></div><hr>
 
 <!-- ================================================================ -->
 <!-- 日军 J -->
@@ -738,9 +739,9 @@ hr{border:none;border-top:1px solid #2a2d3a;margin:20px 0}
 <tr>
   <td class="left">五式中战车</td><td class="left">Type 5 Chi-Ri</td><td class="ut-t">坦克</td><td>6</td><td>6</td><td class="cost high">7</td><td>2</td><td>2</td><td><span class="kw H">重甲</span></td><td class="limit x1">1</td><td class="eff"><span class="star">&#x2726;</span> 重甲2。老兵（击杀）：升为老兵时，所有友方冲击单位 +1/+1。</td>
 </tr>
-<tr><td class="left">菊水特攻队</td><td class="left">Kikusui Special Attack</td><td class="ut-步兵">步兵</td><td>4</td><td>4</td><td class="cost low">4</td><td>1</td><td>0</td><td>—</td><td class="limit x2">2</td><td class="eff"><span class="star">&#x2726;</span> 每当友方单位死亡，本单位+1/+1。</td></tr>
-<tr><td class="left">震洋第2特攻队</td><td class="left">Shinyo 2nd Unit</td><td class="ut-轰炸机">轰炸机</td><td>2</td><td>3</td><td class="cost low">3</td><td>1</td><td>0</td><td>—</td><td class="limit x2">2</td><td class="eff"><span class="star">&#x2726;</span> 亡计：对敌方总部造成2点伤害。</td></tr>
-<tr><td class="left">大和号战列舰</td><td class="left">Yamato Battleship</td><td class="ut-o">轰炸机</td><td>7</td><td>7</td><td class="cost low">9</td><td>2</td><td>2</td><td><span class="kw H">H</span></td><td class="limit x1">1</td><td class="eff"><span class="star">&#x2726;</span> 重甲2。每当友方单位死亡，对敌方总部造成2点伤害。</td></tr>
+<tr><td class="left">菊水特攻队</td><td class="left">Kikusui Special Attack</td><td class="ut-i">步兵</td><td>4</td><td>4</td><td class="cost low">4</td><td>1</td><td>0</td><td>—</td><td class="limit x2">2</td><td class="eff"><span class="star">&#x2726;</span> 每当友方单位死亡，本单位+1/+1。</td></tr>
+<tr><td class="left">震洋第2特攻队</td><td class="left">Shinyo 2nd Unit</td><td class="ut-o">轰炸机</td><td>2</td><td>3</td><td class="cost low">3</td><td>1</td><td>0</td><td>—</td><td class="limit x2">2</td><td class="eff"><span class="star">&#x2726;</span> 亡计：对敌方总部造成2点伤害。</td></tr>
+<tr><td class="left">大和号战列舰</td><td class="left">Yamato Battleship</td><td class="ut-o">轰炸机</td><td>7</td><td>7</td><td class="cost low">9</td><td>2</td><td>2</td><td><span class="kw H">重甲</span></td><td class="limit x1">1</td><td class="eff"><span class="star">&#x2726;</span> 重甲2。每当友方单位死亡，对敌方总部造成2点伤害。</td></tr>
 <tr><td class="left">钳击突击队</td><td class="left">Pincer Assault Team</td><td class="ut-i">步兵</td><td>3</td><td>2</td><td class="cost low">2</td><td>1</td><td>0</td><td><span class="kw P">钳击</span></td><td class="limit x2">2</td><td class="eff"><span class="star">&#x2726;</span> 钳击：部署时选一个友方单位结对，双方+1/+1且获得冲击；一方离场或被抑制，双方均失去加成与冲击。</td></tr>
 </tbody>
 </table>

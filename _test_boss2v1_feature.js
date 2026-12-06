@@ -93,6 +93,7 @@ check('技能②：死亡单位已清理', GAME.player.fl.indexOf(u1) < 0);
 
 // ===== 3) 技能开关（可配置首领释放的技能）=====
 SIM._uiBossSkill1 = false; SIM._uiBossSkill2 = true; SIM._uiBossSkill3 = false;
+SIM._uiBossSkill4 = false; SIM._uiBossSkill5 = false; SIM._uiBossSkill6 = false;
 SIM._uiBossDmg = 2;
 SIM.initGame2v1Boss('D', 'S', 'U', null, null, null);
 const bAtk0 = GAME.bossUnit.atk, bHp0 = GAME.bossUnit.hp;
@@ -104,11 +105,44 @@ check('技能开关：禁用③，本体不回复不加攻', GAME.bossUnit.atk =
 check('技能开关：仅剩技能②，idx 恒 0', GAME.bossSkillIdx === 0, 'idx=' + GAME.bossSkillIdx);
 
 SIM._uiBossSkill1 = false; SIM._uiBossSkill2 = false; SIM._uiBossSkill3 = false;
+SIM._uiBossSkill4 = false; SIM._uiBossSkill5 = false; SIM._uiBossSkill6 = false;
 SIM.initGame2v1Boss('D', 'S', 'U', null, null, null);
 const fl1 = GAME.enemy.fl.length;
 SIM._bossAct(GAME.enemy);
 check('技能开关：全部禁用，不释放任何技能', GAME.enemy.fl.length === fl1, 'fl=' + fl1);
 SIM._uiBossSkill1 = true; SIM._uiBossSkill2 = true; SIM._uiBossSkill3 = true;
+SIM._uiBossSkill4 = true; SIM._uiBossSkill5 = true; SIM._uiBossSkill6 = true;
+
+// ===== 3b) 新增技能④⑤⑥ =====
+// 技能④：召唤 1 个 5/5 守护精锐
+SIM._uiBossSkill1 = false; SIM._uiBossSkill2 = false; SIM._uiBossSkill3 = false;
+SIM._uiBossSkill4 = true; SIM._uiBossSkill5 = false; SIM._uiBossSkill6 = false;
+SIM.initGame2v1Boss('D', 'S', 'U', null, null, null);
+const flE4 = GAME.enemy.fl.length;
+SIM._bossAct(GAME.enemy);
+const elite4 = GAME.enemy.fl[GAME.enemy.fl.length - 1];
+check('技能④：召唤 1 个 5/5 守护精锐', GAME.enemy.fl.length === flE4 + 1 && elite4 && elite4.atk === 5 && elite4.hp === 5 && elite4.kw.indexOf('G') >= 0,
+  'fl=' + flE4 + '->' + GAME.enemy.fl.length + ' kw=' + (elite4 && elite4.kw));
+
+// 技能⑤：对蓝方总部造成伤害（可配置 _uiBossHqDmg）
+SIM._uiBossSkill4 = false; SIM._uiBossSkill5 = true;
+SIM._uiBossHqDmg = 3;
+SIM.initGame2v1Boss('D', 'S', 'U', null, null, null);
+const pHp5 = GAME.player.hp;
+SIM._bossAct(GAME.enemy);
+check('技能⑤：对蓝方总部造成 3 点伤害', GAME.player.hp === pHp5 - 3, 'hp=' + pHp5 + '->' + GAME.player.hp);
+
+// 技能⑥：首领全体单位 +1/+1
+SIM._uiBossSkill5 = false; SIM._uiBossSkill6 = true;
+SIM.initGame2v1Boss('D', 'S', 'U', null, null, null);
+const bu6 = GAME.bossUnit;
+const bu6atk = bu6.atk, bu6hp = bu6.hp, bu6max = bu6.maxHp;
+SIM._bossAct(GAME.enemy);
+check('技能⑥：首领本体 +1/+1', bu6.atk === bu6atk + 1 && bu6.hp === bu6hp + 1 && bu6.maxHp === bu6max + 1,
+  'atk=' + bu6atk + '->' + bu6.atk + ' hp=' + bu6hp + '->' + bu6.hp);
+SIM._uiBossSkill1 = true; SIM._uiBossSkill2 = true; SIM._uiBossSkill3 = true;
+SIM._uiBossSkill4 = true; SIM._uiBossSkill5 = true; SIM._uiBossSkill6 = true;
+SIM._uiBossHqDmg = 2;
 
 // ===== 4) Boss 死亡反噬 =====
 SIM.initGame2v1Boss('D', 'S', 'U', null, null, null);
