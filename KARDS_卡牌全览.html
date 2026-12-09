@@ -290,7 +290,7 @@ hr{border:none;border-top:1px solid #2a2d3a;margin:20px 0}
   <td class="left">近卫步兵第2团</td><td class="left">Guards Infantry 2nd</td><td class="ut-i">步兵</td><td>4</td><td>6</td><td class="cost low">4</td><td>2</td><td>0</td><td><span class="kw G">守护</span></td><td class="limit x2">2</td><td class="eff"><span class="star">&#x2726;</span> 守护。受到伤害时为总部回复等量生命。每当友方守护单位受伤，本单位 +1/+1。</td>
 </tr>
 <tr>
-  <td class="left">突击工兵</td><td class="left">Assault Sapper</td><td class="ut-i">步兵</td><td>3</td><td>2</td><td class="cost low">3</td><td>1</td><td>0</td><td><span class="kw C">冲击</span> <span class="kw B">闪击</span></td><td class="limit x3">3</td><td class="eff"><span class="star">&#x2726;</span> 冲击。闪击。每当友方单位部署，本单位 +1 攻击。</td>
+  <td class="left">突击工兵</td><td class="left">Assault Sapper</td><td class="ut-i">步兵</td><td>3</td><td>2</td><td class="cost low">3</td><td>1</td><td>0</td><td><span class="kw C">冲击</span> <span class="kw B">闪击</span></td><td class="limit x3">3</td><td class="eff"><span class="star">&#x2726;</span> 冲击。闪击。攻击生命值高于自己的单位时，攻击 +3。</td>
 </tr>
 <tr>
   <td class="left">狙击小组</td><td class="left">Sniper Team</td><td class="ut-i">步兵</td><td>1</td><td>2</td><td class="cost low">2</td><td>1</td><td>0</td><td>—</td><td class="limit x3">3</td><td class="eff">部署：压制一个单位，并使其攻击力 -2（不低于 0）</td>
@@ -376,7 +376,7 @@ hr{border:none;border-top:1px solid #2a2d3a;margin:20px 0}
 <table>
 <thead><tr><th>中文名</th><th>英文名</th><th>费用</th><th>上限</th><th>效果</th><th>条件</th></tr></thead>
 <tbody>
-<tr><td class="left">炮火封锁</td><td class="left">Artillery Blockade</td><td class="cost low">2</td><td class="limit x2">2</td><td class="eff">对敌方前线全体单位造成 1 点伤害并压制（本回合不可行动）</td><td class="eff">敌方前线有单位</td></tr>
+<tr><td class="left">炮火封锁</td><td class="left">Artillery Blockade</td><td class="cost low">4</td><td class="limit x2">2</td><td class="eff"><span class="star">&#x2726;</span> 对敌方全体目标造成 2 点伤害，并使敌方全体单位行动花费 +1。</td><td class="eff">—（无条件）</td></tr>
 <tr><td class="left">人海战术</td><td class="left">Human Wave Tactics</td><td class="cost mid">5</td><td class="limit x1">1</td><td class="eff"><span class="star">&#x2726;</span> 持续加入动员兵，直到友方支援阵线被填满，并使其获得闪击</td><td class="eff">支援阵线未满</td></tr>
 <tr><td class="left">血红的镰刀</td><td class="left">Bloody Sickle</td><td class="cost low">1</td><td class="limit x4">4</td><td class="eff"><span class="star">&#x2726;</span> 对一名敌方单位造成 1 点伤害，自身总部受 1 伤，抽一张牌</td><td class="eff">敌方场上有人</td></tr>
 <tr><td class="left">不惜代价</td><td class="left">At All Costs</td><td class="cost low">3</td><td class="limit x2">2</td><td class="eff">对敌方全体单位造成 2 点伤害，自身总部受到 1 点伤害</td><td class="eff">敌方场上有人</td></tr>
@@ -387,11 +387,11 @@ hr{border:none;border-top:1px solid #2a2d3a;margin:20px 0}
 <tr><td class="left">气象预报</td><td class="left">Forecast S</td><td class="cost low">3</td><td class="limit x2">2</td><td class="eff"><span class="star">&#x2726;</span> 预报：选择天气，从三张天气牌中选一张加入手牌。</td><td class="eff"><span class="star">&#x2726;</span> 寒冬：对全体目标各造成1点伤害。</td></tr>
 <tr><td class="left">战地开发</td><td class="left">Field Development S</td><td class="cost low">4</td><td class="limit x2">2</td><td class="eff"><span class="star">&#x2726;</span> 开发：从己方卡组三选一张指令牌加入手牌。</td><td class="eff"><span class="star">&#x2726;</span> 人海：持续加入动员兵直到支援阵线填满并获得闪击。</td></tr>
 <tr><td class="left">钳击突击</td><td class="left">Pincer Tactics S</td><td class="cost low">3</td><td class="limit x2">2</td><td class="eff"><span class="star">&#x2726;</span> 钳击：与一个友方单位结对，双方各+2/+2。</td><td class="eff"><span class="star">&#x2726;</span> 钢铁洪流：己方全体坦克+2/+2。</td></tr>
-<tr><td class="left">火力压制</td><td class="left">Suppression S</td><td class="cost low">3</td><td class="limit x2">2</td><td class="eff"><span class="star">&#x2726;</span> 抑制：清除一个敌方单位的全部词条并重置属性。</td><td class="eff"><span class="star">&#x2726;</span> 炮火封锁：敌方前线全体1伤并被压制。</td></tr>
+<tr><td class="left">战略重心</td><td class="left">Strategic Center</td><td class="cost high">7</td><td class="limit x2">2</td><td class="eff"><span class="star">&#x2726;</span> 抉择：对所有陆军单位造成 6 点伤害（敌我不分）。</td><td class="eff"><span class="star">&#x2726;</span> 抉择：对所有空军单位造成 6 点伤害（敌我不分）。</td></tr>
 <tr><td class="left">战利品收缴</td><td class="left">Confiscation S</td><td class="cost low">4</td><td class="limit x2">2</td><td class="eff"><span class="star">&#x2726;</span> 收缴：将一个敌方单位以1/1复制到你的手牌。</td><td class="eff"><span class="star">&#x2726;</span> 牺牲：敌方全体2伤，己方总部1伤。</td></tr>
-<tr><td class="left">战地医疗</td><td class="left">Field Hospital</td><td class="cost low">3</td><td class="limit x2">2</td><td class="eff"><span class="star">&#x2726;</span> 后勤：总部回复3生命，并为受伤最重的友方单位回复2生命。</td><td class="eff">—（无条件）</td></tr>
+<tr><td class="left">战地医疗</td><td class="left">Field Hospital</td><td class="cost low">4</td><td class="limit x2">2</td><td class="eff"><span class="star">&#x2726;</span> 所有友方陆军单位获得 +2 生命值，每有一个友方陆军单位，总部回复 2 点生命值。</td><td class="eff">—（无条件）</td></tr>
 <tr><td class="left">后勤补给</td><td class="left">Supply Line</td><td class="cost low">4</td><td class="limit x2">2</td><td class="eff"><span class="star">&#x2726;</span> 补给：全体友方单位+1/+1，总部回复2生命。</td><td class="eff">—（无条件）</td></tr>
-<tr><td class="left">动员号令</td><td class="left">Mobilization Order</td><td class="cost low">2</td><td class="limit x2">2</td><td class="eff"><span class="star">&#x2726;</span> 动员：在支援阵线加入2个1/1闪击动员兵。</td><td class="eff">—（无条件）</td></tr>
+<tr><td class="left">动员号令</td><td class="left">Mobilization Order</td><td class="cost mid">5</td><td class="limit x2">2</td><td class="eff"><span class="star">&#x2726;</span> 将两个随机苏联坦克加入支援阵线，使其获得动员。</td><td class="eff">—（无条件）</td></tr>
 <tr><td class="left">近卫挽歌</td><td class="left">Guards Elegy</td><td class="cost low">3</td><td class="limit x2">2</td><td class="eff"><span class="star">&#x2726;</span> 挽歌：总部回复5生命，全体友军+1/+1。</td><td class="eff">—（无条件）</td></tr>
 <tr><td class="left">喀秋莎齐射</td><td class="left">Katyusha Salvo</td><td class="cost low">8</td><td class="limit x1">1</td><td class="eff"><span class="star">&#x2726;</span> 对敌方全体单位造成4点伤害。</td><td class="eff">敌方有单位</td></tr>
 </tbody>
@@ -405,7 +405,7 @@ hr{border:none;border-top:1px solid #2a2d3a;margin:20px 0}
   <div class="build-row"><b>构筑特色</b>：以<em>人海铺场与牺牲转化</em>为核心的中速体系。动员兵、近卫第8步兵师和突击工兵低费铺场，近卫摩托化团提供守护与失去动员回血；ZiS3 炮兵支援，T-34/76 与 IS-3 坦克推进，喀秋莎和冬季攻势提供全体清场。</div>
   <div class="build-row"><b>打法节奏</b>：前期动员兵凭动员加成抢节奏，受伤后失去增益。近卫摩托化团守护并在失去动员时回总部6血。中期 Su-100 每受伤一次永久+1攻越打越强，乌拉尔工兵亡计复制友方单位补充资源；步兵第102团回合开始升老兵获得铁锤，亡计再抽一张牌。</div>
   <div class="build-row"><b>核心战术</b><br>1. <em>动员成长</em>：动员兵熬过敌方回合后+1/+1，受伤后失去<br>2. <em>守护治疗</em>：近卫摩托化团失去动员时回总部6血<br>3. <em>牺牲转化</em>：乌拉尔工兵亡计复制友军，102团老兵给铁锤+抽牌<br>4. <em>全体清场</em>：喀秋莎与冬季攻势全场覆盖 IS-7每当友方单位死亡就+2/+2，人海铺得越多它越无敌，是亡计生流终结核心。 喀秋莎齐射全体4伤，炮兵清场后一波终结。</div>
-<div class="build-row" style="margin-top:8px"><b>推荐卡组玩法</b><br><div style="margin:6px 0"><span style="color:#f9c74f;font-weight:700">1. 人海洪流</span> — <em>人海铺场+牺牲换资源</em>。动员兵靠动员加成抢节奏，亡计2伤；近卫第8步兵师守护+老兵成长成为前线铁壁。突击工兵、狙击小组低费高效，T34/76 闪击推进且亡计召唤。血红的镰刀1费打1抽1、不惜代价卖血全体2伤。钢铁洪流给坦克+2/+2一波带走。</div><div style="margin:6px 0"><span style="color:#f9c74f;font-weight:700">2. 炮兵压制</span> — <em>炮兵覆盖清场</em>。ZiS3+喀秋莎+Su-76 三层炮兵持续 AOE，Su-76 打总部溢出再伤；T34/76 闪击顶前线，佩2/图2/雅克9 轰炸机补充制空。血红的镰刀和不惜代价负责低费过牌与清场，靠炮火把敌方场面清干净后稳步打脸。</div><div style="margin:6px 0"><span style="color:#f9c74f;font-weight:700">3. 近卫守护</span> — <em>守护消耗磨死对手</em>。近卫步兵第二团守护+受伤回总部、近卫第8步兵师守护+老兵，近卫摩托化团失去动员时回总部6血。T34/76+ZiS3 稳住阵线，Su-100 受伤越打越强。米格3响应敌方指令成长。血红的镰刀过牌，靠不死防线拖到后期靠守护墙与回血磨死对手。</div><div style="margin:6px 0"><span style="color:#f9c74f;font-weight:700">4. 部署人海</span> — <em>部署受益件滚雪球</em>。动员兵1费铺场（动员成长），突击工兵与IS-3 每当友方部署就成长。乌拉尔工厂委员会部署同伴时自身+1/+1，近卫冲锋队部署强化全体守护。ZiS-3 给友军+2/+2，人海战术填满支援线并闪击。每拍一张都在喂养受益件，靠数量与质量平推。</div></div></div><hr>
+<div class="build-row" style="margin-top:8px"><b>推荐卡组玩法</b><br><div style="margin:6px 0"><span style="color:#f9c74f;font-weight:700">1. 人海洪流</span> — <em>人海铺场+牺牲换资源</em>。动员兵靠动员加成抢节奏，亡计2伤；近卫第8步兵师守护+老兵成长成为前线铁壁。突击工兵、狙击小组低费高效，T34/76 闪击推进且亡计召唤。血红的镰刀1费打1抽1、不惜代价卖血全体2伤。钢铁洪流给坦克+2/+2一波带走。</div><div style="margin:6px 0"><span style="color:#f9c74f;font-weight:700">2. 炮兵压制</span> — <em>炮兵覆盖清场</em>。近卫第8步兵师、近卫步兵第2团、近卫摩托化团筑起守护墙，近卫步兵第2团受伤回总部、摩托化团失去动员回6血。ZiS3+喀秋莎+Su-76 三层炮兵持续 AOE，Su-76 打总部溢出再伤；T34/76、T-34/85 闪击推进，IS-2 部署全体2伤、ISU-152 受伤越打越强作为重甲终结。雅克9每回合打脸抽牌、佩2部署抽牌，血红的镰刀低费过牌，冬季攻势、炮火封锁、不惜代价清场，钢铁洪流给坦克+2/+2，靠守护拖住节奏、炮火清场后重甲坦克碾压打脸。</div><div style="margin:6px 0"><span style="color:#f9c74f;font-weight:700">3. 近卫守护</span> — <em>守护消耗磨死对手</em>。近卫步兵第二团守护+受伤回总部、近卫第8步兵师守护+老兵，近卫摩托化团失去动员时回总部6血。T34/76+ZiS3 稳住阵线，Su-100 受伤越打越强。米格3响应敌方指令成长。血红的镰刀过牌，靠不死防线拖到后期靠守护墙与回血磨死对手。</div><div style="margin:6px 0"><span style="color:#f9c74f;font-weight:700">4. 部署人海</span> — <em>部署受益件滚雪球</em>。动员兵1费铺场（动员成长），IS-3 每当友方部署就成长。乌拉尔工厂委员会部署同伴时自身+1/+1，近卫冲锋队部署强化全体守护。ZiS-3 给友军+2/+2，人海战术填满支援线并闪击。每拍一张都在喂养受益件，靠数量与质量平推。</div></div></div><hr>
 
 <!-- ================================================================ -->
 <!-- 美军 U -->
@@ -945,7 +945,7 @@ var IMG_MAP={
   'Forecast S':'images/Soviet_Union/Forecast_S_poster.jpg',
   'Field Development S':'images/Soviet_Union/Field_Development_S_poster.jpg',
   'Pincer Tactics S':'images/Soviet_Union/Pincer_Tactics_S_poster.jpg',
-  'Suppression S':'images/Soviet_Union/Suppression_S_poster.jpg',
+  'Strategic Center':'images/Soviet_Union/Suppression_S_poster.jpg',
   'Confiscation S':'images/Soviet_Union/Confiscation_S_poster.jpg',
   'Sherman Easy Eight':'images/USA/Sherman_Easy_Eight_poster.jpg',
   'M18 Hellcat':'images/USA/M18_Hellcat_poster.jpg',

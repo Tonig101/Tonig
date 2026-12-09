@@ -36,9 +36,8 @@ const documentStub = {
   addEventListener() {}, removeEventListener() {},
   createTextNode: () => makeEl(), getElementsByClassName: () => [], getElementsByTagName: () => [],
 };
-const silentConsole = () => ({ log() {}, info() {}, warn() {}, error() {}, debug() {}, table() {}, trace() {} });
 const sandbox = {
-  console: silentConsole(),
+  console: { log(){}, info(){}, warn(){}, error(){}, debug(){}, table(){}, trace(){} },
   setTimeout: global.setTimeout, clearTimeout: global.clearTimeout,
   setInterval: global.setInterval, clearInterval: global.clearInterval,
   requestAnimationFrame: global.requestAnimationFrame, cancelAnimationFrame: global.cancelAnimationFrame,
@@ -68,44 +67,70 @@ function extractScripts(html) {
 }
 vm.runInContext(extractScripts(HTML), sandbox, { filename: 'index.html' });
 
+const GAME = sandbox.GAME;
 const SIM = sandbox.SIM;
-const DD = sandbox.DEFAULT_DECKS;
+const Card = sandbox.Card;
+const CP = sandbox.CP;
 
-// 5 套新增卡组
-const newDecks = [
-  ['D', 'r4', '重甲老兵'],
-  ['S', 'r4', '空中猎手'],
-  ['U', 'r4', '战略生产'],
-  ['B', 'r5', '拖延消耗'],
-  ['J', 'r4', '玉碎总攻'],
-];
+// 让 shuffle 变为恒等（不洗牌），使"随机翻3张"变为"取前3张"，便于确定性验证
+sandbox.shuffle = function (a) { return a; };
 
-// 各阵营默认对手（r0）
-const rivals = [['D', 'r0'], ['S', 'r0'], ['U', 'r0'], ['B', 'r0'], ['J', 'r0']];
+SIM.suppress();
+SIM.initGame('D', 'S');
+SIM.restore();
 
-const N = 40;
-let totalErr = 0;
+const opp = GAME.enemy; const owner = GAME.player;
 
-for (const [fc, id, name] of newDecks) {
-  let win = 0, lose = 0, draw = 0, errs = 0, total = 0;
-  for (const [rfc, rid] of rivals) {
-    for (let i = 0; i < N; i++) {
-      try {
-        const r = SIM.playGame(fc, rfc, id, rid);
-        total++;
-        if (r.winner === 'player') win++;
-        else if (r.winner === 'enemy') lose++;
-        else draw++;
-      } catch (e) {
-        errs++;
-        if (errs <= 2) console.error('[' + fc + ':' + id + ' vs ' + rfc + ':' + rid + '] 异常: ' + e.message);
-      }
-    }
-  }
-  totalErr += errs;
-  const wr = total ? (win / total * 100).toFixed(1) : '0.0';
-  console.log('[' + fc + ':' + id + '] ' + name + ' 总' + total + '局 胜' + win + ' 负' + lose + ' 平' + draw + ' 胜率' + wr + '%' + (errs ? ' 异常=' + errs : ''));
+function addUnit(side, def, zone) {
+  const c = new Card(def);
+  c.owner = side; c.zone = zone;
+  if (zone === 'fl') side.fl.push(c); else side.support.push(c);
+  return c;
 }
+const infDef = CP.find(d => d[3] === 'I');
+const tankDef = CP.find(d => d[3] === 'T');
+const airDef = CP.find(d => d[3] === 'F');
 
-console.log(totalErr === 0 ? '=== 全部通过 ===' : '=== 存在异常 ===');
-process.exit(totalErr === 0 ? 0 : 1);
+// === 1. 战略重心：敌方仅地面 → 选陆军；敌方仅空军 → 选空军（确定性）===
+const g1 = addUnit(opp, infDef, 'support');
+const g2 = addUnit(opp, tankDef, 'support');
+SIM._autoStrategicCenter(owner);
+console.log('[战略重心-地面] 敌方步兵hp=' + g1.hp + ' 坦克hp=' + g2.hp + '（应各-6）');
+opp.support = []; // 清空
+const a1 = addUnit(opp, airDef, 'support');
+SIM._autoStrategicCenter(owner);
+console.log('[战略重心-空军] 敌方空军hp=' + a1.hp + '（应-6）');
+
+// === 2. 开发(指令三选一)：从3张中选评分最高 ===
+const orderDefs = CP.filter(d => new Card(d).isOrder);
+console.log('[开发] 卡组中共有指令 ' + orderDefs.length + ' 种');
+owner.deck = orderDefs.slice(0, 3).map(d => new Card(d));
+const beforeDev = owner.deck.map(c => c.cn).join(',');
+const devScores = owner.deck.map(c => SIM.orderScore(c, owner, opp));
+const devBestIdx = devScores.indexOf(Math.max.apply(null, devScores));
+SIM._autoDevelop(owner);
+const pickedDev = owner.hand[owner.hand.length - 1];
+console.log('[开发] 3候选=' + beforeDev + ' 评分=' + devScores.map(s => s.toFixed(1)).join('/'));
+console.log('[开发] 选中=' + pickedDev.cn + ' 期望=' + new Card(orderDefs[devBestIdx]).cn + '（' + (pickedDev.cn === new Card(orderDefs[devBestIdx]).cn ? '一致' : '不一致') + '）');
+
+// === 3. 征召(单位三选一)：从3张中选评分最高 ===
+const unitDefs = CP.filter(d => new Card(d).isUnit);
+console.log('[征召] 卡组中共有单位 ' + unitDefs.length + ' 种');
+owner.hand = [];
+owner.deck = unitDefs.slice(0, 3).map(d => new Card(d));
+const beforeUnit = owner.deck.map(c => c.cn).join(',');
+const unitScores = owner.deck.map(c => SIM.deployValue(c, owner, opp));
+const unitBestIdx = unitScores.indexOf(Math.max.apply(null, unitScores));
+SIM._autoDevelopUnit(owner);
+const pickedUnit = owner.hand[owner.hand.length - 1];
+console.log('[征召] 3候选=' + beforeUnit + ' 评分=' + unitScores.map(s => s.toFixed(1)).join('/'));
+console.log('[征召] 选中=' + pickedUnit.cn + ' 期望=' + new Card(unitDefs[unitBestIdx]).cn + '（' + (pickedUnit.cn === new Card(unitDefs[unitBestIdx]).cn ? '一致' : '不一致') + '）');
+
+// === 4. 预报(天气三选一)：应加入1张天气牌，且无前线时不应选 blitzFront ===
+owner.hand = [];
+const handBefore = owner.hand.length;
+SIM._autoForecast(owner);
+const fc = owner.hand[owner.hand.length - 1];
+console.log('[预报] 加入=' + (fc ? fc.cn : '无') + ' fx=' + (fc ? fc.fx : '') + ' 手牌数 ' + handBefore + '→' + owner.hand.length + '（应+1）');
+
+console.log('=== 结束 ===');

@@ -8,6 +8,7 @@
   --bg:#0d0e12;--pbg:#151721;--card:#1e2029;--border:1px solid #2a2d3a;
   --g:#4a9;--r:#e44;--b:#48f;--y:#da2;--w:#eee;--d:#777;
   --sov:#c44;--ger:#667;--usa:#482;--uk:#a62;--jap:#b82;
+  --order-dy:0px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--w);min-height:100vh;display:flex;justify-content:center;align-items:flex-start;padding:10px;font-family:'Segoe UI','Microsoft YaHei',sans-serif}
@@ -1061,6 +1062,7 @@ body{background:var(--bg);color:var(--w);min-height:100vh;display:flex;justify-c
       <button class="btn btn-confirm" id="btnConfirm" onclick="GAME.confirmOrder()" style="display:none">&#10003; 确认使用</button>
       <button class="btn btn-ghost" id="btnCancel" onclick="GAME.cancelAction()" style="display:none">&#8617; 撤销</button>
       <button class="btn btn-red" onclick="GAME.surrender()">&#127987; 投降</button>
+    <button class="btn btn-ghost" id="animSpeedBtn" onclick="GAME.cycleAnimSpeed()" title="动画速度（1x/2x/4x）">&#9654; 1x</button>
     <button class="btn-end-turn-mob" id="btnEndTurnMob" onclick="GAME.endPlayerTurn()">⏩ 结束回合</button>
     </div>
   </div>
@@ -1190,6 +1192,10 @@ var AI_CONFIG={
   3:{atkHQ:1.0,smartAtk:true,useOrders:true,pushSmart:true,lethalCheck:true,saveCredits:2,peekCards:2,seeHandChance:0.5},
   4:{atkHQ:1.0,smartAtk:true,useOrders:true,pushSmart:true,lethalCheck:true,saveCredits:3,hpBonus:10,cmdBonus:2,extraDraw:1,peekCards:5,godHand:true,seeHand:true,seeHandChance:1}
 };
+// 吃己方场面的增益/牺牲型指令：等铺场+推线后再出，避免先增益后下单位空放牌效（实机 enemyTurn 与 SIM 共用，保持同步）
+var DEFERRED_ORDER_FX={supplyLine:1,guardWall:1,buffTanks:1,buffInfAtk2:1,blitzFront:1,cooperateTank:1,sacAllHq:1};
+// 吃己方场面的单位（增益型部署 + 依赖友方单位的亡计）：等普通单位铺完场再下，让部署增益/亡计覆盖更多友方单位
+var DEFERRED_UNIT_FX={buffInfTank:1,buffInfHP2:1,buffInfHP1:1,buffAllGuard:1,buff1:1,buff22_selfDmg2:1,buffBomber:1,buffGuardOr1:1,shareBuff:1,pontoon:1,cooperateTank:1,sacrificeDeploy:1,sacrificeDeployBuff:1,dr_buffAtk1:1,dr_copyAllyHeal:1};
 // ==================== AI 阵营风格配置 ====================
 var AI_FACTION_STYLE={
   D:{desc:'闪击突击·战术弹性',cardPref:{blitz:8,tank:5,infantry:2,artillery:1,fighter:2,bomber:3,guard:1,draw:3,rampCmd:1},orderWeights:{blitzFront:10,kill2c:8,dmg2t4:7,cooperateTank:6,dmg3all:5,discard2:4},attackHQWeight:0.30,attackTypeWeights:{artillery:10,bomber:9,fighter:5,tank:4,infantry:2,draw:8,guard:3},pushAggression:0.9,pushPreferBlitz:true,targetLowestHp:false,avoidTrade:true,reserveBonus:0},
@@ -1444,7 +1450,7 @@ var IMG_MAP={
     'Forecast S':'images/Soviet_Union/Forecast_S_poster.jpg',
     'Field Development S':'images/Soviet_Union/Field_Development_S_poster.jpg',
     'Pincer Tactics S':'images/Soviet_Union/Pincer_Tactics_S_poster.jpg',
-    'Suppression S':'images/Soviet_Union/Suppression_S_poster.jpg',
+    'Strategic Center':'images/Soviet_Union/Suppression_S_poster.jpg',
     'Confiscation S':'images/Soviet_Union/Confiscation_S_poster.jpg',
     'Intel Report U':'images/USA/Intel_Report_U_poster.jpg',
     'Forecast U':'images/USA/Forecast_U_poster.jpg',
@@ -1536,7 +1542,7 @@ var CP=[
 ['He177','He 177','D','O',5,7,7,3,0,'B','闪击。部署：对敌方总部造成2点伤害。','dmg2hq',1],
 ['动员兵','Mobilized Infantry','S','I',1,1,1,1,0,'','动员。亡计：对随机一个敌方单位造成2点伤害。','dr_dmg2',4,'mobilize'],
 ['近卫步兵第2团','Guards Infantry 2nd','S','I',4,6,4,2,0,'G','守护。受到伤害时为总部回复等量生命。每当友方守护单位受伤，本单位+1/+1。','healOnDmg',2,'growOnAllyHurtGuard'],
-['突击工兵','Assault Sapper','S','I',3,2,3,1,0,'CB','冲击。闪击。每当友方单位部署，本单位+1攻击。','',3,'growOnAllyDeployAtk'],
+['突击工兵','Assault Sapper','S','I',3,2,3,1,0,'CB','冲击。闪击。攻击生命值高于自己的单位时，攻击+3。','dmgBonusHighHP',3],
 ['狙击小组','Sniper Team','S','I',1,2,2,1,0,'','部署：压制一个单位，并使其攻击力-2（不低于0）。','pinAtk2',3],
 ['近卫步兵第4团','4th Guards Rifles','S','I',9,9,9,1,0,'G','守护。若在手中敌方每抽1张牌获得-1花费。每当友方单位受伤，总部回复1生命。','dynamicCost',1,'healOnAllyHurt'],
 ['T-34/76','T-34/76','S','T',4,4,5,1,0,'B','闪击。亡计：在支援阵线加入一个3/4守护近卫第8步兵师。','dr_summon2_2',3],
@@ -1593,7 +1599,7 @@ var CP=[
 ['协同作战','Combined Arms','D','X',2,'cooperateTank','场上每有一个友方步兵，使一个坦克获得+1/+1。','selfHasInfAndTank','己方场上没有步兵或坦克',2],
 ['断水封锁','Blockade','D','X',5,'discard2','敌方随机弃两张牌。','enemyHandHas2','敌方手牌不足2张',1],
 ['斯图卡俯冲','Stuka Dive','D','X',5,'dmg3all','对敌方全体单位造成3点伤害。','enemyHasUnit','敌方场上没有人',2],
-['炮火封锁','Artillery Blockade','S','X',2,'pin1fl','对敌方前线全体单位造成1点伤害并压制。','enemyHasFLUnit','敌方前线没有单位',2],
+['炮火封锁','Artillery Blockade','S','X',4,'dmg2allAcost1','对敌方全体目标造成2点伤害，并使敌方全体单位行动花费+1。','always','',2],
 ['人海战术','Human Wave Tactics','S','X',5,'humanWave','持续加入动员兵，直到友方支援阵线被填满，并使其获得闪击。','supportHasRoom','支援阵线已满',1],
 ['血红的镰刀','Bloody Sickle','S','X',1,'dmg1self1draw1','对一名敌方单位造成1点伤害，自身总部受1伤，抽一张牌。','enemyHasUnit','敌方场上没有人',4],
 ['不惜代价','At All Costs','S','X',3,'dmg2allSelf1','对敌方全体单位造成2点伤害，自身总部受到1点伤害。','enemyHasUnit','敌方场上没有单位',2],
@@ -1673,7 +1679,7 @@ var CP=[
 ['气象预报','Forecast S','S','X',3,'dmg1allTargets','寒冬：对全体目标各造成1点伤害。','always','',2],
 ['战地开发','Field Development S','S','X',4,'humanWave','人海：持续加入动员兵直到支援阵线填满并获得闪击。','supportHasRoom','支援线已满',2],
 ['钳击突击','Pincer Tactics S','S','X',3,'buffTanks','钢铁洪流：己方全体坦克+2/+2。','selfHasTank','己方无坦克',2],
-['火力压制','Suppression S','S','X',3,'pin1fl','炮火封锁：敌方前线全体1伤并被压制。','enemyHasFLUnit','敌方前线无单位',2],
+['战略重心','Strategic Center','S','X',7,'strategicCenter','抉择：对所有陆军单位造成6点伤害，或对所有空军单位造成6点伤害（敌我不分）。','always','',2],
 ['战利品收缴','Confiscation S','S','X',4,'dmg2allSelf1','牺牲：敌方全体2伤，己方总部1伤。','enemyHasUnit','无敌方单位',2],
 ['谢尔曼狂怒','Sherman Easy Eight','U','T',5,6,6,2,2,'H','重甲2。老兵（击杀）：升为老兵时获得闪击。','vet_kill_blitz',1,''],
 ['M18地狱猫','M18 Hellcat','U','T',4,3,4,1,0,'B','闪击。攻击后抑制目标：清除其词条并重置属性。','suppress',2,''],
@@ -1705,7 +1711,7 @@ var CP=[
 ['钳击突击','Pincer Tactics J','J','X',3,'destroyLowAtk','丛林突袭：消灭一个攻击力低于生命值的敌方单位。','enemyHasLowAtk','无符合条件目标',2],
 ['精准压制','Suppression J','J','X',3,'sacrificeDmg5','神风特攻：牺牲己方单位，对一个敌方单位造成5伤。','selfHasUnit','己方无单位',2],
 ['物资收缴','Confiscation J','J','X',4,'destroySelfDmgHq','玉碎：牺牲己方单位，对敌方总部造成等同其攻击力的伤害。','selfHasUnitWithAtk','己方无攻击单位',2],
-['战地医疗','Field Hospital','S','X',3,'fieldHospital','后勤：总部回复3生命，并为受伤最重的友方单位回复2生命。','always','',2],
+['战地医疗','Field Hospital','S','X',4,'fieldHospital','所有友方陆军单位获得+2生命值，每有一个友方陆军单位，总部回复2点生命值。','always','',2],
 ['后勤补给','Supply Line','S','X',4,'supplyLine','补给：全体友方单位+1/+1，总部回复2生命。','always','',2],
 ['菊水特攻队','Kikusui Special Attack','J','I',4,4,4,1,0,'','每当友方单位死亡，本单位+1/+1。','',2,'growOnAllyDeath'],
 ['玉碎总攻','Sacrifice Offensive','J','X',3,'sacAllDmg2','牺牲一个随机友方单位，对敌方全体单位造成2点伤害。','selfHasUnit','己方无单位',2],
@@ -1719,7 +1725,7 @@ var CP=[
 ['乌拉尔工厂委员会','Ural Factory Committee','S','I',2,3,4,1,0,'','每当友方单位部署，本单位+1/+1。','',2,'growOnAllyDeploy'],
 ['闪电集结','Blitz Rally','D','X',2,'blitzRally','闪击号令：全体友方地面单位本回合行动费-1并获得闪击。','always','',2],
 ['钢铁葬礼','Iron Funeral','D','X',3,'tankFuneral','悼念：全体友方坦克获得+2/+2。','always','',2],
-['动员号令','Mobilization Order','S','X',2,'mobilizeRally','在支援阵线加入2个1/1闪击动员兵。','always','',2],
+['动员号令','Mobilization Order','S','X',5,'mobilizeRally','将两个随机苏联坦克加入支援阵线，使其获得动员。','always','',2],
 ['近卫挽歌','Guards Elegy','S','X',3,'guardElegy','挽歌：总部回复5生命，全体友军+1/+1。','always','',2],
 ['工业调度','Industrial Dispatch','U','X',2,'refundRally','调度：返还本回合已花费指挥点的一半，并抽一张牌。','always','',2],
 ['荣誉退役','Honorable Discharge','U','X',3,'honorDischarge','荣誉：抽两张牌，全体友军+1攻击力。','always','',2],
@@ -1758,11 +1764,11 @@ var DEFAULT_DECKS={
     {id:"r4",builtin:true,name:"重甲老兵",desc:"重甲坦克老兵体系，越打越强",play:"<b>重甲老兵坦克</b>。国民掷弹兵/第30步兵团低费闪击铺场，三号坦克/Sd Kfz 231 闪击抢线抽牌。黄蜂自行火炮每部署友军就打脸1，Bf109制空、Ju 88轰炸机直击总部、Fw190部署将敌方地面单位弹回手牌。四号坦克H型老兵时让全体坦克+1/+1，豹式坦克老兵让高攻友军闪击，旋风防空车给全体坦克减伤加伤，猎豹坦克歼击车闪击重甲、消灭目标再打脸2伤。钢铁葬礼给全体坦克+2/+2一波带走。",cards:{"国民掷弹兵":4,"第7伞兵团":1,"第30步兵团":3,"三号坦克":2,"Sd Kfz 231装甲车":2,"四号突击坦克":2,"旋风防空车":2,"四号坦克H型":1,"豹式坦克（齐默里特）":1,"猎豹坦克歼击车":1,"虎I重型坦克":1,"黄蜂自行火炮":3,"Bf109":3,"Ju 88轰炸机":2,"Fw190":2,"突然袭击":3,"闪电战":2,"战术打击":2,"钢铁葬礼":2}}
   ],
   S:[
-    {id:"r0",builtin:true,name:"人海洪流",desc:"低费人海铺场，牺牲换取资源",play:"<b>人海铺场+牺牲换资源</b>。动员兵靠动员加成抢节奏，亡计2伤；近卫第8步兵师守护+老兵成长成为前线铁壁。突击工兵、狙击小组低费高效，T34/76 闪击推进且亡计召唤。血红的镰刀1费打1抽1、不惜代价卖血全体2伤。钢铁洪流给坦克+2/+2一波带走。",cards:{"动员兵":4,"近卫第8步兵师":2,"突击工兵":3,"狙击小组":3,"步兵第102团":1,"乌拉尔工兵":1,"近卫摩托化团":2,"ZiS-3":3,"T-34/76":3,"雅克9":1,"米格3战斗机":3,"血红的镰刀":4,"人海战术":1,"冬季攻势":2,"不惜代价":2,"钢铁洪流":2,"IS-7重型坦克":1,"近卫钳击队":1}},
-    {id:"r1",builtin:true,name:"炮兵压制",desc:"喀秋莎与火炮持续清场",play:"<b>炮兵覆盖清场</b>。ZiS3+喀秋莎+Su-76 三层炮兵持续 AOE，Su-76 打总部溢出再伤；T34/76 闪击顶前线，佩2/图2/雅克9 轰炸机补充制空。血红的镰刀和不惜代价负责低费过牌与清场，靠炮火把敌方场面清干净后稳步打脸。",cards:{"动员兵":4,"突击工兵":3,"ZiS-3":3,"喀秋莎":2,"Su-76自行火炮":1,"T-34/76":3,"IS-3":2,"佩特利亚科夫Pe-2":2,"雅克9":2,"步兵第102团":1,"炮火封锁":2,"血红的镰刀":4,"冬季攻势":2,"钢铁洪流":2,"不惜代价":2,"斯大林格勒守卫":2,"Il-2强击机":2}},
-    {id:"r2",builtin:true,name:"近卫守护",desc:"守护墙配合回血打消耗",play:"<b>守护消耗磨死对手</b>。近卫步兵第二团守护+受伤回总部、近卫第8步兵师守护+老兵，近卫摩托化团失去动员时回总部6血。T34/76+ZiS3 稳住阵线，Su-100 受伤越打越强。米格3响应敌方指令成长。血红的镰刀过牌，靠不死防线拖到后期靠守护墙与回血磨死对手。",cards:{"动员兵":4,"近卫步兵第2团":2,"近卫步兵第4团":1,"近卫第8步兵师":2,"突击工兵":2,"近卫摩托化团":2,"乌拉尔工兵":1,"步兵第102团":1,"T-34/76":3,"IS-2":1,"ISU-152自行火炮":1,"ZiS-3":3,"Su-100坦克歼击车":2,"米格3战斗机":3,"血红的镰刀":4,"冬季攻势":2,"炮火封锁":2,"不惜代价":2,"人海战术":1}},
-    {id:"r3",builtin:true,name:"部署人海",desc:"低费持续部署，部署受益件滚雪球",play:"<b>部署滚雪球</b>。动员兵1费铺场（动员成长），突击工兵与IS-3 每当友方部署就+1攻击/+1/+1。乌拉尔工厂委员会部署同伴时自身成长，近卫冲锋队部署强化全体守护。ZiS-3 给友军+2/+2，人海战术填满支援线并闪击。每拍一张卡都在喂养受益件，靠数量与质量双重优势平推。",cards:{"动员兵":4,"突击工兵":3,"IS-3":1,"乌拉尔工厂委员会":1,"近卫冲锋队":2,"近卫第8步兵师":2,"ZiS-3":2,"T-34/76":3,"T-34/85":2,"喀秋莎":2,"战地医疗":2,"后勤补给":2,"人海战术":1,"钢铁洪流":2,"工人们联合":1,"战地开发":2,"狙击小组":3,"米格3战斗机":2,"步兵第102团":1,"近卫摩托化团":1}},
-    {id:"r4",builtin:true,name:"空中猎手",desc:"空军制空打脸，守护回血续命",play:"<b>空中猎手</b>。米格3/雅克9/拉沃契金La-7组建制空梯队，雅克9每回合打脸抽牌、La-7奋战攻击后治疗、图波列夫Tu-2部署直击总部3伤。地面用近卫守护步兵扛线回血，近卫复仇团在友方死亡时随机反击。喀秋莎齐射8费全体4伤清场，近卫挽歌回5血并全体+1/+1，动员号令快速填满支援线。",cards:{"动员兵":4,"近卫第8步兵师":2,"近卫步兵第2团":2,"近卫摩托化团":2,"摩托化步兵连":2,"近卫复仇团":2,"步兵第102团":1,"突击工兵":2,"T-34/76":1,"米格3战斗机":2,"雅克9":2,"拉沃契金La-7":2,"Il-2强击机":1,"佩特利亚科夫Pe-2":2,"图波列夫Tu-2":1,"动员号令":2,"近卫挽歌":2,"喀秋莎齐射":1,"血红的镰刀":4,"冬季攻势":2}}
+    {id:"r0",builtin:true,name:"人海洪流",desc:"低费人海铺场，牺牲换取资源",play:"<b>人海铺场+牺牲换资源</b>。动员兵靠动员加成抢节奏，亡计2伤；近卫第8步兵师守护+老兵成长成为前线铁壁。突击工兵、狙击小组低费高效，T34/76 闪击推进且亡计召唤。血红的镰刀1费打1抽1、不惜代价卖血全体2伤。钢铁洪流给坦克+2/+2一波带走。",cards:{"动员兵":4,"近卫第8步兵师":2,"突击工兵":3,"狙击小组":3,"步兵第102团":1,"乌拉尔工兵":1,"近卫摩托化团":2,"ZiS-3":3,"T-34/76":3,"雅克9":1,"米格3战斗机":3,"血红的镰刀":4,"人海战术":1,"冬季攻势":2,"不惜代价":2,"钢铁洪流":2,"IS-7重型坦克":1,"战略重心":1}},
+    {id:"r1",builtin:true,name:"炮兵压制",desc:"守护拖节奏，炮火清场，重甲坦克终结",play:"<b>炮兵覆盖清场</b>。近卫第8步兵师、近卫步兵第2团、近卫摩托化团筑起守护墙，近卫步兵第2团受伤回总部、摩托化团失去动员回6血。ZiS3+喀秋莎+Su-76 三层炮兵持续 AOE，Su-76 打总部溢出再伤；T34/76、T-34/85 闪击推进，IS-2 部署全体2伤、ISU-152 受伤越打越强作为重甲终结。雅克9每回合打脸抽牌、佩2部署抽牌，血红的镰刀低费过牌，冬季攻势、炮火封锁、不惜代价清场，钢铁洪流给坦克+2/+2，靠守护拖住节奏、炮火清场后重甲坦克碾压打脸。",cards:{"动员兵":4,"近卫步兵第2团":2,"近卫第8步兵师":2,"近卫摩托化团":2,"ZiS-3":3,"喀秋莎":2,"Su-76自行火炮":1,"T-34/76":3,"T-34/85":2,"IS-2":1,"ISU-152自行火炮":1,"佩特利亚科夫Pe-2":2,"雅克9":2,"炮火封锁":2,"血红的镰刀":4,"冬季攻势":2,"钢铁洪流":2,"不惜代价":1,"战略重心":1}},
+    {id:"r2",builtin:true,name:"近卫守护",desc:"守护墙配合回血打消耗",play:"<b>守护消耗磨死对手</b>。近卫步兵第二团守护+受伤回总部、近卫第8步兵师守护+老兵，近卫摩托化团失去动员时回总部6血。T34/76+ZiS3 稳住阵线，Su-100 受伤越打越强。米格3响应敌方指令成长。血红的镰刀过牌，靠不死防线拖到后期靠守护墙与回血磨死对手。",cards:{"动员兵":4,"近卫步兵第2团":2,"近卫步兵第4团":1,"近卫第8步兵师":2,"突击工兵":2,"近卫摩托化团":2,"乌拉尔工兵":1,"步兵第102团":1,"T-34/76":3,"IS-2":1,"ISU-152自行火炮":1,"ZiS-3":3,"Su-100坦克歼击车":2,"米格3战斗机":3,"血红的镰刀":4,"冬季攻势":2,"炮火封锁":2,"不惜代价":2,"战略重心":1}},
+    {id:"r3",builtin:true,name:"部署人海",desc:"低费持续部署，部署受益件滚雪球",play:"<b>部署滚雪球</b>。动员兵1费铺场（动员成长），IS-3 每当友方部署就+1/+1。乌拉尔工厂委员会部署同伴时自身成长，近卫冲锋队部署强化全体守护。ZiS-3 给友军+2/+2，人海战术填满支援线并闪击。每拍一张卡都在喂养受益件，靠数量与质量双重优势平推。",cards:{"动员兵":4,"突击工兵":3,"IS-3":1,"乌拉尔工厂委员会":1,"近卫冲锋队":2,"近卫第8步兵师":2,"ZiS-3":2,"T-34/76":3,"T-34/85":2,"喀秋莎":2,"战地医疗":2,"后勤补给":2,"人海战术":1,"钢铁洪流":2,"战略重心":1,"战地开发":2,"狙击小组":3,"米格3战斗机":2,"步兵第102团":1,"近卫摩托化团":1}},
+    {id:"r4",builtin:true,name:"空中猎手",desc:"空军制空打脸，守护回血续命",play:"<b>空中猎手</b>。米格3/雅克9/拉沃契金La-7组建制空梯队，雅克9每回合打脸抽牌、La-7奋战攻击后治疗、图波列夫Tu-2部署直击总部3伤。地面用近卫守护步兵扛线回血，近卫复仇团在友方死亡时随机反击。喀秋莎齐射8费全体4伤清场，近卫挽歌回5血并全体+1/+1，动员号令快速填满支援线。",cards:{"动员兵":4,"近卫第8步兵师":2,"近卫步兵第2团":2,"近卫摩托化团":2,"摩托化步兵连":2,"近卫复仇团":2,"步兵第102团":1,"突击工兵":2,"T-34/76":1,"米格3战斗机":2,"雅克9":2,"拉沃契金La-7":2,"Il-2强击机":1,"佩特利亚科夫Pe-2":2,"图波列夫Tu-2":1,"动员号令":2,"近卫挽歌":2,"喀秋莎齐射":1,"血红的镰刀":4,"冬季攻势":1,"战略重心":1}}
   ],
   U:[
     {id:"r0",builtin:true,name:"工业跳费",desc:"跳费爆费，后期高质量压制",play:"<b>工业跳费滚雪球</b>。步兵班亡计加费槽、战争机器再加一槽，最快到达高费。M3斯图亚特闪击且友方打脸时成长，M4谢尔曼亡计召唤维持场面。105mm 清场、P38闪电制空，游骑兵返费加速。战争债券跳费后高费回合连续压高质量单位，靠费用优势碾压。",cards:{"步兵班":4,"第1步兵师":2,"美国海军陆战队":3,"M3斯图亚特":3,"M4谢尔曼":2,"105mm榴弹炮":2,"P-38闪电":1,"战争债券":2,"战争机器":4,"工业动员":2,"空降师":1,"死神降临":2,"游骑兵":3,"P-51野马":2,"战略轰炸":1,"工业总动员":1,"B-29超级堡垒":1,"空降兵":2,"第101空降师":1}},
@@ -1871,9 +1877,9 @@ function floatDamage(targetEl,amount,type,side){
       d.style.left=(rect.left+rect.width/2-10)+'px';
     }
     d.style.top=(rect.top+rect.height/3)+'px';
-    d.style.animationDuration=speedMs(2000)+'ms';
+    d.style.animationDuration=speedMs(1200)+'ms';
     document.body.appendChild(d);
-    setTimeout(function(){d.remove()},speedMs(2050))
+    setTimeout(function(){d.remove()},speedMs(1250))
   });
 }
 
@@ -1884,9 +1890,9 @@ function floatDamageAt(x,y,amount,type){
   d.style.position='fixed';
   d.style.left=(x-10)+'px';
   d.style.top=y+'px';
-  d.style.animationDuration=speedMs(2000)+'ms';
+  d.style.animationDuration=speedMs(1200)+'ms';
   document.body.appendChild(d);
-  setTimeout(function(){d.remove()},speedMs(2050))
+  setTimeout(function(){d.remove()},speedMs(1250))
 }
 
 function findHQEl(who){return who===GAME.player?$('playerInfo'):$('enemyInfo')}
@@ -1976,7 +1982,9 @@ function delay(ms){return new Promise(function(r){setTimeout(r,ms)})}
 
 // ===== 演示速度缩放：攻击/死亡动画随 1x/2x/4x 倍率同步加速 =====
 function speedMs(ms){
-  var s=(typeof SIM!=='undefined'&&SIM&&SIM.demo&&SIM.demo.speed>0)?SIM.demo.speed:1;
+  var s=1;
+  if(typeof SIM!=='undefined'&&SIM&&SIM.demo&&SIM.demo.running&&SIM.demo.speed>0){s=SIM.demo.speed;}
+  else if(typeof GAME!=='undefined'&&GAME&&GAME.animSpeed>0){s=GAME.animSpeed;}
   return Math.round(ms/s);
 }
 
@@ -2013,7 +2021,7 @@ function playAttackLine(fromEl,toEl){
     var bullet=document.createElement('div');
     bullet.className='attack-bullet';
     bullet.style.left=x1+'px';bullet.style.top=y1+'px';
-    bullet.style.transitionDuration=speedMs(400)+'ms';
+    bullet.style.transitionDuration=speedMs(280)+'ms';
     document.body.appendChild(bullet);
 
     requestAnimationFrame(function(){requestAnimationFrame(function(){
@@ -2029,9 +2037,9 @@ function playAttackLine(fromEl,toEl){
       flash.className='attack-flash';
       flash.style.left=(x2-20)+'px';flash.style.top=(y2-20)+'px';
       flash.style.width='40px';flash.style.height='40px';
-      flash.style.animationDuration=speedMs(300)+'ms';
+      flash.style.animationDuration=speedMs(200)+'ms';
       document.body.appendChild(flash);
-      setTimeout(function(){flash.remove()},speedMs(350));
+      setTimeout(function(){flash.remove()},speedMs(250));
 
       for(var i=0;i<10;i++){
         var p=document.createElement('div');
@@ -2046,16 +2054,16 @@ function playAttackLine(fromEl,toEl){
         var colors=['#ff0','#f90','#f60','#f30','#fff'];
         p.style.background=colors[Math.floor(Math.random()*colors.length)];
         p.style.boxShadow='0 0 6px '+p.style.background;
-        p.style.animationDuration=speedMs(500)+'ms';
+        p.style.animationDuration=speedMs(350)+'ms';
         document.body.appendChild(p);
-        setTimeout(function(pp){return function(){pp.remove()}}(p),speedMs(550))
+        setTimeout(function(pp){return function(){pp.remove()}}(p),speedMs(400))
       }
 
       setTimeout(function(){
         line.remove();dashes.remove();container.remove();
         resolve();
-      },speedMs(300))
-    },speedMs(400))
+      },speedMs(200))
+    },speedMs(280))
   });
 }
 
@@ -2170,8 +2178,8 @@ function showCardPlayed(card,isPlayer){
   if(ctImg){ctImg.style.backgroundImage='url("'+ctImg.getAttribute('data-img')+'")';ctImg.removeAttribute('data-img')}
   setTimeout(function(){
     t.classList.remove('show');t.classList.add('hide');
-    setTimeout(function(){t.classList.remove('hide','player-toast','enemy-toast');t.innerHTML=''},300)
-  },2400)
+    setTimeout(function(){t.classList.remove('hide','player-toast','enemy-toast');t.innerHTML=''},200)
+  },speedMs(1500))
 }
 
 // ===== 指令牌打出特效（完整卡牌居中展示→停留→淡出）=====
@@ -2230,14 +2238,14 @@ function showOrderCardPlayed(card,isPlayer){
   overlay.appendChild(cEl);
   document.body.appendChild(overlay);
 
-  // 停留 3 秒后淡出
+  // 停留约2.2秒后淡出（随动画速度倍率加速）
   setTimeout(function(){
     overlay.classList.remove('in-anim');
     overlay.classList.add('out-anim');
     setTimeout(function(){
       if(overlay.parentNode)overlay.parentNode.removeChild(overlay);
-    },450);
-  },3800);
+    },300);
+  },speedMs(2200));
 }
 
 // ===== 推线轨迹特效（优化版） =====
@@ -2380,7 +2388,7 @@ function playDeployFX(card,heavy){
     }
   }
   var cleanup=function(){r&&r.parentNode&&r.remove()};
-  setTimeout(cleanup,heavy?1400:850)
+  setTimeout(cleanup,speedMs(heavy?1400:850))
 }
 
 // ==================== 指令牌条件检查 ====================
@@ -2478,6 +2486,8 @@ function Card(d){
   this.mobAtk=0;this.mobHp=0;
   // 临时加成（直到本回合结束清除）
   this.tmpAtk=0;this.tmpAcost=0;
+  // 行动花费减益（+1行动花费，持续到受影响的敌方回合结束；不随回合开始 resetTurn 清除）
+  this.acostDebuff=0;
   this.zone='hand';
   this.owner=null;
   // 是否刚部署（部署当回合为true，下回合开始resetTurn时清除）
@@ -2507,7 +2517,7 @@ Card.prototype={
   get hasFr(){return this.kw.indexOf('F')>=0},
   get hasC(){return this.kw.indexOf('C')>=0},
   get hasM(){return this.kw.indexOf('M')>=0},
-  resetToBase:function(){if(this.isUnit&&this.baseAtk!=null){this.atk=this.baseAtk;this.hp=this.baseHp;this.maxHp=this.baseHp;this.tmpAtk=0;this.tmpAcost=0;if(this.baseAcost!=null)this.acost=this.baseAcost;this.mobilized=false;this.mobAtk=0;this.mobHp=0;this.mobStopped=false;}},
+  resetToBase:function(){if(this.isUnit&&this.baseAtk!=null){this.atk=this.baseAtk;this.hp=this.baseHp;this.maxHp=this.baseHp;this.tmpAtk=0;this.tmpAcost=0;this.acostDebuff=0;if(this.baseAcost!=null)this.acost=this.baseAcost;this.mobilized=false;this.mobAtk=0;this.mobHp=0;this.mobStopped=false;}},
   resetToOriginal:function(){this.resetToBase();if(this.isUnit){if(this.baseCost!=null)this.cost=this.baseCost;if(this.baseKw!=null)this.kw=this.baseKw;}},
   // ===== 统一行动点模型 =====
   // 基础行动点：坦克2（同回合可移动+攻击），其他兵种1（移动或攻击二选一）
@@ -2546,7 +2556,7 @@ Card.prototype={
   },
   get effectiveAtk(){return this.atk+this.tmpAtk},
   get effAcost(){
-    var e=Math.max(0,this.acost-this.tmpAcost);
+    var e=Math.max(0,this.acost-this.tmpAcost+(this.acostDebuff||0));
     if(this.isI&&this.owner&&this.zone!=='hand'&&this.owner.allUnits().some(function(u){return u.hp>0&&u.veteran&&u.passive&&u.passive.indexOf('infDiscountAura')>=0}))e=Math.max(0,e-1);
     return e;
   },
@@ -3122,6 +3132,7 @@ var GAME={
   pendingOrder:null,
   _dragCard:null, _dragPush:null, _dragStarted:false,
   gameOver:false,
+  animSpeed:1,          // 普通对战动画速度倍率（1x/2x/4x）
   _pendingAnims:[],
   revealed:[],          // 情报揭示的敌方手牌快照 {uid,cn,en,fc,ut,cost,atk,hp,effText,img}
   revealCollapsed:false,
@@ -3176,14 +3187,17 @@ var GAME={
         }
         break;
       case'fieldHospital':
-        // 战地医疗：总部回3，并给受伤最重的友方单位回2
+        // 战地医疗：所有友方陆军获2血，每有一个友方陆军单位，总部回2血
         (function(){
-          GAME._healHQ(who,3,true);
-          var fhq=findHQEl(who);if(fhq)floatDamage(fhq,3,'heal');
-          var hurt=who.allUnits().filter(function(x){return x.hp>0&&x.hp<x.maxHp});
-          hurt.sort(function(a,b){return(b.maxHp-b.hp)-(a.maxHp-a.hp)});
-          if(hurt.length){var w=hurt[0];w.hp=Math.min(w.maxHp,w.hp+2);var we=findCardEl(w);if(we)floatDamage(we,2,'heal','right')}
-          GAME.log('\u2695 战地医疗：总部回复3生命'+(hurt.length?'，'+hurt[0].cn+'回复2':'（无受伤友军）'),'effect');
+          var fhGround=who.allUnits().filter(function(x){return x.isGround&&x.hp>0});
+          var fhCnt=fhGround.length;
+          fhGround.forEach(function(x){
+            x.hp+=2;x.maxHp+=2;var fe=findCardEl(x);if(fe)floatDamage(fe,2,'heal','right');
+          });
+          var fhHeal=fhCnt*2;
+          GAME._healHQ(who,fhHeal,true);
+          var fhq=findHQEl(who);if(fhq)floatDamage(fhq,fhHeal,'heal');
+          GAME.log('\u2695 战地医疗：'+fhCnt+'个友方陆军单位+2生命，总部回复'+fhHeal+'生命','effect');
         })();break;
       case'supplyLine':
         // 后勤补给：全体友方单位+1/+1，总部回2
@@ -3241,6 +3255,15 @@ var GAME={
         var pfUnits=opp.fl.slice();pfUnits.forEach(function(x){_applyDmg(x,1);x.pinned=true;x.canAct=false;x.apSpent=99;x.hasActedThisTurn=true});
         var pfHQEl=findHQEl(who);_chainDmgFX(pfHQEl,pfUnits.map(function(x){return{card:x,isHq:false,dmg:1}}));
         GAME.log('\uD83D\uDCA2 \u70AE\u706B\u5C01\u9501\u2192\u654C\u65B9\u524D\u7EBF\u5168\u4F531\u4F24+\u538B\u5236','effect');break;
+      case'dmg2allAcost1':
+        // 炮火封锁：敌方全体目标2伤（含总部），敌方全体单位行动花费+1
+        var blkUnits=opp.allUnits().slice();blkUnits.forEach(function(x){_applyDmg(x,2);x.acostDebuff=(x.acostDebuff||0)+1});
+        opp.hp-=2;
+        var blkHQEl=findHQEl(who);
+        var blkTargets=blkUnits.map(function(x){return{card:x,isHq:false,dmg:2}});
+        blkTargets.push({isHq:true,owner:opp,dmg:2});
+        _chainDmgFX(blkHQEl,blkTargets);
+        GAME.log('\uD83D\uDCA2 \u70AE\u706B\u5C01\u9501\u2192\u654C\u65B9\u5168\u4F53\u76EE\u68072\u4F24\uFF0C\u654C\u65B9\u5355\u4F4D\u884C\u52A8\u82B1\u8D39+1','effect');break;
       case'cmd2Draw1Next':
         who.cmdBonus+=2;who.maxCmd=Math.min(24,who.baseMaxCmd+who.cmdBonus);who.nextExtraDraw=1;GAME.log('\u26A1 战争债券\u2192最大指挥点+2，下回合额外抽1牌','effect');break;
       case'copyBigDraw1':
@@ -3350,6 +3373,8 @@ var GAME={
           GAME.forecastSelect(who);
         }else if(order.fx==='develop'){
           GAME.developSelect(who);
+        }else if(order.fx==='strategicCenter'){
+          GAME.strategicCenterSelect(who);
         }
         // 指令卡：玉碎总攻 / 集结 / 葬礼 / 壁垒 / 终端
         if(order.fx==='sacAllDmg2'){
@@ -3375,15 +3400,21 @@ var GAME={
           GAME.log('\u26A1 闪电集结：全体地面单位本回合行动费-1并获闪击','effect');
         }
         if(order.fx==='mobilizeRally'){
+          // 动员号令：将两个随机苏联坦克加入支援阵线，使其获得动员
+          var sTanks=CP.filter(function(c){return c[2]==='S'&&c[3]==='T'});
+          shuffle(sTanks);
+          var addedTanks=[];
           for(var mr=0;mr<2&&who.support.length<4;mr++){
-            if(CP){
-              var mc=new Card(['动员兵','Mobilized Infantry','S','I',1,1,1,1,0,'','动员。亡计：对随机敌方单位造成2点伤害。','dr_dmg2',4,'mobilize']);
-              mc.owner=who;mc.zone='support';mc.supSide=mr%2?'R':'L';mc.justDeployed=true;mc.joinedNotDeployed=true;
-              if(!mc.canActOnDeploy){mc.canAct=false;mc.apSpent=99}
-              who.support.push(mc);
-            }
+            var tsrc=sTanks[mr%sTanks.length];
+            if(!tsrc){break}
+            var mc=new Card(tsrc);
+            mc.owner=who;mc.zone='support';mc.supSide=mr%2?'R':'L';mc.justDeployed=true;mc.joinedNotDeployed=true;
+            mc.isMobilizer=true;
+            if(mc.effText.indexOf('动员')<0)mc.effText='动员。'+mc.effText;
+            if(!mc.canActOnDeploy){mc.canAct=false;mc.apSpent=99}
+            who.support.push(mc);addedTanks.push(mc.cn);
           }
-          GAME.log('\uD83D\uDCE2 动员号令：加入2个闪击动员兵','effect');
+          GAME.log('\uD83D\uDCE2 动员号令：加入'+(addedTanks.length?addedTanks.join('、'):'0个坦克')+'（动员）','effect');
         }
         if(order.fx==='refundRally'){
           var spent=Math.max(0,who.maxCmd-who.cmd);
@@ -3483,6 +3514,28 @@ var GAME={
     return Promise.all(GAME._pendingAnims.slice());
   },
 
+  // 等待战斗/特效动画完全播放完毕（含 animating 标志与 _pendingAnims 队列），供 AI 出牌前调用
+  _waitBattleAnim:function(){
+    var self=this;
+    return new Promise(function(res){
+      var t0=Date.now();
+      (function poll(){
+        var busy=self.animating||self._pendingAnims.length>0;
+        if(!busy||Date.now()-t0>9000){res();return;}
+        setTimeout(poll,60);
+      })();
+    });
+  },
+
+  // 切换普通对战动画速度 1x → 2x → 4x → 1x
+  cycleAnimSpeed:function(){
+    var sp=[1,2,4];
+    var i=sp.indexOf(GAME.animSpeed||1);
+    GAME.animSpeed=sp[(i+1)%sp.length];
+    var b=document.getElementById('animSpeedBtn');
+    if(b)b.textContent='\u25B6 '+GAME.animSpeed+'x';
+  },
+
   // ---------- 预报机制 ----------
   // 天气牌池：三选一天气 → 随机三张 → 玩家选一加入手牌
   _forecastPool:{
@@ -3570,6 +3623,40 @@ var GAME={
       GAME.log('\uD83D\uDCC4 征召：'+c.cn+' 加入手牌','effect');
       GAME.render();
     });
+  },
+  strategicCenterSelect:function(owner){
+    if(!owner)return;
+    var self=this;
+    // 敌方AI（实机或沙盒）：自动选择收益更高的一方并立即结算，不弹窗
+    if(owner===GAME.enemy){
+      SIM._autoStrategicCenter(owner);
+      GAME.render();
+      return;
+    }
+    var opts=[
+      {label:'\uD83D\uDEE1 陆军打击',desc:'对所有陆军单位（步兵+坦克）造成6点伤害，敌我不分',color:'#f55'},
+      {label:'\u2708 空军打击',desc:'对所有空军单位（战斗机+轰炸机）造成6点伤害，敌我不分',color:'#4af'}
+    ];
+    this._showChoice('\uD83C\uDFAF 战略重心 · 抉择',opts,function(i){
+      self._strategicCenterApply(owner,i);
+      GAME.render();
+    });
+  },
+  _strategicCenterApply:function(owner,choice){
+    var opp=owner===GAME.player?GAME.enemy:GAME.player;
+    var sides=[owner,opp];
+    var targets=[];
+    if(choice===0){
+      sides.forEach(function(side){side.allUnits().filter(function(u){return u.isGround&&u.hp>0}).forEach(function(u){targets.push(u)})});
+      GAME.log('\uD83C\uDFAF 战略重心：对所有陆军单位造成6点伤害（敌我不分）','effect');
+    }else{
+      sides.forEach(function(side){side.allUnits().filter(function(u){return (u.isF||u.isO)&&u.hp>0}).forEach(function(u){targets.push(u)})});
+      GAME.log('\uD83C\uDFAF 战略重心：对所有空军单位造成6点伤害（敌我不分）','effect');
+    }
+    targets.forEach(function(u){_applyDmg(u,6)});
+    var srcEl=findHQEl(owner);
+    _chainDmgFX(srcEl,targets.map(function(u){return{card:u,isHq:false,dmg:6}}));
+    GAME.cleanup(owner,1500);GAME.cleanup(opp,1500);
   },
   // 卡牌 → 三选一选项（含完整卡牌说明）
   cardToOption:function(c){
@@ -4028,11 +4115,11 @@ var GAME={
 
     var self=this;
 
-    // ==================== Phase 2: 攻击线动画 → 0.5s → 伤害显示 → 0.5s → 死亡特效 ====================
+    // ==================== Phase 2: 攻击线动画 → 0.3s → 伤害显示 → 0.3s → 死亡特效 ====================
     GAME.animating=true;
     playAttackLine(aEl,tEl).then(function(){
-      // 等待0.5秒（随速度倍率加速）
-      return delay(speedMs(500));
+      // 等待0.3秒（随速度倍率加速）
+      return delay(speedMs(300));
     }).then(function(){
       // ===== Phase 3: 显示所有伤害/效果视觉 =====
       if(target===null){
@@ -4096,7 +4183,7 @@ var GAME={
       if(v.surviveHeal2){var shEl2=findCardEl(attacker);if(shEl2)floatDamage(shEl2,2,'heal','right');GAME.log('突击队：战斗后存活，获得+2血（'+attacker.effectiveAtk+'/'+attacker.hp+'）','effect')}
       if(v.defSurviveHeal2){var sdEl2=findCardEl(target);if(sdEl2)floatDamage(sdEl2,2,'heal','right');GAME.log('突击队：被攻击后存活，获得+2血（'+target.effectiveAtk+'/'+target.hp+'）','effect')}
 
-      return delay(speedMs(500));
+      return delay(speedMs(300));
     }).then(function(){
       // ===== Phase 4: 死亡特效 + 清理 =====
       // 老兵：击杀敌方单位后升级（条件=kill/deploy）
@@ -4115,7 +4202,7 @@ var GAME={
         GAME.animating=false;
         GAME.checkEnd();
         GAME.render();
-      },speedMs(800));
+      },speedMs(500));
     });
   },
 
@@ -5004,6 +5091,10 @@ var GAME={
   // ---------- 检查胜负 ----------
   checkEnd:function(){
     if(SANDBOX.active)return false; // 沙盒：总部血量归零不结束对局
+    // 首领战兜底：首领总部血量归零时，若大招尚未释放且已启用，先触发「绝地反击」回血，避免首领被一波秒杀而大招来不及触发
+    if(GAME.bossMode&&!GAME.bossUltUsed&&SIM._uiBossUlt&&GAME.enemy&&GAME.enemy.hp<=0){
+      SIM._bossUlt(GAME.enemy);
+    }
     if(GAME.player.hp<=0){GAME.endGame(false);return true}
     if(GAME.enemy.hp<=0){GAME.endGame(true);return true}
     return false;
@@ -5812,7 +5903,7 @@ var GAME={
     // 处理未完成的选边：自动放到右边
     if(GAME.pendingDeploy){GAME.deployToSide('R')}
     GAME.log('结束回合','system');
-    GAME.player.allUnits().forEach(function(c){c.tmpAtk=0;c.tmpAcost=0});
+    GAME.player.allUnits().forEach(function(c){c.tmpAtk=0;c.tmpAcost=0;c.acostDebuff=0});
     GAME.phase='enemy';GAME.selected=null;GAME.pendingPush=null;GAME.render();
     setTimeout(function(){GAME.enemyTurn()},800);
   },
@@ -6070,7 +6161,7 @@ var GAME={
       return real*3;
     }
     // 全体效果：能覆盖到高威胁单位时同样加分
-    var allFx={dmg3all:3,dmg3allDraw2IfWipe:3,dmg2allSelf1:2,dmg1allTargets:1};
+    var allFx={dmg3all:3,dmg3allDraw2IfWipe:3,dmg2allSelf1:2,dmg1allTargets:1,dmg2all:2,dmg2allAir:2,dmg2allAcost1:2};
     if(allFx[fx]){
       var av=Math.max(0,allFx[fx]-(u.armor||0));
       if(av>=u.hp)return th*1.0+10;
@@ -6131,6 +6222,10 @@ var GAME={
   // 伤害型部署的实际收益：部署效果打不到任何敌方目标就是亏牌效
   _deployFxValue:function(card,ai,opp){
     var fx=card.fx||(card.effCode||'');
+    // 被动字段携带的部署效果（如 IS-2「部署：对敌方单位各2伤」，效果代码在 passive 而非 effCode）
+    if(card.passive&&card.passive.indexOf('deployDmg2all')>=0){
+      return GAME._aoeValue('dmg2all',2,ai,opp);
+    }
     if(!fx)return 0;
     var hasTarget=false,value=0;
     var oppUnits=opp.allUnits().filter(function(u){return u.hp>0});
@@ -6163,7 +6258,7 @@ var GAME={
       return 4;
     }
     // 全体/非指向性
-    var allDmg={dmg3all:3,dmg3allDraw2IfWipe:3,dmg2allSelf1:2,dmg1allTargets:1,dmg1all:1,dmg2all:2,dmg2allAir:2,dmg2hqPing1:1,dmg2allDrawIfWipe:2};
+    var allDmg={dmg3all:3,dmg3allDraw2IfWipe:3,dmg2allSelf1:2,dmg1allTargets:1,dmg1all:1,dmg2all:2,dmg2allAir:2,dmg2hqPing1:1,dmg2allDrawIfWipe:2,dmg2allAcost1:2};
     if(allDmg[fx])return GAME._aoeValue(fx,allDmg[fx],ai,opp);
     // 区域限定群伤：只统计该区域内单位，命中为空同样判浪费
     if(fx==='dmg1fl'||fx==='dmg1sup'||fx==='pin1fl'){
@@ -6171,6 +6266,41 @@ var GAME={
       var zu=opp.allUnits().filter(function(u){return u.hp>0&&u.zone===zone});
       if(!zu.length)return -60; // 该区域无单位→空放
       return GAME._aoeValue(fx,1,ai,opp);
+    }
+    // 条件型部署效果：条件/目标不满足时部署效果完全落空，按"落空程度"降权（本体仍有价值，不禁止出牌）
+    if(fx==='buffInfTank'){ // Bf109：友方有步兵或坦克才+1/+1，两者都有+3/+3
+      var bHasInf=ai.allUnits().some(function(u){return u.isI&&u.hp>0});
+      var bHasTk=ai.allUnits().some(function(u){return u.isT&&u.hp>0});
+      if(!bHasInf&&!bHasTk)return -12; // 无步兵无坦克→效果完全落空
+      return (bHasInf&&bHasTk)?8:3;
+    }
+    if(fx==='buffInfHP2'){ // 玛蒂尔达II：全体步兵+2生命
+      var infs=ai.allUnits().filter(function(u){return u.isI&&u.hp>0});
+      return infs.length?Math.min(8,infs.length*2):-12;
+    }
+    if(fx==='buffInfHP1'){ // 猎迷防空坦克：全体步兵+1生命
+      var infs1=ai.allUnits().filter(function(u){return u.isI&&u.hp>0});
+      return infs1.length?Math.min(5,infs1.length):-9;
+    }
+    if(fx==='buffAllGuard'){ // 近卫冲锋队：全体守护单位+1/+1
+      var gds=ai.allUnits().filter(function(u){return u.hasG&&u.hp>0});
+      return gds.length?Math.min(8,gds.length*3):-12;
+    }
+    if(fx==='pontoon'){ // P-40战鹰：给攻击最高的友方地面单位+1/+2
+      var gnd=ai.allUnits().filter(function(u){return u.hp>0&&u.isGround&&u!==card});
+      return gnd.length?5:-11;
+    }
+    if(fx==='pinAll'){ // 蒙哥马利：压制所有敌方单位
+      var pinUs=opp.allUnits().filter(function(u){return u.hp>0});
+      return pinUs.length?Math.min(10,pinUs.length*2.5):-13;
+    }
+    if(fx==='dmg2airTank'){ // 对敌方空军/坦克造成2伤
+      var airTks=opp.allUnits().filter(function(u){return(u.isF||u.isO||u.isT)&&u.hp>0});
+      return airTks.length?4:-13;
+    }
+    if(fx==='discardDraw'){ // 静冈联队：弃掉手中≥5费的牌，每弃1张抽1张
+      var bigs=ai.hand.filter(function(c){return c!==card&&c.cost>=5});
+      return bigs.length?Math.min(8,bigs.length*2):-9;
     }
     // 直伤总部：场上无压力时也要留得住，不是空放
     if(fx.indexOf('hq')>=0)return 3;
@@ -6196,7 +6326,7 @@ var GAME={
     // 有目标但收益为负：留牌（低收益解场不如留着）
     if(value<=-20)return true;
     // 群解需达到群体阈值：只打到 1 个单位且杀不掉，收益不足
-    var allDmg={dmg3all:3,dmg3allDraw2IfWipe:3,dmg2allSelf1:2,dmg1allTargets:1,dmg1all:1,dmg2all:2,dmg2allAir:2,dmg2allDrawIfWipe:2,dmg1fl:1,dmg1sup:1};
+    var allDmg={dmg3all:3,dmg3allDraw2IfWipe:3,dmg2allSelf1:2,dmg1allTargets:1,dmg1all:1,dmg2all:2,dmg2allAir:2,dmg2allDrawIfWipe:2,dmg2allAcost1:2,dmg1fl:1,dmg1sup:1};
     if(allDmg[fx]){
       var units=opp.allUnits().filter(function(u){return u.hp>0});
       if(units.length<=1){
@@ -6204,6 +6334,28 @@ var GAME={
         var kills=units.some(function(u){return Math.max(0,dmg-(u.armor||0))>=u.hp});
         if(!kills)return true; // 单目标杀不掉：不值得为它消耗一张群解
       }
+    }
+    // 单解：指向性伤害能打到目标却一个都杀不死 → 留牌等能击杀的时机（乱交解牌会亏牌效）
+    if(GAME.isTargetedEffect(fx)){
+      var sd=GAME._effectDmg(fx,ai);
+      if(sd>0){
+        var stgs=GAME.getEffectTargets(fx,ai);
+        if(stgs.length&&!stgs.some(function(u){return Math.max(0,sd-(u.armor||0))>=u.hp})){
+          return true;
+        }
+      }
+    }
+    // 增益类指令：受益单位太少（低于最低牌效门槛）→ 留牌等场面铺开（乱交增益牌会亏牌效）
+    var buffOrderFx={supplyLine:1,guardWall:1,buffTanks:1,buffInfAtk2:1,blitzFront:1,cooperateTank:1,sacAllHq:1};
+    if(buffOrderFx[fx]){
+      var myU=ai.allUnits().filter(function(u){return u.hp>0});
+      var gainN=myU.length;
+      if(fx==='buffTanks')gainN=myU.filter(function(u){return u.isT}).length;
+      else if(fx==='buffInfAtk2')gainN=myU.filter(function(u){return u.isI}).length;
+      else if(fx==='blitzFront')gainN=ai.fl.filter(function(u){return u.hp>0}).length;
+      else if(fx==='cooperateTank')gainN=myU.filter(function(u){return u.isI}).length;
+      if(gainN===0)return true;               // 空场：增益落空，留牌
+      if(card.cost>=8&&gainN<3)return true;   // 8费大增益（大西洋壁垒/菊水总攻击）至少需3个受益单位
     }
     return false;
   },
@@ -6291,10 +6443,19 @@ var GAME={
         if(gnd===0)sc-=10;
         else sc+=Math.min(10,gnd*3);
       }
-      // 动员号令（动员号令）：加入2个1/1闪击动员兵，需2空位
+      // 动员号令（动员号令）：加入2个随机苏联坦克（带动员），需2空位
       if(fx2==='mobilizeRally'){
-        if(supportRoom>=2)sc+=7;
-        else sc-=6;
+        if(supportRoom>=2)sc+=11;
+        else sc-=8;
+      }
+      // 战略重心（战略重心）：抉择对所有陆军或所有空军造成6伤（敌我不分），敌方对应兵种越多越值
+      if(fx2==='strategicCenter'){
+        var gFoe=oppUnits.filter(function(u){return u.isGround}).length;
+        var aFoe=oppUnits.filter(function(u){return u.isF||u.isO}).length;
+        var gSelf=myUnits.filter(function(u){return u.isGround}).length;
+        var aSelf=myUnits.filter(function(u){return u.isF||u.isO}).length;
+        var bestNet=Math.max(gFoe*4-gSelf*4,aFoe*4-aSelf*4);
+        if(bestNet<=0)sc-=12;else sc+=Math.min(16,bestNet);
       }
       // 拖延战术（撤退）：敌方全体撤退，敌方前线越满越值
       if(fx2==='retreatAll'){
@@ -6393,7 +6554,7 @@ var GAME={
     }else{
       // === 指令卡牌 ===
       // 群解/直伤：按实际命中收益评估，敌方无目标或换不到价值时大幅减分（留牌等时机）
-      var allDmgFx={dmg3all:3,dmg3allDraw2IfWipe:3,dmg2allSelf1:2,dmg1allTargets:1,dmg1all:1,dmg2all:2};
+      var allDmgFx={dmg3all:3,dmg3allDraw2IfWipe:3,dmg2allSelf1:2,dmg1allTargets:1,dmg1all:1,dmg2all:2,dmg2allAcost1:2};
       if(allDmgFx[card.fx]){
         score+=30+GAME._aoeValue(card.fx,allDmgFx[card.fx],ai,opp);
       }else if(card.fx&&card.fx.indexOf('dmg')>=0){
@@ -6452,6 +6613,24 @@ var GAME={
     return score;
   },
 
+  // 场攻面伤：能打到对方总部的单位伤害之和。
+  // nextTurn=true 时按"对方下回合"口径计算（所有存活单位均可行动、指挥点为 maxCmd），
+  // 否则按本回合口径（须 canStillAtk 且扣除当前剩余指挥点）。
+  // 用于判断"谁打脸更快"，是解场/打脸权衡的核心依据
+  _faceDmg:function(ai,opp,nextTurn){
+    var total=0,cmd=nextTurn?ai.maxCmd:ai.cmd;
+    ai.allUnits().forEach(function(c){
+      var ready=nextTurn?true:c.canStillAtk;
+      if(c.hp>0&&ready&&cmd>=c.effAcost){
+        var tgs=GAME.getTargets(c);
+        if(tgs.some(function(t){return t.card===null})){
+          cmd-=c.effAcost;total+=c.effectiveAtk;
+        }
+      }
+    });
+    return total;
+  },
+
   // 斩杀计算（可选额外牌）
   // 只统计真正能打到总部的伤害：单位须费用够且当前能命中总部（未被守护挡），
   // 指令须是直伤总部的 fx（打单位的 dmgAll* 不能计入）
@@ -6474,7 +6653,7 @@ var GAME={
   },
 
   // 攻击目标评分：以单位局面价值为统一量纲（正分=值得打，负分=亏本）
-  // ctx 由 smartAttack 每轮构造：{board,fieldLead,oppHasLethal,aiHasLethal,canKillSomething}
+  // ctx 由 smartAttack 每轮构造：{board,fieldLead,oppHasLethal,aiHasLethal,raceLead,maxAtk,atkCount,canKillSomething}
   _targetScore:function(attacker,target,ai,opp,ctx){
     if(!target)return 0;
     var style=this._getAIStyle(ai&&ai.fc);
@@ -6510,8 +6689,12 @@ var GAME={
       // 打不死：只按有效削血计价值，绝不因"威胁高"就给分
       score+=Math.min(atkDmg,target.hp)*0.8;
       score+=Math.min(atkDmg,4)*0.4;
-      // 敌方下回合可斩杀我方：削其场攻是止血，即使换命也算有效
-      if(ctx&&ctx.oppHasLethal&&atkDmg>0){
+      // 组合击杀：这一刀削血后，队友本回合即可补杀 → 削血接近白赚（需至少两名可行动单位）
+      if(ctx&&ctx.atkCount>=2&&ctx.maxAtk>0&&atkDmg>0&&atkDmg<target.hp&&atkDmg+ctx.maxAtk>=target.hp){
+        score+=worth*0.7;
+      }
+      // 敌方场攻可斩杀我方、或我方打脸更慢：削血/换命是有效止血
+      if(ctx&&atkDmg>0&&(ctx.oppHasLethal||ctx.raceLead<0)){
         score+=atkDmg*1.2;
         if(willDie)score+=myWorth*0.3;
       }
@@ -6551,10 +6734,17 @@ var GAME={
     else if(remain<=10)score*=1.4;
     // 敌方下回合可斩杀我方，且本回合没有任何可击杀目标 → 只能搏命打脸
     if(ctx&&ctx.oppHasLethal){
-      score*=ctx.canKillSomething?0.35:0.85;
-    }else if(ctx&&ctx.fieldLead>=8)score*=1.5;
-    else if(ctx&&ctx.fieldLead>=4)score*=1.2;
-    else if(ctx&&ctx.fieldLead<=-4)score*=0.6;
+      score*=ctx.canKillSomething?0.25:0.9;
+    }else if(ctx){
+      // 打脸/解场节奏权衡：谁斩杀更快谁占优（raceLead>0 我方更快 → 打脸；<0 我方更慢 → 先解场）
+      var rl=ctx.raceLead;
+      if(rl>=1)score*=1.0+Math.min(0.6,rl*0.2);
+      else if(rl<=-1)score*=Math.max(0.45,1.0+rl*0.25);
+      // 场攻领先/落后叠加：领先推脸、落后止血
+      if(ctx.fieldLead>=8)score*=1.3;
+      else if(ctx.fieldLead>=4)score*=1.15;
+      else if(ctx.fieldLead<=-4)score*=0.7;
+    }
     // 局面劣势时打脸收益下降（劣势更该先止血）
     if(ctx&&ctx.board<-5)score*=0.75;
     // 我方下回合即可斩杀 → 打脸推进
@@ -6671,129 +6861,200 @@ var GAME={
     // 沙盒强制指令：必定使用，无视费用
     if(SANDBOX.active){var forced=en.hand.filter(function(c){return c._sandboxForced&&c.isOrder});for(var fi=0;fi<forced.length;fi++){var fc=forced[fi];if(en.hand.indexOf(fc)<0)continue;en.hand=en.hand.filter(function(x){return x!==fc});if(fc.cost>en.cmd){en.cmd+=fc.cost-en.cmd}en.cmd-=fc.cost;GAME.log('🔬 沙盒：AI强制使用指令 <b>'+fc.cn+'</b>','system');showOrderCardPlayed(fc,false);GAME.execOrder(en,fc);GAME.render();if(GAME.checkEnd())return}}
 
-    // 1) 指令
+    // 1) 指令（拆两段：解场/抽牌/跳费先出；增益/牺牲这类吃己方场面的牌，等铺场+推线后再出，避免先增益后下单位空放牌效）
+    var deferredFx=DEFERRED_ORDER_FX;
     var orders=en.hand.filter(function(c){
       return c.isOrder&&c.cost<=en.cmd-reserve;
     }).sort(function(a,b){return self._cardValue(b,en,pl)-self._cardValue(a,en,pl)});
+    var preOrders=orders.filter(function(c){return !deferredFx[c.fx]});
+    var postOrders=orders.filter(function(c){return deferredFx[c.fx]});
+
+    function aiPause(ms){return delay(speedMs(ms));}
 
     var oi=0;
-    function playOrder(){
-      if(oi>=orders.length)return playUnits();
-      var c=orders[oi++];
-      if(en.hand.indexOf(c)<0||c.cost>en.cmd){playOrder();return}
-      if(!cfg.useOrders&&!cfg.lethalCheck){playOrder();return}
-      if(!cfg.useOrders){var chk=checkOrderCondition(c,en);if(!chk.ok){playOrder();return}}
-      var aiCond=checkOrderCondition(c,en);
-      if(!aiCond.ok){GAME.log('AI '+c.cn+' 条件不满足：'+aiCond.msg,'ai');playOrder();return}
-      // 空放拦截：群解/伤害指令换不到正收益时，留牌等更好时机（不浪费牌效）
-      if(cfg.smartAtk&&!SANDBOX.active&&GAME._isWastefulPlay(c,en,pl)){
-        GAME.log('AI 保留 <b>'+c.cn+'</b>：当前换不到足够收益，留待更好时机','ai');
-        playOrder();return;
+    // 推线单个单位（闪击优先）：供部署循环与推线阶段共用，实现"下单位↔让单位行动"智能交错
+    async function pushOne(){
+      if(!cfg.pushSmart||!GAME.canPush(en)||en.fl.length>=2)return false;
+      var movers=en.support.filter(function(c){return c.canStillAct&&self._shouldPush(c,en,pl)})
+        .sort(function(a,b){return(b.hasB?1:0)-(a.hasB?1:0)});
+      if(!movers.length)return false;
+      var m=movers[0];
+      if(en.support.indexOf(m)<0||!m.canStillMove||en.cmd<m.effAcost)return false;
+      var aiOldEl=findCardEl(m);
+      var aiOldRect=aiOldEl?aiOldEl.getBoundingClientRect():null;
+      en.cmd-=m.effAcost;
+      en.support=en.support.filter(function(x){return x!==m});
+      en.fl.push(m);m.zone='frontline';m.spendAP(1);
+      if(m.hasS)m.smokescreenActive=false;
+      GAME.log('AI '+m.cn+' \u27A1 推线至前线 <span style="color:#f9c74f;font-weight:700">\u26A1'+m.effAcost+'</span>','ai');
+      GAME.render();
+      setTimeout(function(){
+        var aiNewEl=findCardEl(m);
+        playPushTrailFromRect(aiOldRect,aiNewEl,m);
+      },speedMs(50));
+      await aiPause(700);
+      return true;
+    }
+    async function playOrder(){
+      var guard=0;
+      while(oi<preOrders.length){
+        if(guard++>60||GAME.checkEnd())return;
+        var c=preOrders[oi++];
+        if(en.hand.indexOf(c)<0||c.cost>en.cmd)continue;
+        if(!cfg.useOrders&&!cfg.lethalCheck)continue;
+        if(!cfg.useOrders){var chk=checkOrderCondition(c,en);if(!chk.ok)continue;}
+        var aiCond=checkOrderCondition(c,en);
+        if(!aiCond.ok){GAME.log('AI '+c.cn+' 条件不满足：'+aiCond.msg,'ai');continue}
+        // 空放拦截：群解/伤害指令换不到正收益时，留牌等更好时机（不浪费牌效）
+        if(cfg.smartAtk&&!SANDBOX.active&&GAME._isWastefulPlay(c,en,pl)){
+          GAME.log('AI 保留 <b>'+c.cn+'</b>：当前换不到足够收益，留待更好时机','ai');
+          continue;
+        }
+        en.hand=en.hand.filter(function(x){return x!==c});en.cmd-=c.cost;
+        GAME.log('AI使用指令 <b>'+c.cn+'</b>','ai');showOrderCardPlayed(c,false);GAME.execOrder(en,c);
+        GAME.render();if(GAME.checkEnd())return;
+        // 等指令效果动画完全播完再出下一张牌（动画随速度倍率加速）
+        await GAME._waitBattleAnim();
+        await aiPause(400);
       }
-      en.hand=en.hand.filter(function(x){return x!==c});en.cmd-=c.cost;
-      GAME.log('AI使用指令 <b>'+c.cn+'</b>','ai');showOrderCardPlayed(c,false);GAME.execOrder(en,c);
-      GAME.render();if(GAME.checkEnd())return;
-      // AI指令效果结算后停顿，便于玩家看清效果再继续
-      GAME.waitAnims().then(function(){delay(950).then(function(){playOrder()})});
+      // 斩杀直通：当前单位已能打脸斩杀时，跳过部署直接进攻终结（该斩杀时不再机械下单位）
+      if(cfg.lethalCheck&&!SANDBOX.active&&self._faceDmg(en,pl)>=pl.hp){
+        GAME.log('AI 已可斩杀，直接进攻终结对手','ai');
+        await smartAttack();
+        return;
+      }
+      await playUnits();
     }
 
-    // 2) 单位
+    // 2) 单位（吃己方场面的增益型部署/亡计单位排后，先铺普通单位再下增益，把牌效吃满）
     var units=en.hand.filter(function(c){
       return !c.isOrder&&c.cost<=en.cmd-reserve&&en.support.length<4;
-    }).sort(function(a,b){return self._cardValue(b,en,pl)-self._cardValue(a,en,pl)});
+    }).sort(function(a,b){
+      var da=DEFERRED_UNIT_FX[a.effCode]?1:0;
+      var db=DEFERRED_UNIT_FX[b.effCode]?1:0;
+      if(da!==db)return da-db;
+      return self._cardValue(b,en,pl)-self._cardValue(a,en,pl);
+    });
     var ui=0;
 
-    function playUnits(){
-      if(ui>=units.length)return smartMove();
-      var c=units[ui++];
-      if(en.hand.indexOf(c)<0||c.cost>en.cmd||en.support.length>=4){playUnits();return}
-      // 空放拦截：伤害型部署当前无合法目标时，先留手等敌方铺场再下
-      if(cfg.smartAtk&&!SANDBOX.active&&GAME._isWastefulPlay(c,en,pl)){
-        GAME.log('AI 保留 <b>'+c.cn+'</b>：部署效果当前无目标，暂缓打出','ai');
-        playUnits();return;
-      }
-      en.hand=en.hand.filter(function(x){return x!==c});en.cmd-=c.cost;
-      c.zone='support';c.owner=en;c.justDeployed=true;c.justPlayed=true;
-      // 智能选侧：守护单位贴总部，其余靠敌方前线近的一侧
-      GAME.aiPlaceUnit(c,en,pl);
-      GAME.log('AI部署 '+UI[c.ut]+' <b>'+c.cn+'</b>','ai');showCardPlayed(c,false);
-      var aiHeavy=c.ut!=='X'&&(c.atk+c.hp)>=10;
-      var aiAnimDur=aiHeavy?800:650;
-      setTimeout(function(){c.justPlayed=false},aiAnimDur);
-      var countered=GAME.checkCounterOrder(en,c);
-      if(countered){
-        GAME.log('\u26D4 '+c.cn+' 被反制！','effect');
-        en.support=en.support.filter(function(x){return x!==c});
-        c.zone='hand';c.justDeployed=false;c.owner=null;c.resetToOriginal();en.hand.push(c);
-      }else{
-        if(!c.joinedNotDeployed){
-          setTimeout(function(){playDeployFX(c,aiHeavy)},aiAnimDur);
-          GAME.triggerDeploy(c,en);
+    async function playUnits(){
+      var guard=0;
+      while(ui<units.length){
+        if(guard++>60||GAME.checkEnd())return;
+        var c=units[ui++];
+        if(en.hand.indexOf(c)<0||c.cost>en.cmd||en.support.length>=4)continue;
+        // 空放拦截：伤害型部署当前无合法目标时，先留手等敌方铺场再下
+        if(cfg.smartAtk&&!SANDBOX.active&&GAME._isWastefulPlay(c,en,pl)){
+          GAME.log('AI 保留 <b>'+c.cn+'</b>：部署效果当前无目标，暂缓打出','ai');
+          continue;
         }
-        if(!c.canActOnDeploy){c.canAct=false;c.apSpent=99}
+        en.hand=en.hand.filter(function(x){return x!==c});en.cmd-=c.cost;
+        c.zone='support';c.owner=en;c.justDeployed=true;c.justPlayed=true;
+        // 智能选侧：守护单位贴总部，其余靠敌方前线近的一侧
+        GAME.aiPlaceUnit(c,en,pl);
+        GAME.log('AI部署 '+UI[c.ut]+' <b>'+c.cn+'</b>','ai');showCardPlayed(c,false);
+        var aiHeavy=c.ut!=='X'&&(c.atk+c.hp)>=10;
+        var aiAnimDur=speedMs(aiHeavy?520:420);
+        setTimeout(function(){c.justPlayed=false},aiAnimDur);
+        var countered=GAME.checkCounterOrder(en,c);
+        if(countered){
+          GAME.log('\u26D4 '+c.cn+' 被反制！','effect');
+          en.support=en.support.filter(function(x){return x!==c});
+          c.zone='hand';c.justDeployed=false;c.owner=null;c.resetToOriginal();en.hand.push(c);
+        }else{
+          if(!c.joinedNotDeployed){
+            setTimeout(function(){playDeployFX(c,aiHeavy)},aiAnimDur);
+            GAME.triggerDeploy(c,en);
+          }
+          if(!c.canActOnDeploy){c.canAct=false;c.apSpent=99}
+        }
+        GAME.render();if(GAME.checkEnd())return;
+        // 等部署/触发效果动画完全播完再出下一张牌
+        await GAME._waitBattleAnim();
+        await aiPause(aiHeavy?380:280);
+        // 下单位后立即让该行动的单位行动（闪击优先推线），实现"下单位↔让单位行动"智能交错
+        await pushOne();
       }
-      GAME.render();if(GAME.checkEnd())return;setTimeout(playUnits,1000);
+      await smartMove();
+    }
+
+    // 2.5) 增益型指令：铺场+推线完成后，再对己方场面生效，把牌效吃满
+    var poi=0;
+    async function playPostOrders(next){
+      var guard=0;
+      while(poi<postOrders.length){
+        if(guard++>60||GAME.checkEnd()){await next();return}
+        var c=postOrders[poi++];
+        if(en.hand.indexOf(c)<0||c.cost>en.cmd)continue;
+        if(!cfg.useOrders&&!cfg.lethalCheck)continue;
+        if(!cfg.useOrders){var chk=checkOrderCondition(c,en);if(!chk.ok)continue;}
+        var aiCond=checkOrderCondition(c,en);
+        if(!aiCond.ok){GAME.log('AI '+c.cn+' 条件不满足：'+aiCond.msg,'ai');continue}
+        // 空放拦截：增益/牺牲类指令受益单位太少时，留牌等场面铺开（不浪费牌效）
+        if(cfg.smartAtk&&!SANDBOX.active&&GAME._isWastefulPlay(c,en,pl)){
+          GAME.log('AI 保留 <b>'+c.cn+'</b>：当前受益不足，留待更好时机','ai');
+          continue;
+        }
+        en.hand=en.hand.filter(function(x){return x!==c});en.cmd-=c.cost;
+        GAME.log('AI使用增益指令 <b>'+c.cn+'</b>（先铺场后增益）','ai');showOrderCardPlayed(c,false);GAME.execOrder(en,c);
+        GAME.render();if(GAME.checkEnd())return;
+        await GAME._waitBattleAnim();
+        await aiPause(400);
+      }
+      await next();
     }
 
     // 3) 推线
-    function smartMove(){
-      if(!cfg.pushSmart){smartAttack();return}
-      var movers=en.support.filter(function(c){return c.canStillAct&&self._shouldPush(c,en,pl)});
-      var mi=0;
-      function stepMove(){
-        if(mi>=movers.length){
-          if(en.support.length<4&&en.cmd>0){
-            var moreU=en.hand.filter(function(c){return !c.isOrder&&c.cost<=en.cmd});
-            if(moreU.length>0){units=moreU.sort(function(a,b){return self._cardValue(b,en,pl)-self._cardValue(a,en,pl)});ui=0;playUnits();return}
-          }
-          return smartAttack()
-        }
-        var m=movers[mi++];
-        if(en.fl.length>=2||!GAME.canPush(en)){stepMove();return}
-        if(en.support.indexOf(m)<0||!m.canStillMove||en.cmd<m.effAcost){stepMove();return}
-        var aiOldEl=findCardEl(m);
-        var aiOldRect=aiOldEl?aiOldEl.getBoundingClientRect():null;
-        en.cmd-=m.effAcost;
-        en.support=en.support.filter(function(x){return x!==m});
-        en.fl.push(m);m.zone='frontline';m.spendAP(1);
-        if(m.hasS)m.smokescreenActive=false;
-        GAME.log('AI '+m.cn+' \u27A1 推线至前线 <span style="color:#f9c74f;font-weight:700">\u26A1'+m.effAcost+'</span>','ai');
-        GAME.render();if(GAME.checkEnd())return;
-        setTimeout(function(){
-          var aiNewEl=findCardEl(m);
-          playPushTrailFromRect(aiOldRect,aiNewEl,m);
-        },50);
-        setTimeout(stepMove,1200);
+    async function smartMove(){
+      if(!cfg.pushSmart){await playPostOrders(smartAttack);return}
+      var guard=0;
+      while(guard++<60&&await pushOne()){}
+      // 推线后腾出支援空位且还有费，继续部署
+      if(en.support.length<4&&en.cmd>0){
+        var moreU=en.hand.filter(function(c){return !c.isOrder&&c.cost<=en.cmd});
+        if(moreU.length>0){units=moreU.sort(function(a,b){var da=DEFERRED_UNIT_FX[a.effCode]?1:0;var db=DEFERRED_UNIT_FX[b.effCode]?1:0;if(da!==db)return da-db;return self._cardValue(b,en,pl)-self._cardValue(a,en,pl)});ui=0;await playUnits();return}
       }
-      stepMove();
+      await playPostOrders(smartAttack);
     }
 
     // 4) 攻击（阵营风格增强版 v3）
-    function smartAttack(){
+    async function smartAttack(){
       if(GAME.checkEnd())return;
       var atkrs=en.allUnits().filter(function(c){return c.canStillAtk&&en.cmd>=c.effAcost});
-      if(!atkrs.length){aiEnd();return}
+      if(!atkrs.length){await aiEnd();return}
 
       var cfg2=AI_CONFIG[AI_LEVEL];
       var isJapan=(en.fc==='J');
 
       if(cfg2.smartAtk){
         // ===== 中/困难：攻击规划 =====
-        function stepFight(){
-          if(GAME.checkEnd()){aiEnd();return}
+        var guard=0;
+        while(guard++<240){
+          if(GAME.checkEnd()){await aiEnd();return}
           // 每轮重新扫描（不要用递增索引：攻击后单位可能阵亡导致数组缩短、索引错位漏人）
           var atkrs2=en.allUnits().filter(function(c){return c.canStillAtk&&en.cmd>=c.effAcost});
-          if(!atkrs2.length){aiEnd();return}
+          if(!atkrs2.length){await aiEnd();return}
 
           // 场攻/血线上下文（每轮刷新，前一次攻击已改变局面）
           var myFA=self._calcFieldAtk(en);
           var oppFA=self._calcFieldAtk(pl);
+          // 面伤：真正能打到对方总部的单位伤害（受守护阻挡影响），而非全体场攻
+          var myFaceDmg=self._faceDmg(en,pl);
+          var oppFaceDmg=self._faceDmg(pl,en,true);
+          // 打脸节奏：谁先斩杀谁占优。raceLead>0 我方更快 → 打脸；<0 我方更慢 → 先解场
+          var myTtk=myFaceDmg>0?Math.ceil(pl.hp/myFaceDmg):999;
+          var oppTtk=oppFaceDmg>0?Math.ceil(en.hp/oppFaceDmg):999;
+          var maxAtk=0;
+          atkrs2.forEach(function(a){if(a.effectiveAtk>maxAtk)maxAtk=a.effectiveAtk});
           var ctx={
             board:self._evalBoard(en,pl),
             fieldLead:myFA.total-oppFA.total,
-            oppHasLethal:oppFA.total>=en.hp,
-            aiHasLethal:myFA.total>=pl.hp,
+            oppHasLethal:oppFaceDmg>=en.hp,
+            aiHasLethal:myFaceDmg>=pl.hp,
             aiCanLethal:cfg2.lethalCheck&&self._calcLethal(en,pl),
+            raceLead:oppTtk-myTtk,
+            maxAtk:maxAtk,
+            atkCount:atkrs2.length,
             canKillSomething:false
           };
           // 本回合是否存在可击杀目标：决定敌方斩杀威胁下是否还有解场价值
@@ -6818,49 +7079,55 @@ var GAME={
             });
           });
 
-          if(!best){aiEnd();return}
+          if(!best){await aiEnd();return}
           // 全部动作亏本：血量安全就按兵不动保存实力，危险时才硬打（避免白送）
-          if(bestScore<=0&&en.hp>en.maxHp*0.5&&!ctx.oppHasLethal){aiEnd();return}
+          if(bestScore<=0&&en.hp>en.maxHp*0.5&&!ctx.oppHasLethal){await aiEnd();return}
 
           GAME.doAttack(best.atk,best.tg);GAME.render();
           if(GAME.checkEnd())return;
-          setTimeout(stepFight,800);
+          // 等攻击动画完全播完再打下一个目标
+          await GAME._waitBattleAnim();
+          await aiPause(180);
         }
-        stepFight();
+        await aiEnd();
       }else{
         // ===== 简单：概率打脸（含阵营倾向） =====
         var ai2=0;
-        function stepFight(){
-          if(ai2>=atkrs.length||GAME.checkEnd()){aiEnd();return}
-          var a=atkrs[ai2++];if(!a.canStillAtk){stepFight();return}
-          var tgs=GAME.getTargets(a);if(!tgs.length){stepFight();return}
+        while(ai2<atkrs.length){
+          if(GAME.checkEnd()){await aiEnd();return}
+          var a=atkrs[ai2++];if(!a.canStillAtk)continue;
+          var tgs=GAME.getTargets(a);if(!tgs.length)continue;
           var myFA2=self._calcFieldAtk(en);
           var oppFA2=self._calcFieldAtk(pl);
-          if(myFA2.total>=pl.hp){var effectiveAtkHQ=1.0} // 能斩杀→全打脸
-          else{var effectiveAtkHQ=isJapan?1.0:cfg2.atkHQ} // 日本简单难度也全力打脸
+          var effectiveAtkHQ;
+          if(myFA2.total>=pl.hp){effectiveAtkHQ=1.0} // 能斩杀→全打脸
+          else{effectiveAtkHQ=isJapan?1.0:cfg2.atkHQ} // 日本简单难度也全力打脸
           var ht=tgs.filter(function(t){return t.card===null});var ut=tgs.filter(function(t){return t.card!==null});
           if(ht.length&&Math.random()<effectiveAtkHQ){
-            GAME.doAttack(a,ht[0]);GAME.render();if(GAME.checkEnd())return;setTimeout(stepFight,800)
+            GAME.doAttack(a,ht[0]);
           }else if(ut.length){
-            GAME.doAttack(a,ut[0]);GAME.render();if(GAME.checkEnd())return;setTimeout(stepFight,800)
+            GAME.doAttack(a,ut[0]);
           }else if(ht.length){
-            GAME.doAttack(a,ht[0]);GAME.render();if(GAME.checkEnd())return;setTimeout(stepFight,800)
-          }else{stepFight()}
+            GAME.doAttack(a,ht[0]);
+          }else{continue}
+          GAME.render();if(GAME.checkEnd())return;
+          await GAME._waitBattleAnim();
+          await aiPause(180);
         }
-        stepFight();
+        await aiEnd();
       }
     }
 
-    function aiEnd(){
-      GAME.waitAnims().then(function(){
-        GAME.cleanup(GAME.player);GAME.cleanup(GAME.enemy);
-        GAME.enemy.allUnits().forEach(function(c){c.tmpAtk=0;c.tmpAcost=0});
-        if(GAME.checkEnd())return;
-        GAME.log('AI回合结束','system');GAME.phase='play';
-        setTimeout(function(){GAME.playerTurn()},800);
-      });
+    async function aiEnd(){
+      await GAME._waitBattleAnim();
+      GAME.cleanup(GAME.player);GAME.cleanup(GAME.enemy);
+      GAME.enemy.allUnits().forEach(function(c){c.tmpAtk=0;c.tmpAcost=0;c.acostDebuff=0});
+      if(GAME.checkEnd())return;
+      GAME.log('AI回合结束','system');GAME.phase='play';
+      await aiPause(500);
+      GAME.playerTurn();
     }
-    try{playOrder()}catch(e){console.error(e);aiEnd()}
+    playOrder().catch(function(e){console.error(e);aiEnd()});
   },
 
   // ==================== 回合流转 ====================
@@ -7020,6 +7287,35 @@ var GAME={
   showChangelog:function(){
     if($('cl-modal'))$('cl-modal').remove();
     var log=[
+      {v:'AI 出牌顺序优化（指令/单位部署/亡计）',date:'2026-12-08',notes:[
+        '指令：增益/牺牲类指令（后勤补给、大西洋壁垒、钢铁洪流、武士道、闪电战、协同作战、菊水总攻击等）改为等铺场+推线后再出，覆盖本回合全部友方单位',
+        '单位部署：增益型部署单位（玛蒂尔达II、近卫冲锋队、猎迷、25磅炮、ZiS-3、P-51、P-40、突击炮营、第1步兵师、第6师团、神风等）改为等普通单位铺完场再下，部署增益覆盖更多友方单位',
+        '亡计：吃己方场面的亡计单位（步兵小队、乌拉尔工兵等）同样延后，让亡计触发时能作用到更多友方单位',
+        '解场/抽牌/跳费/群伤等前置指令与普通单位顺序不变，实机 enemyTurn 与无头模拟、可视化演示三方逻辑保持同步'
+      ]},
+      {v:'AI 部署效果有效性评估',date:'2026-12-07',notes:[
+        'AI 下单位前会判断部署效果能否真正生效：条件型/无目标型效果落空时降权，不再当白板单位照常下',
+        '覆盖 Bf109、玛蒂尔达II、猎迷防空坦克、近卫冲锋队、P-40战鹰、蒙哥马利、静冈联队等条件部署',
+        '修复 IS-2「部署：对敌方单位各2伤」效果代码存放在被动字段导致 AI 完全忽略该部署收益的问题'
+      ]},
+      {v:'AI 解场/打脸平衡',date:'2026-12-07',notes:[
+        '打脸节奏量化：按双方真正能打到总部的实际伤害推算谁先斩杀，领先时打脸、落后时先解场',
+        '组合击杀：削血后队友本回合能补杀时，削血价值大幅提升，不再一味打脸或低效削血',
+        '敌方斩杀威胁更精准：只统计能打到总部的单位伤害（受守护阻挡影响），避免误判导致过度解场或漏解'
+      ]},
+      {v:'AI 出牌节奏重构与抉择智能化',date:'2026-12-07',notes:[
+        'AI 出牌节奏重构：每个动作后等待前序动画完全播完再出下一张，消除动作堆叠、动画被覆盖',
+        '修复 AI 打出「战略重心」不自动选择抉择选项、弹窗卡住的问题',
+        '抉择选项智能化：「战略重心」「天气预报」「开发」「征召」统一按卡牌价值评分选最优，不再随机三选一',
+        '「战略重心」按实际 6 伤收益差选择更划算的一方，指向性指令继续按威胁度选目标'
+      ]},
+      {v:'动画速度体系与 1x 提速',date:'2026-12-07',notes:[
+        '普通对战新增动画速度按钮，可手动切换 1x/2x/4x，与演示模式速度体系兼容',
+        '1x 基准提速：缩短 AI 出牌停顿、攻击结算、指令展示与伤害飘字时长，动画仍可被 2x/4x 继续加速'
+      ]},
+      {v:'突击工兵效果调整',date:'2026-12-07',notes:[
+        '突击工兵：攻击生命值高于自己的单位时，攻击+3'
+      ]},
       {v:'首领战完善与指令体验优化',date:'2026-12-06',notes:[
         '修复首领战调血：1v1 及关闭首领战等场景下总部血量可正常调节',
         '首领技能扩展为 6 个（召唤仆从/群体伤害/回复强化/召唤精锐/直击总部/全体强化），每回合循环释放',
@@ -8541,33 +8837,71 @@ var SIM={
   },
   _autoForecast:function(owner){
     if(!owner||owner.hand.length>=9)return;
-    var type=['clear','mist','storm'][Math.floor(Math.random()*3)];
-    var pool=(GAME._forecastPool&&GAME._forecastPool[type])?GAME._forecastPool[type].slice():[];
-    if(!pool.length)return;
-    var picks=[];
-    while(picks.length<3&&pool.length)picks.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
-    var d=picks[Math.floor(Math.random()*picks.length)];
-    var c=new Card(d);c.owner=owner;owner.hand.push(c);
+    var opp=owner===GAME.player?GAME.enemy:GAME.player;
+    var oppFl=opp.fl.filter(function(u){return u.hp>0});
+    var myFl=owner.fl.filter(function(u){return u.hp>0});
+    // 智能：逐张评估9张天气牌价值（复用实战出牌评分 + 天气牌专属修正），自动选出最优天气类型与最优牌
+    var best=null,bestScore=-1e9;
+    ['clear','mist','storm'].forEach(function(type){
+      var pool=(GAME._forecastPool&&GAME._forecastPool[type])?GAME._forecastPool[type].slice():[];
+      pool.forEach(function(d){
+        var c=new Card(d);
+        var s=SIM.orderScore(c,owner,opp);
+        var fx=c.fx||'';
+        if(fx==='blitzFront'){if(!myFl.length)s-=12;else s+=Math.min(12,myFl.length*3);}
+        else if(fx==='pin1fl'){if(!oppFl.length)s-=14;else s+=Math.min(12,oppFl.length*3);}
+        else if(fx==='discard2'){if(!opp.hand.length)s-=14;else s+=Math.min(8,opp.hand.length*2);}
+        if(s>bestScore){bestScore=s;best=d;}
+      });
+    });
+    if(!best)return;
+    var c=new Card(best);c.owner=owner;owner.hand.push(c);
   },
   _autoDevelop:function(owner){
     if(!owner||owner.hand.length>=9)return;
+    var opp=owner===GAME.player?GAME.enemy:GAME.player;
     var orders=owner.deck.filter(function(c){return c.isOrder;});
     if(!orders.length)return;
-    var pool=orders.slice(),picks=[];
-    while(picks.length<3&&pool.length)picks.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
-    var pick=picks[Math.floor(Math.random()*picks.length)];
+    shuffle(orders);
+    var picks=orders.slice(0,Math.min(3,orders.length));
+    if(!picks.length)return;
+    // 智能：在随机翻出的3张指令中，选出牌价值最高的一张（复用实战 AI 评分）
+    var pick=picks[0],best=-1e9;
+    picks.forEach(function(c){var s=SIM.orderScore(c,owner,opp);if(s>best){best=s;pick=c;}});
     owner.deck=owner.deck.filter(function(c){return c!==pick;});
     owner.hand.push(pick);
   },
   _autoDevelopUnit:function(owner){
     if(!owner||owner.hand.length>=9)return;
+    var opp=owner===GAME.player?GAME.enemy:GAME.player;
     var units=owner.deck.filter(function(c){return c.isUnit;});
     if(!units.length)return;
-    var pool=units.slice(),picks=[];
-    while(picks.length<3&&pool.length)picks.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
-    var pick=picks[Math.floor(Math.random()*picks.length)];
+    shuffle(units);
+    var picks=units.slice(0,Math.min(3,units.length));
+    if(!picks.length)return;
+    // 智能：在随机翻出的3张单位中，选出部署价值最高的一张（复用实战 AI 评分）
+    var pick=picks[0],best=-1e9;
+    picks.forEach(function(c){var s=SIM.deployValue(c,owner,opp);if(s>best){best=s;pick=c;}});
     owner.deck=owner.deck.filter(function(c){return c!==pick;});
     owner.hand.push(pick);
+  },
+  // 战略重心：抉择（陆军/空军），按"实际6伤收益差"自动选择更划算的一方（敌我不分，比较敌我受损差）
+  _autoStrategicCenter:function(owner){
+    if(!owner)return;
+    var opp=owner===GAME.player?GAME.enemy:GAME.player;
+    function dmgValue(u){
+      if(!u||u.hp<=0)return 0;
+      var worth=(typeof GAME._unitWorth==='function')?GAME._unitWorth(u):(u.effectiveAtk*1.5+u.hp);
+      if(u.hp<=6)return worth;           // 6伤足以击杀：计入全额价值
+      return worth*(6/Math.max(1,u.hp)); // 打不死：按 6/血量 比例折算
+    }
+    function typeNet(side,isGround){
+      var units=side.allUnits().filter(function(u){return (isGround?u.isGround:(u.isF||u.isO))&&u.hp>0});
+      return units.reduce(function(s,u){return s+dmgValue(u)},0);
+    }
+    var gNet=typeNet(opp,true)-typeNet(owner,true);
+    var aNet=typeNet(opp,false)-typeNet(owner,false);
+    GAME._strategicCenterApply(owner,aNet>gNet?1:0);
   },
 
   // ---- 抑制 UI/动画副作用，避免模拟期间触发 DOM 操作与动画延迟 ----
@@ -8577,7 +8911,8 @@ var SIM={
       render:GAME.render,log:GAME.log,waitAnims:GAME.waitAnims,
       cleanupBattlefield:GAME.cleanupBattlefield,enterTargetSelect:GAME.enterTargetSelect,
       forecastSelect:GAME.forecastSelect,developSelect:GAME.developSelect,
-      developUnitSelect:GAME.developUnitSelect,endGame:GAME.endGame,
+      developUnitSelect:GAME.developUnitSelect,strategicCenterSelect:GAME.strategicCenterSelect,
+      endGame:GAME.endGame,
       sfxPlay:SFX.play,showCardPlayed:window.showCardPlayed,
       showOrderCardPlayed:window.showOrderCardPlayed,playDeployFX:window.playDeployFX,
       playDeathrattleFX:window.playDeathrattleFX,floatDamage:window.floatDamage,
@@ -8596,6 +8931,7 @@ var SIM={
     GAME.forecastSelect=SIM._autoForecast;
     GAME.developSelect=SIM._autoDevelop;
     GAME.developUnitSelect=SIM._autoDevelopUnit;
+    GAME.strategicCenterSelect=SIM._autoStrategicCenter;
     SFX.play=function(){};
     window.showCardPlayed=function(){};
     window.showOrderCardPlayed=function(){};
@@ -8623,6 +8959,7 @@ var SIM={
     GAME.forecastSelect=SIM._saved.forecastSelect;
     GAME.developSelect=SIM._saved.developSelect;
     GAME.developUnitSelect=SIM._saved.developUnitSelect;
+    GAME.strategicCenterSelect=SIM._saved.strategicCenterSelect;
     GAME.endGame=SIM._saved.endGame;
     SFX.play=SIM._saved.sfxPlay;
     window.showCardPlayed=SIM._saved.showCardPlayed;
@@ -8669,11 +9006,23 @@ var SIM={
     return s;
   },
   botOrders:function(side,opp){
-    var guard=0;
-    while(guard++<40){
-      var orders=side.hand.filter(function(c){return c.isOrder&&c.cost<=side.cmd&&checkOrderCondition(c,side).ok;}).sort(function(a,b){return SIM.orderScore(b,side,opp)-SIM.orderScore(a,side,opp);});
-      if(!orders.length)break;
-      var c=orders[0];
+    var orders=side.hand.filter(function(c){return c.isOrder&&c.cost<=side.cmd&&checkOrderCondition(c,side).ok&&!DEFERRED_ORDER_FX[c.fx];}).sort(function(a,b){return SIM.orderScore(b,side,opp)-SIM.orderScore(a,side,opp);});
+    for(var i=0;i<orders.length;i++){
+      var c=orders[i];
+      if(side.hand.indexOf(c)<0||c.cost>side.cmd)continue;
+      if(GAME._isWastefulPlay(c,side,opp))continue; // 解牌/增益换不到正收益：留牌等更好时机（与实机 enemyTurn 一致）
+      side.hand=side.hand.filter(function(x){return x!==c;});
+      side.cmd-=c.cost;
+      GAME.execOrder(side,c);
+      if(GAME.checkEnd())return;
+    }
+  },
+  botPostOrders:function(side,opp){
+    var orders=side.hand.filter(function(c){return c.isOrder&&c.cost<=side.cmd&&checkOrderCondition(c,side).ok&&DEFERRED_ORDER_FX[c.fx];}).sort(function(a,b){return SIM.orderScore(b,side,opp)-SIM.orderScore(a,side,opp);});
+    for(var i=0;i<orders.length;i++){
+      var c=orders[i];
+      if(side.hand.indexOf(c)<0||c.cost>side.cmd)continue;
+      if(GAME._isWastefulPlay(c,side,opp))continue; // 增益/牺牲类指令受益不足：留牌等场面铺开
       side.hand=side.hand.filter(function(x){return x!==c;});
       side.cmd-=c.cost;
       GAME.execOrder(side,c);
@@ -8684,7 +9033,7 @@ var SIM={
     var guard=0;
     while(guard++<60){
       if(side.support.length>=4)break;
-      var units=side.hand.filter(function(c){return !c.isOrder&&c.cost<=side.cmd;}).sort(function(a,b){return SIM.deployValue(b,side,opp)-SIM.deployValue(a,side,opp);});
+      var units=side.hand.filter(function(c){return !c.isOrder&&c.cost<=side.cmd;}).sort(function(a,b){var da=DEFERRED_UNIT_FX[a.effCode]?1:0;var db=DEFERRED_UNIT_FX[b.effCode]?1:0;if(da!==db)return da-db;return SIM.deployValue(b,side,opp)-SIM.deployValue(a,side,opp);});
       if(!units.length)break;
       var c=units[0];
       side.hand=side.hand.filter(function(x){return x!==c;});
@@ -8701,7 +9050,21 @@ var SIM={
         if(!c.canActOnDeploy){c.canAct=false;c.apSpent=99;}
       }
       if(GAME.checkEnd())return;
+      SIM.pushOne(side,opp);
+      if(GAME.checkEnd())return;
     }
+  },
+  pushOne:function(side,opp){
+    if(!GAME.canPush(side)||side.fl.length>=2)return false;
+    var movers=side.support.filter(function(u){return u.canStillMove&&side.cmd>=u.acost&&SIM.shouldPush(u,side,opp);})
+      .sort(function(a,b){return(b.hasB?1:0)-(a.hasB?1:0)});
+    if(!movers.length)return false;
+    var m=movers[0];
+    side.cmd-=m.acost;
+    side.support=side.support.filter(function(x){return x!==m;});
+    side.fl.push(m);m.zone='frontline';m.spendAP(1);
+    if(m.hasS)m.smokescreenActive=false;
+    return true;
   },
   shouldPush:function(u,side,opp){
     // 与浏览器端 AI 实战 GAME._shouldPush 保持一致（远程留支援线/坦克守护推线/濒死避免送头）
@@ -8710,16 +9073,7 @@ var SIM={
   botMove:function(side,opp){
     var guard=0;
     while(guard++<60){
-      if(!GAME.canPush(side))break;
-      var movers=side.support.filter(function(u){return u.canStillMove&&side.cmd>=u.acost&&SIM.shouldPush(u,side,opp);}).sort(function(a,b){return(b.effectiveAtk+b.hp)-(a.effectiveAtk+a.hp);});
-      if(!movers.length)break;
-      var m=movers[0];
-      side.cmd-=m.acost;
-      side.support=side.support.filter(function(x){return x!==m;});
-      side.fl.push(m);
-      m.zone='frontline';
-      m.spendAP(1);
-      if(m.hasS)m.smokescreenActive=false;
+      if(!SIM.pushOne(side,opp))break;
       if(GAME.checkEnd())return;
     }
   },
@@ -8732,12 +9086,21 @@ var SIM={
     var myFA=GAME._calcFieldAtk(side);
     var oppFA=GAME._calcFieldAtk(opp);
     var attackers=side.allUnits().filter(function(u){return u.hp>0&&u.canStillAtk&&u.owner.cmd>=u.effAcost;});
+    var myFaceDmg=GAME._faceDmg(side,opp);
+    var oppFaceDmg=GAME._faceDmg(opp,side,true);
+    var myTtk=myFaceDmg>0?Math.ceil(opp.hp/myFaceDmg):999;
+    var oppTtk=oppFaceDmg>0?Math.ceil(side.hp/oppFaceDmg):999;
+    var maxAtk=0;
+    attackers.forEach(function(a){if(a.effectiveAtk>maxAtk)maxAtk=a.effectiveAtk});
     var ctx={
       board:GAME._evalBoard(side,opp),
       fieldLead:myFA.total-oppFA.total,
-      oppHasLethal:oppFA.total>=side.hp,
-      aiHasLethal:myFA.total>=opp.hp,
+      oppHasLethal:oppFaceDmg>=side.hp,
+      aiHasLethal:myFaceDmg>=opp.hp,
       aiCanLethal:GAME._calcLethal(side,opp),
+      raceLead:oppTtk-myTtk,
+      maxAtk:maxAtk,
+      atkCount:attackers.length,
       canKillSomething:false
     };
     for(var i=0;i<attackers.length&&!ctx.canKillSomething;i++){
@@ -8775,11 +9138,23 @@ var SIM={
   botPlayTurn:function(side,opp){
     SIM.botOrders(side,opp);
     if(GAME.gameOver)return;
+    // 斩杀直通：当前单位已能打脸斩杀时，跳过部署直接进攻终结（该斩杀时不再机械下单位）
+    if(GAME._faceDmg(side,opp)>=opp.hp){
+      SIM.botAttack(side,opp);
+      side.allUnits().forEach(function(c){c.acostDebuff=0;});
+      GAME.cleanup(side,0);
+      GAME.cleanup(opp,0);
+      return;
+    }
     SIM.botDeploy(side,opp);
     if(GAME.gameOver)return;
     SIM.botMove(side,opp);
     if(GAME.gameOver)return;
+    SIM.botPostOrders(side,opp);
+    if(GAME.gameOver)return;
     SIM.botAttack(side,opp);
+    // 回合结束：清除本方单位行动花费减益（+1行动花费仅持续一个本方回合）
+    side.allUnits().forEach(function(c){c.acostDebuff=0;});
     GAME.cleanup(side,0);
     GAME.cleanup(opp,0);
   },
@@ -8803,6 +9178,7 @@ var SIM={
     if(who.maxCmd<12)who.baseMaxCmd=Math.min(12,who.baseMaxCmd+1);
     who.maxCmd=Math.min(24,who.baseMaxCmd+who.cmdBonus);
     who.cmd=who.maxCmd;
+    if(who._ultCmdBoost){who.cmd+=who._ultCmdBoost;who._ultCmdBoost=0;}
     if(!skipDraw)who.draw(1);
     if(who.nextExtraDraw){who.draw(who.nextExtraDraw);who.nextExtraDraw=0;}
     who.allUnits().forEach(function(c){c.resetTurn();});
@@ -8879,8 +9255,9 @@ var SIM={
     GAME.cleanup(GAME.player,0);
     GAME.cleanup(GAME.enemy,0);
     GAME.log('\uD83D\uDC79 首领大招：消灭场上所有除首领本体外的单位','effect');
-    // ③ 临时获得 10 指挥点并抽 2 张牌
-    boss.cmd+=10;
+    // ③ 临时获得 10 指挥点并抽 2 张牌（首领回合内触发则立即生效；蓝方回合兜底触发则挂起，待首领回合开始结算）
+    if(GAME.turn>0&&GAME.turn%3===0){boss.cmd+=10;}
+    else{boss._ultCmdBoost=(boss._ultCmdBoost||0)+10;}
     boss.draw(2);
     GAME.log('\uD83D\uDC79 首领大招：临时获得 10 指挥点并抽 2 张牌','effect');
   },
@@ -9117,6 +9494,7 @@ var SIM={
       forecastSelect:GAME.forecastSelect,
       developSelect:GAME.developSelect,
       developUnitSelect:GAME.developUnitSelect,
+      strategicCenterSelect:GAME.strategicCenterSelect,
       endGame:GAME.endGame,
       showMulligan:GAME._showMulligan,
       toast:window.toast
@@ -9125,6 +9503,7 @@ var SIM={
     GAME.forecastSelect=SIM._autoForecast;
     GAME.developSelect=SIM._autoDevelop;
     GAME.developUnitSelect=SIM._autoDevelopUnit;
+    GAME.strategicCenterSelect=SIM._autoStrategicCenter;
     GAME._showMulligan=function(){};
     GAME.endGame=function(won){GAME.gameOver=true;GAME.phase='end';};
     window.toast=function(){};
@@ -9135,6 +9514,7 @@ var SIM={
     GAME.forecastSelect=SIM._blockSaved.forecastSelect;
     GAME.developSelect=SIM._blockSaved.developSelect;
     GAME.developUnitSelect=SIM._blockSaved.developUnitSelect;
+    GAME.strategicCenterSelect=SIM._blockSaved.strategicCenterSelect;
     GAME.endGame=SIM._blockSaved.endGame;
     GAME._showMulligan=SIM._blockSaved.showMulligan;
     window.toast=SIM._blockSaved.toast;
@@ -9160,14 +9540,14 @@ var SIM={
   // ---- 可视化逐步执行（保留动画） ----
   _vOrders:async function(side,opp,isP,tag){
     tag=tag||(isP?'\uD83D\uDD35 蓝方':'\uD83D\uDD34 红方');
-    var guard=0;
-    while(guard++<40){
+    var orders=side.hand.filter(function(c){return c.isOrder&&c.cost<=side.cmd&&checkOrderCondition(c,side).ok&&!DEFERRED_ORDER_FX[c.fx];})
+      .sort(function(a,b){return SIM.orderScore(b,side,opp)-SIM.orderScore(a,side,opp);});
+    for(var i=0;i<orders.length;i++){
       if(SIM.demo.stopped)return;
       await SIM._gate();
-      var orders=side.hand.filter(function(c){return c.isOrder&&c.cost<=side.cmd&&checkOrderCondition(c,side).ok;})
-        .sort(function(a,b){return SIM.orderScore(b,side,opp)-SIM.orderScore(a,side,opp);});
-      if(!orders.length)break;
-      var c=orders[0];
+      var c=orders[i];
+      if(side.hand.indexOf(c)<0||c.cost>side.cmd)continue;
+      if(GAME._isWastefulPlay(c,side,opp))continue; // 解牌/增益换不到正收益：留牌等更好时机
       side.hand=side.hand.filter(function(x){return x!==c;});
       side.cmd-=c.cost;
       GAME.log(tag+' 使用指令 <b>'+c.cn+'</b> ('+c.cost+'\u9889)','play');
@@ -9179,6 +9559,45 @@ var SIM={
       await SIM._sleep(1000);
     }
   },
+  _vPostOrders:async function(side,opp,isP,tag){
+    tag=tag||(isP?'\uD83D\uDD35 蓝方':'\uD83D\uDD34 红方');
+    var orders=side.hand.filter(function(c){return c.isOrder&&c.cost<=side.cmd&&checkOrderCondition(c,side).ok&&DEFERRED_ORDER_FX[c.fx];})
+      .sort(function(a,b){return SIM.orderScore(b,side,opp)-SIM.orderScore(a,side,opp);});
+    for(var i=0;i<orders.length;i++){
+      if(SIM.demo.stopped)return;
+      await SIM._gate();
+      var c=orders[i];
+      if(side.hand.indexOf(c)<0||c.cost>side.cmd)continue;
+      if(GAME._isWastefulPlay(c,side,opp))continue; // 增益/牺牲类指令受益不足：留牌等场面铺开
+      side.hand=side.hand.filter(function(x){return x!==c;});
+      side.cmd-=c.cost;
+      GAME.log(tag+' 增益指令 <b>'+c.cn+'</b> ('+c.cost+'\u9889)','play');
+      showOrderCardPlayed(c,isP);
+      GAME.execOrder(side,c);
+      GAME.render();
+      if(GAME.checkEnd())return;
+      await GAME.waitAnims();
+      await SIM._sleep(1000);
+    }
+  },
+  _vPushOne:async function(side,opp,isP,tag){
+    tag=tag||(isP?'\uD83D\uDD35 蓝方':'\uD83D\uDD34 红方');
+    if(!GAME.canPush(side)||side.fl.length>=2)return false;
+    var movers=side.support.filter(function(u){return u.canStillMove&&side.cmd>=u.acost&&SIM.shouldPush(u,side,opp);})
+      .sort(function(a,b){return(b.hasB?1:0)-(a.hasB?1:0)});
+    if(!movers.length)return false;
+    var m=movers[0];
+    var oldEl=findCardEl(m);var oldRect=oldEl?oldEl.getBoundingClientRect():null;
+    side.cmd-=m.acost;
+    side.support=side.support.filter(function(x){return x!==m;});
+    side.fl.push(m);m.zone='frontline';m.spendAP(1);
+    if(m.hasS)m.smokescreenActive=false;
+    GAME.log(tag+' '+m.cn+' \u27A1 推线至前线','ai');
+    GAME.render();
+    setTimeout(function(){var ne=findCardEl(m);playPushTrailFromRect(oldRect,ne,m);},60);
+    await SIM._sleep(1100);
+    return true;
+  },
   _vDeploy:async function(side,opp,isP,tag){
     tag=tag||(isP?'\uD83D\uDD35 蓝方':'\uD83D\uDD34 红方');
     var guard=0;
@@ -9187,7 +9606,7 @@ var SIM={
       await SIM._gate();
       if(side.support.length>=4)break;
       var units=side.hand.filter(function(c){return !c.isOrder&&c.cost<=side.cmd;})
-        .sort(function(a,b){return SIM.deployValue(b,side,opp)-SIM.deployValue(a,side,opp);});
+        .sort(function(a,b){var da=DEFERRED_UNIT_FX[a.effCode]?1:0;var db=DEFERRED_UNIT_FX[b.effCode]?1:0;if(da!==db)return da-db;return SIM.deployValue(b,side,opp)-SIM.deployValue(a,side,opp);});
       if(!units.length)break;
       var c=units[0];
       side.hand=side.hand.filter(function(x){return x!==c;});
@@ -9214,29 +9633,16 @@ var SIM={
       GAME.render();
       if(GAME.checkEnd())return;
       await SIM._sleep(650);
+      await SIM._vPushOne(side,opp,isP,tag);
     }
   },
   _vMove:async function(side,opp,isP,tag){
-    tag=tag||(isP?'\uD83D\uDD35 蓝方':'\uD83D\uDD34 红方');
     var guard=0;
     while(guard++<60){
       if(SIM.demo.stopped)return;
       await SIM._gate();
-      if(!GAME.canPush(side))break;
-      var movers=side.support.filter(function(u){return u.canStillMove&&side.cmd>=u.acost&&SIM.shouldPush(u,side,opp);})
-        .sort(function(a,b){return (b.effectiveAtk+b.hp)-(a.effectiveAtk+a.hp);});
-      if(!movers.length)break;
-      var m=movers[0];
-      var oldEl=findCardEl(m);var oldRect=oldEl?oldEl.getBoundingClientRect():null;
-      side.cmd-=m.acost;
-      side.support=side.support.filter(function(x){return x!==m;});
-      side.fl.push(m);m.zone='frontline';m.spendAP(1);
-      if(m.hasS)m.smokescreenActive=false;
-      GAME.log(tag+' '+m.cn+' \u27A1 推线至前线','ai');
-      GAME.render();
-      setTimeout(function(){var ne=findCardEl(m);playPushTrailFromRect(oldRect,ne,m);},60);
+      if(!await SIM._vPushOne(side,opp,isP,tag))break;
       if(GAME.checkEnd())return;
-      await SIM._sleep(1100);
     }
   },
   _vAttack:async function(side,opp){
@@ -9270,11 +9676,23 @@ var SIM={
   _vPlayTurn:async function(side,opp,isP,tag){
     await SIM._vOrders(side,opp,isP,tag);
     if(GAME.gameOver||SIM.demo.stopped)return;
+    // 斩杀直通：当前单位已能打脸斩杀时，跳过部署直接进攻终结（该斩杀时不再机械下单位）
+    if(GAME._faceDmg(side,opp)>=opp.hp){
+      await SIM._vAttack(side,opp);
+      side.allUnits().forEach(function(c){c.acostDebuff=0;});
+      GAME.cleanup(GAME.player,0);GAME.cleanup(GAME.enemy,0);
+      GAME.render();
+      return;
+    }
     await SIM._vDeploy(side,opp,isP,tag);
     if(GAME.gameOver||SIM.demo.stopped)return;
     await SIM._vMove(side,opp,isP,tag);
     if(GAME.gameOver||SIM.demo.stopped)return;
+    await SIM._vPostOrders(side,opp,isP,tag);
+    if(GAME.gameOver||SIM.demo.stopped)return;
     await SIM._vAttack(side,opp);
+    // 回合结束：清除本方单位行动花费减益（+1行动花费仅持续一个本方回合）
+    side.allUnits().forEach(function(c){c.acostDebuff=0;});
     GAME.cleanup(GAME.player,0);GAME.cleanup(GAME.enemy,0);
     GAME.render();
   },

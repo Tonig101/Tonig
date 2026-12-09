@@ -1,5 +1,8 @@
 'use strict';
-// 临时验证：首领血量调血
+// 临时验证：首领战 2v1 胜率统计（无头批量模拟）
+// 用法：node _test_boss_winrate.js [总局数] [首领阵营|all]
+//   例：node _test_boss_winrate.js 50      -> 蓝方 D+S vs 首领 U，跑 50 局
+//   例：node _test_boss_winrate.js 20 all  -> 五大阵营各当首领，各跑 20 局
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -57,64 +60,53 @@ vm.createContext(sandbox);
 const re = /<script\b[^>]*>([\s\S]*?)<\/script>/gi;
 let m; const out = [];
 while ((m = re.exec(HTML))) out.push(m[1]);
-try {
-  vm.runInContext(out.join('\n;\n'), sandbox, { filename: 'index.html' });
-} catch (e) {
-  console.log('加载 index.html 失败：' + e.message);
-  process.exit(2);
-}
+vm.runInContext(out.join('\n;\n'), sandbox, { filename: 'index.html' });
 
-const SIM = sandbox.SIM;
-const GAME = sandbox.GAME;
-const Player = sandbox.Player;
-const Card = sandbox.Card;
+const GAME = sandbox.GAME, SIM = sandbox.SIM;
 GAME.render = function () {}; GAME.log = function () {};
 GAME.waitAnims = function () { return Promise.resolve(); };
 GAME.showDmgEffect = function () {}; GAME.cleanupBattlefield = function () {};
 
-function drain() { while (syncQueue.length) syncQueue.shift()(); }
+function drain() { while (syncQueue.length) { const f = syncQueue.shift(); f(); } }
 
-let pass = 0, fail = 0;
-function check(label, ok, info) {
-  if (ok) pass++; else fail++;
-  console.log((ok ? 'PASS' : 'FAIL') + ' - ' + label + (info ? '  [' + info + ']' : ''));
+const FA = { D: '德国', S: '苏联', U: '美国', B: '英国', J: '日本' };
+const N = parseInt(process.argv[2] || '50', 10);
+const ALL = (process.argv[3] || '').toLowerCase() === 'all';
+
+function runSeries(fcA1, fcA2, fcB, games) {
+  const res = { player: 0, enemy: 0, draw: 0, timeout: 0, turns: [] };
+  for (let i = 0; i < games; i++) {
+    const r = SIM.playGame2v1Boss(fcA1, fcA2, fcB, null, null, null);
+    res[r.winner] = (res[r.winner] || 0) + 1;
+    res.turns.push(r.turns);
+    drain();
+  }
+  return res;
 }
 
-// 1) 初始值
-check('初始 _uiBossHp=40', SIM._uiBossHp === 40, '_uiBossHp=' + SIM._uiBossHp);
-check('默认 _uiBoss=true（首领战默认启用）', SIM._uiBoss === true, '_uiBoss=' + SIM._uiBoss);
+function fmt(res, games) {
+  const p = (res.player / games * 100).toFixed(1);
+  const e = (res.enemy / games * 100).toFixed(1);
+  const avg = (res.turns.reduce((a, b) => a + b, 0) / games).toFixed(1);
+  return '蓝方胜 ' + res.player + '/' + games + ' (' + p + '%) | 首领胜 ' + res.enemy + ' (' + e + '%) | 平 ' + res.draw + ' | 超时 ' + res.timeout + ' | 平均回合 ' + avg;
+}
 
-// 2) _simChangeBossStat 修改 _uiBossHp（min 已改为 1）
-GAME._simChangeBossStat('_uiBossHp', 'sim-bosshp-val', 10, 1, 100);
-check('调血 +10 后 =50', SIM._uiBossHp === 50, '_uiBossHp=' + SIM._uiBossHp);
-GAME._simChangeBossStat('_uiBossHp', 'sim-bosshp-val', -40, 1, 100);
-check('调血 -40 后 =10（未触发下限）', SIM._uiBossHp === 10, '_uiBossHp=' + SIM._uiBossHp);
-GAME._simChangeBossStat('_uiBossHp', 'sim-bosshp-val', 5, 1, 100);
-check('调血 +5 后 =15', SIM._uiBossHp === 15, '_uiBossHp=' + SIM._uiBossHp);
-GAME._simChangeBossStat('_uiBossHp', 'sim-bosshp-val', 100, 1, 100);
-check('调血 +100 后受 max 限制 =100', SIM._uiBossHp === 100, '_uiBossHp=' + SIM._uiBossHp);
-GAME._simChangeBossStat('_uiBossHp', 'sim-bosshp-val', -99, 1, 100);
-check('调血 -99 后 =1（下限 1）', SIM._uiBossHp === 1, '_uiBossHp=' + SIM._uiBossHp);
+console.log('==============================================');
+console.log('首领战 2v1 胜率统计（蓝方 德国+苏联 vs 首领）');
+console.log('首领设置：总部40 / 本体8·14 / 技能全开 / 大招开(阈值50%) / 蓝方总部30');
+console.log('==============================================');
 
-// 3) initGame2v1Boss 后首领总部血量
-SIM._uiBoss = true;
-SIM._uiBossHp = 60;
-SIM.initGame2v1Boss('D', 'S', 'U', null, null, null);
-check('首领总部 hp=_uiBossHp(60)', GAME.enemy.hp === 60 && GAME.enemy.maxHp === 60, 'hp=' + GAME.enemy.hp);
+if (!ALL) {
+  const res = runSeries('D', 'S', 'U', N);
+  console.log('首领阵营: 美国(U)');
+  console.log(fmt(res, N));
+} else {
+  ['U', 'B', 'J', 'S', 'D'].forEach(function (fcB) {
+    const res = runSeries('D', 'S', fcB, N);
+    console.log('首领阵营: ' + FA[fcB] + '(' + fcB + ')');
+    console.log('  ' + fmt(res, N));
+  });
+}
 
-// 4) 红方让分血量叠加
-SIM._uiHandiHp = 5;
-SIM._uiBossHp = 60;
-SIM.initGame2v1Boss('D', 'S', 'U', null, null, null);
-check('首领总部 hp=60+让分5=65', GAME.enemy.hp === 65 && GAME.enemy.maxHp === 65, 'hp=' + GAME.enemy.hp);
-SIM._uiHandiHp = 0;
-
-// 5) _uiBoss 关闭时
-SIM._uiBoss = false;
-SIM._uiBossHp = 60;
-SIM.initGame2v1Boss('D', 'S', 'U', null, null, null);
-check('关闭首领战时首领总部保持默认 20', GAME.enemy.hp === 20, 'hp=' + GAME.enemy.hp);
-SIM._uiBoss = true;
-
-console.log('\n结果: ' + pass + '/' + (pass + fail) + ' 通过');
-process.exit(fail === 0 ? 0 : 1);
+console.log('==============================================');
+process.exit(0);
