@@ -624,6 +624,10 @@ body{background:var(--bg);color:var(--w);min-height:100vh;display:flex;justify-c
 .turn-banner.player{color:#4ecca3;background:linear-gradient(90deg,transparent,rgba(78,204,163,.15),transparent);text-shadow:0 0 20px rgba(78,204,163,.6)}
 .turn-banner.enemy{color:#e74c3c;background:linear-gradient(90deg,transparent,rgba(231,76,60,.15),transparent);text-shadow:0 0 20px rgba(231,76,60,.6)}
 
+/* ===== 首领大招横幅（醒目全屏提示） ===== */
+@keyframes bossUltBanner{0%{transform:scale(.2);opacity:0;filter:brightness(3)}12%{transform:scale(1.2);opacity:1;filter:brightness(1.8)}22%{transform:scale(1);opacity:1}80%{transform:scale(1.02);opacity:1}100%{transform:scale(1.5);opacity:0}}
+.boss-ult-banner{position:fixed;top:44%;left:0;right:0;text-align:center;font-size:2.8rem;font-weight:900;letter-spacing:6px;pointer-events:none;z-index:420;color:#ffe08a;text-shadow:0 0 16px #ffb000,0 0 38px #ff5a00,0 0 70px #ff2d00,0 3px 6px #000;background:linear-gradient(90deg,transparent,rgba(255,90,0,.30),transparent);padding:22px 0;animation:bossUltBanner 2.4s ease-out forwards}
+
 /* ===== 指挥点消耗特效 ===== */
 @keyframes cmdSpend{0%{color:#4ecca3;transform:scale(1)}50%{color:#f9c74f;transform:scale(1.4)}100%{color:#4ecca3;transform:scale(1)}}
 #pc.cmd-spend,#pm.cmd-spend{animation:cmdSpend .5s ease-out}
@@ -2337,6 +2341,18 @@ function showTurnBanner(text,side){
   b.textContent=text;
   document.body.appendChild(b);
   setTimeout(function(){b.remove()},1700)
+}
+
+// ===== 首领大招横幅：醒目全屏提示 + 闪光 + 屏幕震动 =====
+function showBossUltBanner(){
+  var b=document.createElement('div');
+  b.className='boss-ult-banner';
+  b.textContent='\u26A1 \u7EDD\u5730\u53CD\u51FB\uff01 \u26A1';
+  document.body.appendChild(b);
+  setTimeout(function(){b.remove()},2500);
+  orderFlash('rgba(255,90,0,0.55)');
+  var arena=$('arena');
+  if(arena){arena.classList.remove('screen-shake');void arena.offsetWidth;arena.classList.add('screen-shake')}
 }
 
 // ===== 重甲火花特效 =====
@@ -9240,6 +9256,7 @@ var SIM={
     var pct=(SIM._uiBossUltPct>0)?SIM._uiBossUltPct:50;
     if(boss.hp>Math.floor(boss.maxHp*pct/100))return;
     GAME.bossUltUsed=true;
+    showBossUltBanner();
     showOrderCardPlayed(new Card(['首领大招·绝地反击','Boss Ultimate: Comeback',boss.fc,'X',0,'','总部回复 20 点生命；消灭场上所有除首领本体外的单位；临时获得 10 指挥点并抽 2 张牌','always','']),false);
     // ① 总部回复 20 点生命
     boss.hp=Math.min(boss.maxHp,boss.hp+20);
